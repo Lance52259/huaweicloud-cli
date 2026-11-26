@@ -69,55 +69,6 @@ hcloud GaussDB ListInstanceConfigurations --cli-profile=profileName --cli-jsonIn
 
 ## 响应结构
 
-成功响应（HTTP 200）字段：
-
-```text
-  configurations.datastore_version_name
-    string    数据库版本名称。
-  configurations.datastore_name
-    string    数据库名称。
-  configurations.configuration_id
-    string    **参数解释**：
-    
-    参数组ID。
-    
-    **取值范围**：
-    
-    只能由英文字母、数字组成，前面为UUID，后缀为pr07，长度为36个字符。
-  configurations.created
-    string    创建时间，格式为"yyyy-mm-ddThh:mm:ssZ"。
-    
-    其中，T指某个时间的开始；Z指时区偏移量，例如偏移1个小时显示为+0100。
-  configurations.updated
-    string    更新时间，格式为"yyyy-mm-ddThh:mm:ssZ"。
-    
-    其中，T指某个时间的开始；Z指时区偏移量，例如偏移1个小时显示为+0100。
-  total_count
-    integer    参数信息的总数。
-  parameter_values.[N].name
-    string    参数名称。
-  parameter_values.[N].value
-    string    参数值。
-  parameter_values.[N].restart_required
-    boolean    是否需要重启。
-    - false：否。
-    - true：是。
-  parameter_values.[N].readonly
-    boolean    是否只读。
-    - false：否。
-    - true：是。
-  parameter_values.[N].value_range
-    string    参数值范围，如Integer取值0-1、Boolean取值true|false等。
-  parameter_values.[N].type
-    string    参数类型,可取取值如下：
-    - string
-    - integer
-    - boolean 
-    - list 
-    - float
-  parameter_values.[N].description
-    string    参数描述。
-```
 
 ## 输出示例
 
@@ -153,6 +104,22 @@ hcloud GaussDB ListInstanceConfigurations --cli-profile=profileName --cli-jsonIn
     }
   ],
   "total_count": 125
+}
+```
+### 错误响应示例（HTTP 400）
+
+```json
+{
+  "error_code": "DBS.200022",
+  "error_msg": "实例不存在"
+}
+```
+### 错误响应示例（HTTP 500）
+
+```json
+{
+  "error_code": "DBS.200022",
+  "error_msg": "实例不存在"
 }
 ```
 

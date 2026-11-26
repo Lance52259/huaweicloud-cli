@@ -4,7 +4,7 @@ This API is used to detect, locate, and analyze the face in an input image, and 
 
 - Service: FRS (FRS)
 - API Version: v2
-- Request: `POST 06 /v2/{{project_id}}/face-detect`
+- Request: `POST /v2/{{project_id}}/face-detect`
 
 ## Options
 

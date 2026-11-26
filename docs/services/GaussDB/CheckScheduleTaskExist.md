@@ -100,8 +100,8 @@ hcloud GaussDB CheckScheduleTaskExist --skeleton
 ```json
 {
   "body": {
-    "proxy_id": "string",
-    "schedule_type": "string"
+    "proxy_id": "value",
+    "schedule_type": "value"
   },
   "path": {
     "instance_id": "value",
@@ -122,134 +122,6 @@ hcloud GaussDB CheckScheduleTaskExist --cli-profile=profileName --cli-jsonInput=
 
 ## 响应结构
 
-成功响应（HTTP 200）字段：
-
-```text
-  exist
-    boolean    **参数解释**：
-    
-    定时任务类型是否存在。
-    **取值范围**：
-    - true：指定的定时任务类型已存在。
-    - false：指定的定时任务类型不存在。
-  scheduled_tasks.[N].create_time
-    integer    **参数解释**：
-    
-    任务创建时间。
-    
-    **取值范围**：
-    不涉及。
-  scheduled_tasks.[N].datastore_type
-    string    **参数解释**：
-    
-    数据库类型。
-    
-    **取值范围**：
-    目前只支持gaussdb-mysql。
-  scheduled_tasks.[N].end_time
-    integer    **参数解释**：
-    
-    任务结束时间。
-    
-    **取值范围**：
-    不涉及。
-  scheduled_tasks.[N].instance_id
-    string    **参数解释**：
-    
-    任务绑定的实例ID。
-    
-    **取值范围**：
-    不涉及。
-  scheduled_tasks.[N].instance_name
-    string    **参数解释**：
-    
-    任务绑定的实例名称。
-    
-    **取值范围**：
-    不涉及。
-  scheduled_tasks.[N].instance_status
-    string    **参数解释**：
-    
-    任务绑定的实例状态。
-    
-    **取值范围**：
-    - NORMAL：实例正常状态。
-    - BACKING_UP：实例备份中状态。
-    - MODIFYING：实例修改中状态。
-    - REBUILDING：实例重建中状态。
-    - RESTORING：实例恢复中状态。
-    - FROZEN：实例已冻结状态。
-    - FAILED：实例状态异常。
-    - DELETING：实例删除中状态。
-    - CREATE_FAILED：实例创建失败状态。
-  scheduled_tasks.[N].project_id
-    string    **参数解释**：
-    
-    租户项目ID。
-    
-    **取值范围**：
-    不涉及。
-  scheduled_tasks.[N].proxy_id
-    string    **参数解释**：
-    
-    任务使用的数据库代理ID。
-    
-    **取值范围**：
-    不涉及。
-  scheduled_tasks.[N].proxy_name
-    string    **参数解释**：
-    
-    任务使用的数据库代理名称。
-    
-    **取值范围**：
-    不涉及。
-  scheduled_tasks.[N].start_time
-    integer    **参数解释**：
-    
-    任务开始时间。
-    
-    **取值范围**：
-    不涉及。
-  scheduled_tasks.[N].target_config.{*}
-    string    **参数解释**：
-    
-    任务的目标端配置信息，以键值对形式存储。
-    
-    **取值范围**：
-    不涉及。
-  scheduled_tasks.[N].task_id
-    string    **参数解释**：
-    
-    任务ID，此参数是任务的唯一标识。
-    
-    **取值范围**：
-    不涉及。
-  scheduled_tasks.[N].task_name
-    string    **参数解释**：
-    
-    任务名称。
-    
-    **取值范围**：
-    不涉及。
-  scheduled_tasks.[N].task_order
-    integer    **参数解释**：
-    
-    任务执行顺序。
-    
-    **取值范围**：
-    不涉及。
-  scheduled_tasks.[N].task_status
-    string    **参数解释**：
-    
-    任务状态。
-    
-    **取值范围**：
-    - RUNNING：任务正在执行。
-    - SUCCESS：任务执行成功。
-    - FAIL：任务执行失败。
-    - CANCELED：任务被取消。
-    - WAITING：任务等待执行。
-```
 
 ## 输出示例
 
@@ -260,25 +132,34 @@ hcloud GaussDB CheckScheduleTaskExist --cli-profile=profileName --cli-jsonInput=
   "exist": true,
   "scheduled_tasks": [
     {
-      "create_time": 0,
-      "datastore_type": "string",
-      "end_time": 0,
-      "instance_id": "string",
-      "instance_name": "string",
-      "instance_status": "string",
-      "project_id": "string",
-      "proxy_id": "string",
-      "proxy_name": "string",
-      "start_time": 0,
-      "target_config": {
-        "{*}": "string"
-      },
-      "task_id": "string",
-      "task_name": "string",
-      "task_order": 0,
-      "task_status": "string"
+      "create_time": 1779955044142,
+      "end_time": 1780005600000,
+      "instance_id": "61a4ea66210545909d74a05c27a7179ein07",
+      "project_id": "619d3e78f61b4be68bc5aa0b59edcf7b",
+      "proxy_id": null,
+      "proxy_name": null,
+      "start_time": 1779991200000,
+      "task_id": "1d19619a68b047b08c82b2d57dfb907b",
+      "task_name": "REBOOT_NODE",
+      "task_status": "Pending"
     }
   ]
+}
+```
+### 错误响应示例（HTTP 400）
+
+```json
+{
+  "error_code": "DBS.200022",
+  "error_msg": "实例不存在"
+}
+```
+### 错误响应示例（HTTP 500）
+
+```json
+{
+  "error_code": "DBS.200022",
+  "error_msg": "实例不存在"
 }
 ```
 

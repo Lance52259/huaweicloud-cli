@@ -1,6 +1,6 @@
 # ListRepoDomains
 
-获取共享帐号列表
+获取共享账号列表
 
 - 云服务：SWR（SWR）
 - 接口版本：v2

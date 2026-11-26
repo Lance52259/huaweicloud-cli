@@ -57,10 +57,10 @@ hcloud GaussDB UpdateGaussMySqlBackupPolicy --skeleton
 {
   "body": {
     "backup_policy": {
-      "keep_days": 0,
-      "period": "string",
-      "retention_num_backup_level1": 0,
-      "start_time": "string"
+      "keep_days": 1,
+      "period": "value",
+      "retention_num_backup_level1": 1,
+      "start_time": "value"
     }
   },
   "path": {
@@ -82,16 +82,6 @@ hcloud GaussDB UpdateGaussMySqlBackupPolicy --cli-profile=profileName --cli-json
 
 ## 响应结构
 
-成功响应（HTTP 200）字段：
-
-```text
-  status
-    string    状态信息
-  instance_id
-    string    实例ID。
-  instance_name
-    string    实例名称
-```
 
 ## 输出示例
 
@@ -102,6 +92,22 @@ hcloud GaussDB UpdateGaussMySqlBackupPolicy --cli-profile=profileName --cli-json
   "instance_id": "ef25188419f941309882d2986b2210b9in07",
   "instance_name": "gauss-mysql",
   "status": "COMPLETED"
+}
+```
+### 错误响应示例（HTTP 400）
+
+```json
+{
+  "error_code": "DBS.200022",
+  "error_msg": "实例不存在"
+}
+```
+### 错误响应示例（HTTP 500）
+
+```json
+{
+  "error_code": "DBS.200022",
+  "error_msg": "实例不存在"
 }
 ```
 

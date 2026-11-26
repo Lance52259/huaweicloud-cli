@@ -21,14 +21,22 @@
     required    string    path    企业仓库实例ID
   --limit
     optional    integer    query    返回条数，默认为10，最大值为100。**注意：offset和limit参数需要配套使用，offset必须为0或者为limit的倍数。**
+  --name
+    optional    string    query    根据仓库名称或命名空间名称进行模糊查询
   --namespace_id
     optional    integer    query    所属命名空间ID
+  --namespace_ids
+    optional    string    query    支持按多个所属命名空间ID过滤，多个ID之间用英文逗号分隔。注意：namespace_id与namespace_ids不支持同时传参。
   --offset
     optional    integer    query    起始索引，默认值为0。**注意：offset和limit参数需要配套使用，offset必须为0或者为limit的倍数。**
   --order_column
     optional    string    query    排序字段，支持created_at、updated_at，默认为created_at
   --order_type
     optional    string    query    排序方式，支持desc、asc，默认desc
+  --tags
+    optional    string    query    根据标签过滤，多个标签以英文逗号隔开，最多支持20个标签同时过滤查询。格式为key1=value1,key2=value2。如果标签的key/value值中有特殊字符=，请先把 = 替换成 %3D 再进行请求。注意：使用curl命令请求，需要把 = 替换成 %253D(即 %3D 的 %25 被编码为 %25)再次请求。
+  --with_tag
+    optional    boolean    query    是否返回仓库的标签
 ```
 
 ## 请求示例
@@ -53,10 +61,14 @@ hcloud SWR ListInstanceRepositories --skeleton
   },
   "query": {
     "limit": 1,
+    "name": "value",
     "namespace_id": 1,
+    "namespace_ids": "value",
     "offset": 1,
     "order_column": "value",
-    "order_type": "value"
+    "order_type": "value",
+    "tags": "value",
+    "with_tag": true
   }
 }
 ```
@@ -98,6 +110,10 @@ hcloud SWR ListInstanceRepositories --cli-profile=profileName --cli-jsonInput=re
     string    创建时间
   repositories.[N].updated_at
     string    更新时间
+  repositories.[N].tags.[N].key
+    string    标签键，最大长度128个unicode字符。
+  repositories.[N].tags.[N].value
+    string    标签值，每个值最大长度255个unicode字符。
 ```
 
 ## 输出示例
@@ -116,6 +132,12 @@ hcloud SWR ListInstanceRepositories --cli-profile=profileName --cli-jsonInput=re
       "namespace_id": 36,
       "pull_count": 12,
       "tag_count": 1,
+      "tags": [
+        {
+          "key": "key1",
+          "value": "value1"
+        }
+      ],
       "updated_at": "2020-10-27T07:28:04.051Z"
     }
   ],

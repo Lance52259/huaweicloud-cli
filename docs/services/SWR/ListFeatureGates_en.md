@@ -42,6 +42,12 @@ Successful response (HTTP 200) fields:
     boolean    Whether artifact scans are enabled.
   enableArtifactGc
     boolean    Whether artifact cleanup is supported.
+  enableRepositoryTag
+    boolean    Whether the repository supports tags
+  enableNamespaceTag
+    boolean    Whether tags can be passed when creating a namespace and whether namespace lists can be filtered by tags
+  enableArtifactMetadata
+    boolean    Whether the Manifest information of artifacts can be queried
 ```
 
 ## Output Examples

@@ -66,24 +66,6 @@ hcloud GaussDB ListGaussMySqlDatabaseUser --cli-profile=profileName --cli-jsonIn
 
 ## 响应结构
 
-成功响应（HTTP 200）字段：
-
-```text
-  users.[N].name
-    string    数据库用户名。
-  users.[N].host
-    string    主机地址。
-  users.[N].comment
-    string    数据库用户备注。
-  users.[N].databases.[N].name
-    string    数据库名称。
-  users.[N].databases.[N].readonly
-    boolean    是否为只读权限：
-    - true，表示只读。
-    - false，表示可读写。
-  total_count
-    integer    实例的数据库用户总数
-```
 
 ## 输出示例
 
@@ -105,6 +87,22 @@ hcloud GaussDB ListGaussMySqlDatabaseUser --cli-profile=profileName --cli-jsonIn
       "name": "gaussdb_mysql_user1"
     }
   ]
+}
+```
+### 错误响应示例（HTTP 400）
+
+```json
+{
+  "error_code": "DBS.200022",
+  "error_msg": "实例不存在"
+}
+```
+### 错误响应示例（HTTP 500）
+
+```json
+{
+  "error_code": "DBS.200022",
+  "error_msg": "实例不存在"
 }
 ```
 

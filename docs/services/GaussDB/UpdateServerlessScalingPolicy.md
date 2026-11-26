@@ -185,21 +185,21 @@ hcloud GaussDB UpdateServerlessScalingPolicy --skeleton
       "enlarge_scene": {
         "conditions": [
           {
-            "condition_id": "string",
-            "duration": 0,
-            "interval": 0,
+            "condition_id": "value",
+            "duration": 1,
+            "interval": 1,
             "metric_conditions": [
               {
-                "compare_mode": "string",
-                "metric_name": "string",
-                "metric_value": 0
+                "compare_mode": "value",
+                "metric_name": "value",
+                "metric_value": 1
               }
             ]
           }
         ]
       }
     },
-    "enlarge_step_size": "string"
+    "enlarge_step_size": "value"
   },
   "path": {
     "instance_id": "value",
@@ -223,6 +223,22 @@ hcloud GaussDB UpdateServerlessScalingPolicy --cli-profile=profileName --cli-jso
 
 ## 输出示例
 
+### 错误响应示例（HTTP 400）
+
+```json
+{
+  "error_code": "DBS.200022",
+  "error_msg": "实例不存在"
+}
+```
+### 错误响应示例（HTTP 500）
+
+```json
+{
+  "error_code": "DBS.200022",
+  "error_msg": "实例不存在"
+}
+```
 
 ## 常见错误码
 

@@ -6,7 +6,7 @@ You are suggested to add an ECS to a maximum of five security groups.
 
 - Service: ECS (ECS)
 - API Version: v2
-- Request: `POST 10 /v2.1/{{project_id}}/servers/{{server_id}}/action`
+- Request: `POST /v2.1/{{project_id}}/servers/{{server_id}}/action`
 
 ## Options
 

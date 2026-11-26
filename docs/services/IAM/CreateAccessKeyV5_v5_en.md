@@ -20,6 +20,8 @@ See the [global parameters section in README.md](../../README.md#全局参数) f
 ```text
   --user_id
     required    string    path    IAM user ID.
+  --description
+    optional    string    body    Description of the access key.
 ```
 
 ## Examples

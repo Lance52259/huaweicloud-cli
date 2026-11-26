@@ -7,7 +7,7 @@ Both single-APK and multiple-APK applications can be installed. You can run the 
 
 - Service: CPH (CPH)
 - API Version: v1
-- Request: `POST 02 /v1/{{project_id}}/cloud-phone/phones/commands`
+- Request: `POST /v1/{{project_id}}/cloud-phone/phones/commands`
 
 ## Options
 

@@ -218,6 +218,7 @@
     **取值范围**:
     - alarm：告警模式
     - block：拦截模式
+    
     **默认取值**:
     alarm
   --quota_info.charging_mode

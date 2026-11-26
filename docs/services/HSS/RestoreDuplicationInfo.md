@@ -71,6 +71,7 @@
     **取值范围**:
     - true：开机
     - false: 不开机
+    
     **默认取值**:
     true
   --server_id

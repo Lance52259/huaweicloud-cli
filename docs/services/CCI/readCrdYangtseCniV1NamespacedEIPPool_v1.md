@@ -15,6 +15,12 @@
 ### 操作参数
 
 ```text
+  --name
+    required    string    path    name of the EIPPool
+  --namespace
+    required    string    path    object name and auth scope, such as for teams and projects
+  --pretty
+    optional    string    query    If 'true', then the output is pretty printed.
   --resourceVersion
     optional    string    query    resourceVersion sets a constraint on what resource versions a request may be served from. See https://kubernetes.io/docs/reference/using-api/api-concepts/#resource-versions for details.
     
@@ -23,8 +29,37 @@
 
 ## 请求示例
 
+1. **获取操作参数JSON骨架**
+
+执行 `hcloud CCI readCrdYangtseCniV1NamespacedEIPPool/v1 --skeleton` 获取请求参数的 JSON 文件骨架：
+
 ```bash
-hcloud CCI readCrdYangtseCniV1NamespacedEIPPool/v1 --cli-profile=profileName
+hcloud CCI readCrdYangtseCniV1NamespacedEIPPool/v1 --skeleton
+```
+
+2. **按照参数描述填写并保存JSON文件**
+
+打开JSON骨架文件，根据其中的参数描述信息填写需要传递的参数值，填写完成后删除描述信息只保留JSON，保存文件：
+
+```json
+{
+  "path": {
+    "name": "value",
+    "namespace": "value"
+  },
+  "query": {
+    "pretty": "value",
+    "resourceVersion": "value"
+  }
+}
+```
+
+3. **使用JSON文件调用API**
+
+使用保存后的 JSON 文件作为输入发起调用：
+
+```bash
+hcloud CCI readCrdYangtseCniV1NamespacedEIPPool/v1 --cli-profile=profileName --cli-jsonInput=request.json
 ```
 
 > **Note**：需要通过 `configure set --cli-profile=profileName` 配置好认证、区域等参数；`profileName` 为 `default` 时可省略。

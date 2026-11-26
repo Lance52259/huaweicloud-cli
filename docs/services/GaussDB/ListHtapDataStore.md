@@ -39,16 +39,6 @@ hcloud GaussDB ListHtapDataStore --cli-profile=profileName --project_id=value --
 
 ## 响应结构
 
-成功响应（HTTP 200）字段：
-
-```text
-  datastores.[N].id
-    string    数据库版本ID，该字段不会有重复。
-  datastores.[N].name
-    string    数据库版本号，只返回两位数的大版本号。
-  datastores.[N].kernel_version
-    string    数据库内核版本号，返回完整的四位版本号。
-```
 
 ## 输出示例
 

@@ -121,6 +121,7 @@
     - High：高
     - Medium：中
     - Low：低
+    
     **默认取值**:
     不涉及
   --repair_type

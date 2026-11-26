@@ -4,7 +4,7 @@ This API is used to restore a backup to a new DB instance.
 
 - Service: DDS (DDS)
 - API Version: v3
-- Request: `POST 01 /v3/{{project_id}}/instances`
+- Request: `POST /v3/{{project_id}}/instances`
 
 ## Options
 

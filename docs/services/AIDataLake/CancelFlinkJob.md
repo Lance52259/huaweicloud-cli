@@ -39,49 +39,12 @@
       - STOP_WITH_DRAIN：Drain模式停止，先触发所有窗口计算并发送水位线，再创建快照停止。
       - FORCE_CANCEL：强制取消，仅当作业已处于CANCELLING状态时可再次触发取消。
     **默认取值**：不涉及。
-  --cancel_strategy
-    required    string    body    **参数解释**：作业停止策略。
-    **约束限制**：不涉及。
-    **取值范围**：
-      - NONE：立即停止，不保存状态。
-      - STOP_WITH_SAVEPOINT：停止前创建快照。
-      - STOP_WITH_DRAIN：Drain模式停止，先触发所有窗口计算并发送水位线，再创建快照停止。
-      - FORCE_CANCEL：强制取消，仅当作业已处于CANCELLING状态时可再次触发取消。
-    **默认取值**：不涉及。
 ```
 
 ## 请求示例
 
-1. **获取操作参数JSON骨架**
-
-执行 `hcloud AIDataLake CancelFlinkJob --skeleton` 获取请求参数的 JSON 文件骨架：
-
 ```bash
-hcloud AIDataLake CancelFlinkJob --skeleton
-```
-
-2. **按照参数描述填写并保存JSON文件**
-
-打开JSON骨架文件，根据其中的参数描述信息填写需要传递的参数值，填写完成后删除描述信息只保留JSON，保存文件：
-
-```json
-{
-  "body": {
-    "cancel_strategy": {}
-  },
-  "path": {
-    "job_id": "value",
-    "workspace_id": "value"
-  }
-}
-```
-
-3. **使用JSON文件调用API**
-
-使用保存后的 JSON 文件作为输入发起调用：
-
-```bash
-hcloud AIDataLake CancelFlinkJob --cli-profile=profileName --cli-jsonInput=request.json
+hcloud AIDataLake CancelFlinkJob --cli-profile=profileName --job_id=value --workspace_id=value --cancel_strategy=value
 ```
 
 > **Note**：需要通过 `configure set --cli-profile=profileName` 配置好认证、区域等参数；`profileName` 为 `default` 时可省略。

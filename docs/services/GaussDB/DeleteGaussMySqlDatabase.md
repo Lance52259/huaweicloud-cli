@@ -65,12 +65,6 @@ hcloud GaussDB DeleteGaussMySqlDatabase --cli-profile=profileName --cli-jsonInpu
 
 ## 响应结构
 
-成功响应（HTTP 202）字段：
-
-```text
-  job_id
-    string    删除数据库的任务ID。
-```
 
 ## 输出示例
 
@@ -79,6 +73,22 @@ hcloud GaussDB DeleteGaussMySqlDatabase --cli-profile=profileName --cli-jsonInpu
 ```json
 {
   "job_id": "dff1d289-4d03-4942-8b9f-463ea07c000d"
+}
+```
+### 错误响应示例（HTTP 400）
+
+```json
+{
+  "error_code": "DBS.200022",
+  "error_msg": "实例不存在"
+}
+```
+### 错误响应示例（HTTP 500）
+
+```json
+{
+  "error_code": "DBS.200022",
+  "error_msg": "实例不存在"
 }
 ```
 

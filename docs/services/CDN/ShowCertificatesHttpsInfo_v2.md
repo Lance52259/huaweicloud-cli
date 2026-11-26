@@ -73,19 +73,49 @@ hcloud CDN ShowCertificatesHttpsInfo/v2 --cli-profile=profileName --cli-jsonInpu
   total
     integer    查询结果总数
   https.[N].domain_id
-    string    域名id。
+    string    **参数解释：**
+    域名id。
+    **约束限制：**
+    不涉及
+    **取值范围：**
+    不涉及
   https.[N].domain_name
-    string    绑定该证书的域名。
+    string    **参数解释：**
+    绑定该证书的域名。
+    **约束限制：**
+    不涉及
+    **取值范围：**
+    不涉及
   https.[N].cert_name
-    string    证书名字。
+    string    **参数解释：**
+    证书名字。
+    **约束限制：**
+    不涉及
+    **取值范围：**
+    不涉及
   https.[N].certificate
-    string    证书内容。
+    string    **参数解释：**
+    证书内容。
+    **约束限制：**
+    不涉及
+    **取值范围：**
+    不涉及
   https.[N].private_key
-    string    私钥内容。
+    string    **参数解释：**
+    私钥内容。
+    **约束限制：**
+    不涉及
+    **取值范围：**
+    不涉及
   https.[N].certificate_type
     integer    证书类型，0：自有证书，1：云托管证书，2：SCM证书。
   https.[N].expiration_time
-    integer    证书过期时间。
+    integer    **参数解释：**
+    证书过期时间，Unix时间戳格式，单位为毫秒。
+    **约束限制：**
+    不涉及
+    **取值范围：**
+    不涉及
   https.[N].https_status
     integer    HTTPS证书是否启用，取值0：不启用；1：启用HTTPS加速并协议跟随回源；2：启用HTTPS加速并HTTP回源。
   https.[N].force_redirect_https
@@ -96,6 +126,78 @@ hcloud CDN ShowCertificatesHttpsInfo/v2 --cli-profile=profileName --cli-jsonInpu
     string    强制跳转类型。http：强制跳转HTTP。https：强制跳转HTTPS。
   https.[N].http2
     integer    是否使用HTTP2.0。（1是，0否。）
+  https.[N].certificates.[N].certificate_type
+    string    **参数解释：**
+    证书类型
+    **约束限制：**
+    不涉及
+    **取值范围：**
+    - server: 国际证书
+    - server_sm: 国密证书
+    
+    **默认取值：**
+    不涉及
+  https.[N].certificates.[N].certificate_source
+    integer    **参数解释：**
+    证书来源
+    **约束限制：**
+    不涉及
+    **取值范围：**
+    - 0: 自有证书
+    - 1: 云托管证书
+    - 2: SCM证书
+    
+    **默认取值：**
+    不涉及
+  https.[N].certificates.[N].certificate_name
+    string    **参数解释：**
+    证书名称
+    **约束限制：**
+    不涉及
+    **取值范围：**
+    不涉及
+  https.[N].certificates.[N].certificate_value
+    string    **参数解释：**
+    证书内容
+    **约束限制：**
+    不涉及
+    **取值范围：**
+    不涉及
+  https.[N].certificates.[N].private_key
+    string    **参数解释：**
+    私钥内容
+    **约束限制：**
+    不涉及
+    **取值范围：**
+    不涉及
+  https.[N].certificates.[N].enc_certificate_value
+    string    **参数解释：**
+    国密证书加密证书内容
+    **约束限制：**
+    不涉及
+    **取值范围：**
+    不涉及
+  https.[N].certificates.[N].enc_private_key
+    string    **参数解释：**
+    国密证书加密私钥内容
+    **约束限制：**
+    不涉及
+    **取值范围：**
+    不涉及
+  https.[N].certificates.[N].expire_time
+    integer    **参数解释：**
+    证书过期时间，Unix时间戳格式，单位为毫秒
+    **约束限制：**
+    不涉及
+    **取值范围：**
+    不涉及
+  https.[N].certificates.[N].scm_certificate_id
+    string    **参数解释：**
+    SCM证书ID
+    **约束限制：**
+    不涉及
+    **取值范围：**
+    不涉及
 ```
 
 ## 输出示例

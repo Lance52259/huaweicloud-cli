@@ -4,7 +4,7 @@ This interface is used to immediately execute, enable, or disable a specified AS
 
 - Service: AS (AS)
 - API Version: v1
-- Request: `POST 02 /autoscaling-api/v1/{{project_id}}/scaling_policy/{{scaling_policy_id}}/action`
+- Request: `POST /autoscaling-api/v1/{{project_id}}/scaling_policy/{{scaling_policy_id}}/action`
 
 ## Options
 

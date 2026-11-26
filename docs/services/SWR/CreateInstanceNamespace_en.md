@@ -29,6 +29,10 @@ See the [global parameters section in README.md](../../README.md#全局参数) f
     optional    string    body    Whether to enable artifact blocking. The value can be true or false.
   --metadata.severity
     optional    string    body    If blocking is enabled and there is a vulnerability whose severity is higher than the value of this parameter, the image cannot be pulled. The value can be none, low, medium, high, or critical.
+  --tags.[N].key
+    optional    string    body    Tag key, up to 128 Unicode characters.
+  --tags.[N].value
+    optional    string    body    Tag value, up to 255 Unicode characters.
 ```
 
 ## Examples
@@ -54,7 +58,13 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
       "public": "true",
       "severity": "none"
     },
-    "namespace_name": "string"
+    "namespace_name": "string",
+    "tags": [
+      {
+        "key": "string",
+        "value": "string"
+      }
+    ]
   },
   "path": {
     "instance_id": "value",

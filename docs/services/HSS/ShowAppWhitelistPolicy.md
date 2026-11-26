@@ -116,7 +116,7 @@ hcloud HSS ShowAppWhitelistPolicy --cli-profile=profileName --project_id=value -
   "intercept": false,
   "malicious_num": 0,
   "policy_id": "5b0ab452-e5d2-473e-a313-23eca885ee28",
-  "policy_name": "app_whitelist_h00657476",
+  "policy_name": "app_whitelist_xxx",
   "policy_type": "block",
   "suspicious_num": 0,
   "total_num": 78,

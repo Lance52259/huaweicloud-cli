@@ -15,12 +15,18 @@
 ### 操作参数
 
 ```text
+  --name
+    required    string    path    name of the Ingress
+  --namespace
+    required    string    path    object name and auth scope, such as for teams and projects
+  --pretty
+    optional    string    query    If 'true', then the output is pretty printed.
 ```
 
 ## 请求示例
 
 ```bash
-hcloud CCI readExtensionsV1beta1NamespacedIngressStatus/v1 --cli-profile=profileName
+hcloud CCI readExtensionsV1beta1NamespacedIngressStatus/v1 --cli-profile=profileName --name=value --namespace=value
 ```
 
 > **Note**：需要通过 `configure set --cli-profile=profileName` 配置好认证、区域等参数；`profileName` 为 `default` 时可省略。

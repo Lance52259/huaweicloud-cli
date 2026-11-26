@@ -31,6 +31,19 @@ See the [global parameters section in README.md](../../README.md#全局参数) f
     Value range:
     - **true**: Default choice. Ensure that the availability zones of the primary and standby node remain unchanged.
     - **false**: the availability zones of the primary and standby node would changed which is suitable for customers who are sensitive to instance stability.
+  --support_rollback
+    optional    boolean    body    **Description**：
+    Whether rollback is supported after a successful upgrade.
+    
+    **Constraints**：
+    This configuration takes effect only for RDS for MySQL 8.0 and 5.7 instances.
+    
+    **Value range**：
+    - **true**: Rollback is supported after a successful minor version upgrade. The upgrade duration will increase. After the upgrade is complete, the instance enters the observation state, during which the database can be read and written. If everything is correct, you need to confirm that the upgrade is complete. If a problem occurs, you can roll back to the original minor version.
+    - **false**: Rollback is not supported after a minor version upgrade.
+    
+    **Default value**：
+    false
 ```
 
 ## Examples
@@ -51,7 +64,8 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 {
   "body": {
     "is_delayed": true,
-    "second_switch": true
+    "second_switch": true,
+    "support_rollback": true
   },
   "path": {
     "instance_id": "value",

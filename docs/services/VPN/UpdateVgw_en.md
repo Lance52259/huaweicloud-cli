@@ -19,8 +19,6 @@ See the [global parameters section in README.md](../../README.md#全局参数) f
     required    string    path    Project ID. If not specified, the parent project ID of the specified region will be obtained based on the authentication info, or the cli-project-id in the current profile will be used.
   --vgw_id
     required    string    path    Specifies a VPN gateway instance ID.
-  --vpn_gateway
-    required    string    body    Specifies the vpn gateway.
   --vpn_gateway.eip_id_1
     optional    string    body    Specifies the ID of the new EIP, which is used as the first EIP of the VPN gateway in active-active mode or the active EIP of the VPN gateway in active-standby mode.
   --vpn_gateway.eip_id_2
@@ -31,10 +29,6 @@ See the [global parameters section in README.md](../../README.md#全局参数) f
     optional    array<string>    body    Specifies the local ipv6 subnet.
   --vpn_gateway.name
     optional    string    body    Specifies a gateway name.
-  --vpn_gateway.policy_template
-    optional    string    body    Specifies the policy template.
-  --vpn_gateway.policy_template.ike_policy
-    optional    string    body    Specifies the ike policy.
   --vpn_gateway.policy_template.ike_policy.authentication_algorithm
     optional    string    body    Specifies an encryption algorithm.
   --vpn_gateway.policy_template.ike_policy.dh_group
@@ -43,8 +37,6 @@ See the [global parameters section in README.md](../../README.md#全局参数) f
     optional    string    body    Specifies an encryption algorithm.
   --vpn_gateway.policy_template.ike_policy.lifetime_seconds
     optional    integer    body    Specifies the SA lifetime. IKE SAs are automatically updated when their lifetime expires.
-  --vpn_gateway.policy_template.ipsec_policy
-    optional    string    body    Specifies the ipsec policy.
   --vpn_gateway.policy_template.ipsec_policy.authentication_algorithm
     optional    string    body    Specifies an encryption algorithm.
   --vpn_gateway.policy_template.ipsec_policy.encryption_algorithm

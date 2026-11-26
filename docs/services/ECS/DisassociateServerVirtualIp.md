@@ -6,7 +6,7 @@
 
 - 云服务：ECS（ECS）
 - 接口版本：v2
-- 请求方式：`PUT 01 /v1/{{project_id}}/cloudservers/nics/{{nic_id}}`
+- 请求方式：`PUT /v1/{{project_id}}/cloudservers/nics/{{nic_id}}`
 
 ## 参数说明
 

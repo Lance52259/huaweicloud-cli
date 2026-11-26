@@ -15,7 +15,7 @@ This API is provided for IAM users to obtain a token through username/password a
 
 - Service: IAM (IAM)
 - API Version: v3
-- Request: `POST 01 /v3/auth/tokens`
+- Request: `POST /v3/auth/tokens`
 - Global service
 
 ## Options

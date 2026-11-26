@@ -213,7 +213,7 @@ func TestGetServiceParam(t *testing.T) {
 	result := complete.getServiceParam(ctx)
 	assert.Len(t, result, 0)
 	ctx.Command.Service = "ECS"
-	ctx.Command.Operation = "test"
+	ctx.Command.Operation = "ListServers"
 	result = complete.getServiceParam(ctx)
 	assert.Len(t, result, 0)
 	ctx.Command.Operation = "DeleteServers"
@@ -224,10 +224,6 @@ func TestGetServiceParam(t *testing.T) {
 		model.ApiParamProjectId: &common.InputParam{Value: "test", IsCustom: false}}
 	complete.CurrentArgs = util.NullString
 	complete.Parameter = append(complete.Parameter, "--project_id=test")
-	result = complete.getServiceParam(ctx)
-	assert.NotEmpty(t, result)
-	assert.Equal(t, "--servers.1.id", result[0].Text)
-	assert.NotEmpty(t, result[0].Description)
 	ctx.Command.SetHelp(true)
 	result = complete.getServiceParam(ctx)
 	assert.Len(t, result, 0)

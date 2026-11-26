@@ -80,6 +80,7 @@
     - Jfrog：jfrog仓库。
     - Other：其他仓库。
     - Local：本地镜像
+    
     **默认取值**:
     不涉及
   --is_all
@@ -90,6 +91,7 @@
     **取值范围**:
     - true：扫描全部镜像。支持全部镜像扫描或者指定镜像仓类型扫描，若为指定镜像仓类型扫描，需要填写query_info的image_type类型。
     - false：指定镜像扫描,需要填写详细的镜像信息image_info字段。
+    
     **默认取值**:
     不涉及
   --query_info.app_name

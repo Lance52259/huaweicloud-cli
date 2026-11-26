@@ -55,9 +55,9 @@ hcloud GaussDB SwitchGaussMySqlProxyEip --skeleton
 ```json
 {
   "body": {
-    "bind": "string",
-    "public_ip": "string",
-    "public_ip_id": "string"
+    "bind": "value",
+    "public_ip": "value",
+    "public_ip_id": "value"
   },
   "path": {
     "instance_id": "value",
@@ -79,12 +79,6 @@ hcloud GaussDB SwitchGaussMySqlProxyEip --cli-profile=profileName --cli-jsonInpu
 
 ## 响应结构
 
-成功响应（HTTP 200）字段：
-
-```text
-  job_id
-    string    工作流ID。
-```
 
 ## 输出示例
 
@@ -93,6 +87,22 @@ hcloud GaussDB SwitchGaussMySqlProxyEip --cli-profile=profileName --cli-jsonInpu
 ```json
 {
   "result": "success"
+}
+```
+### 错误响应示例（HTTP 400）
+
+```json
+{
+  "error_code": "DBS.200022",
+  "error_msg": "实例不存在"
+}
+```
+### 错误响应示例（HTTP 500）
+
+```json
+{
+  "error_code": "DBS.200022",
+  "error_msg": "实例不存在"
 }
 ```
 

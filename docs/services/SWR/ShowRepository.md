@@ -67,7 +67,7 @@ hcloud SWR ShowRepository --cli-profile=profileName --namespace=value --reposito
   updated
     string    仓库更新时间，UTC日期格式，时间为UTC标准时间，用户需要根据本地时间计算偏移量；如东8区需要+8:00
   domain_id
-    string    帐号ID
+    string    账号ID
   priority
     integer    镜像排序优先级
 ```

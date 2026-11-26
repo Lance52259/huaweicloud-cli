@@ -224,6 +224,18 @@ Successful response (HTTP 200) fields:
   jobs.[N].log_url
     string    **Parameter Description**: Log archive path OBS URL, used to view job execution logs.
     **Value Range**: OBS URL format, length is1~1024characters.
+  jobs.[N].spark_config.{*}
+    string    Custom Spark configuration of the job. Sensitive items are masked. Keys are Spark configuration names (for example, spark.executor.memory), and both keys and values are strings of up to 10240 characters.
+  jobs.[N].labels.[N].key
+    string    **Parameter Description**: Tag key, used to identify the unique key name of the tag.
+    **Constraints**: N/A.
+    **Value Range**: Length is 1-128 characters.
+    **Default Value**: N/A.
+  jobs.[N].labels.[N].value
+    string    **Parameter Description**: Tag value, used to identify the specific value of the tag.
+    **Constraints**: N/A.
+    **Value Range**: Length is 1-512 characters.
+    **Default Value**: N/A.
 ```
 
 ## Output Examples

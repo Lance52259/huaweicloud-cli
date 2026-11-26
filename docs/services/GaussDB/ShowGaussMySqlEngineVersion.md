@@ -33,18 +33,6 @@ hcloud GaussDB ShowGaussMySqlEngineVersion --cli-profile=profileName --project_i
 
 ## 响应结构
 
-成功响应（HTTP 200）字段：
-
-```text
-  datastores.[N].id
-    string    数据库版本ID，该字段不会有重复
-  datastores.[N].name
-    string    数据库版本号，只返回两位数的大版本号
-  datastores.[N].version
-    string    兼容的开源数据库版本号，返回三位开源版本号。
-  datastores.[N].kernel_version
-    string    数据库版本号，返回完整的四位版本号。
-```
 
 ## 输出示例
 
@@ -60,6 +48,22 @@ hcloud GaussDB ShowGaussMySqlEngineVersion --cli-profile=profileName --project_i
       "version": "8.0.22"
     }
   ]
+}
+```
+### 错误响应示例（HTTP 400）
+
+```json
+{
+  "error_code": "DBS.200022",
+  "error_msg": "实例不存在"
+}
+```
+### 错误响应示例（HTTP 500）
+
+```json
+{
+  "error_code": "DBS.200022",
+  "error_msg": "实例不存在"
 }
 ```
 

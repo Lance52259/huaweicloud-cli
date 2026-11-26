@@ -78,7 +78,7 @@ Successful response (HTTP 200) fields:
     string    SQL template
   top_execute_slow_logs.[N].databases.[N]
     array<string>    Database name
-  top_execute_slow_logs.[N].time
+  top_execute_slow_logs.[N].times
     integer    execution count
   top_execute_slow_logs.[N].avg_query_time
     number    average execution time
@@ -100,7 +100,7 @@ Successful response (HTTP 200) fields:
     string    SQL template
   top_avg_query_time_slow_logs.[N].databases.[N]
     array<string>    Database name
-  top_avg_query_time_slow_logs.[N].time
+  top_avg_query_time_slow_logs.[N].times
     integer    execution count
   top_avg_query_time_slow_logs.[N].avg_query_time
     number    average execution time
@@ -122,7 +122,7 @@ Successful response (HTTP 200) fields:
     string    SQL template
   top_max_query_time_slow_logs.[N].databases.[N]
     array<string>    Database name
-  top_max_query_time_slow_logs.[N].time
+  top_max_query_time_slow_logs.[N].times
     integer    execution count
   top_max_query_time_slow_logs.[N].avg_query_time
     number    average execution time
@@ -144,7 +144,7 @@ Successful response (HTTP 200) fields:
     string    SQL template
   rows_examined_exceeding.[N].databases.[N]
     array<string>    Database name
-  rows_examined_exceeding.[N].time
+  rows_examined_exceeding.[N].times
     integer    execution count
   rows_examined_exceeding.[N].avg_query_time
     number    average execution time

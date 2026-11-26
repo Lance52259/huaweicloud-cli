@@ -105,12 +105,18 @@ hcloud LakeFormation ListTableMeta --cli-profile=profileName --cli-jsonInput=req
     string    列名
   table_metas.[N].columns.[N].comment
     string    列描述信息
+  table_metas.[N].columns.[N].advance_column_type
+    string    用户自定义类型名称，当且仅当column_type为struct，字段可填写。该字段存在值时，表示用户自定义的高阶类型
   table_metas.[N].partition_keys.[N].column_type
     string    列类型，包括array bigint binary boolean char date decimal double float int interval map set smallint string struct timestamp tinyint union varchar
   table_metas.[N].partition_keys.[N].column_name
     string    列名
   table_metas.[N].partition_keys.[N].comment
     string    列描述信息
+  table_metas.[N].partition_keys.[N].advance_column_type
+    string    用户自定义类型名称，当且仅当column_type为struct，字段可填写。该字段存在值时，表示用户自定义的高阶类型
+  table_metas.[N].external_table_id
+    string    用户端表id，创建时指定，不可修改。
   page_info.current_count
     integer    本次返回的对象个数
   page_info.next_marker

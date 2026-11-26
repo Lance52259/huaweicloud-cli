@@ -50,7 +50,12 @@ hcloud CDN ShowDomainFullConfig/v2 --cli-profile=profileName --domain_name=value
     - global：全球；
     - outside_mainland_china：中国大陆境外。
   configs.remark
-    string    域名备注。
+    string    **参数解释：**
+    域名备注。
+    **约束限制：**
+    不涉及
+    **取值范围：**
+    不涉及
   configs.origin_request_header.[N].name
     string    设置回源请求头参数。格式要求：由数字，大小写字母，中划线组成，只能以字母开头。
   configs.origin_request_header.[N].value
@@ -85,6 +90,7 @@ hcloud CDN ShowDomainFullConfig/v2 --cli-profile=profileName --domain_name=value
     **约束限制：**
     - 输入多个参数时用“,”分隔，例如“m3u8,mpd”
     - 开启鉴权继承时，该参数必填
+    
     **取值范围：**
     - m3u8
     - mpd
@@ -185,38 +191,123 @@ hcloud CDN ShowDomainFullConfig/v2 --cli-profile=profileName --domain_name=value
   configs.origin_follow302_status
     string    回源跟随，on：开启，off：关闭。
   configs.cache_rules.[N].match_type
-    string    匹配类型:
-    - all：匹配所有文件，
-    - file_extension：按文件后缀匹配，
-    - catalog：按目录匹配，
-    - full_path：全路径匹配，
-    - home_page：按首页匹配。
-      > 配置单条缓存规则时，可不传，默认为all。
-      > 配置多条缓存规则时，此参数必传。
+    string    **参数解释：**
+    匹配类型
+    **约束限制：**
+    不涉及
+    **取值范围：**
+    - all: 匹配所有文件
+    - file_extension: 按文件后缀匹配
+    - catalog: 按目录匹配
+    - full_path: 全路径匹配
+    - home_page: 按首页匹配
+    
+    **默认取值：**
+    不涉及
   configs.cache_rules.[N].match_value
-    string    缓存匹配设置， 当match_type为all时，为空。当match_type为file_extension时，为文件后缀，输入首字符为“.”，以“,”进行分隔， 如.jpg,.zip,.exe，并且输入的文 件名后缀总数不超过20个。 当match_type为catalog时，为目录，输入要求以“/”作为首字符， 以“,”进行分隔，如/test/folder01,/test/folder02，并且输入的目录路径总数不超过20个。  当match_type为full_path时，为全路径，输入要求以“/”作为首字符，支持匹配指定目录下的具体文件，或者带通配符“\*”的文件， 如/test/index.html,/test/\*.jpg。 当match_type为home_page时，为空。
+    string    **参数解释：**
+    缓存规则匹配内容
+    **约束限制：**
+    - 当match_type为all时，置空
+    - 当match_type为file_extension时，为文件后缀，输入首字符为“.”，以“,”或“;”分隔，如.jpg,.zip,.exe，并且输入的文件名后缀总数不超过100个，总字符不超过1000
+    - 当match_type为catalog时，为目录路径，输入要求以“/”作为首字符， 以“,”或“;”分隔，如/test/folder01,/test/folder02，并且输入的目录路径总数不超过20个，总字符不超过255
+    - 当match_type为full_path时，为全路径，输入要求以“/”作为首字符，支持匹配指定目录下的具体文件，或者带通配符“\*”的文件，单条全路径缓存规则里仅支持配置一个全路径，如/test/index.html或/test/\*.jpg，不可配置/*
+    - 当match_type为home_page时，置空
+    
+    **取值范围：**
+    不涉及
+    **默认取值：**
+    不涉及
   configs.cache_rules.[N].ttl
-    integer    缓存过期时间，最大支持365天。
-     > 默认值为0。
+    integer    **参数解释：**
+    资源在CDN节点的缓存过期时间，单位由ttl_unit参数指定
+    **约束限制：**
+    最大支持365天
+    **取值范围：**
+    不涉及
+    **默认取值：**
+    0
   configs.cache_rules.[N].ttl_unit
-    string    缓存过期时间单位，s：秒；m：分；h：小时；d：天。
+    string    **参数解释：**
+    缓存过期时间单位
+    **约束限制：**
+    不涉及
+    **取值范围：**
+    - s: 秒
+    - m: 分
+    - h: 小时
+    - d: 天
+    
+    **默认取值：**
+    不涉及
   configs.cache_rules.[N].priority
-    integer    此条缓存规则的优先级, 默认值1，数值越大，优先级越高，取值范围为1-100，优先级不能相同。
+    integer    **参数解释：**
+    缓存规则的优先级，数值越大，优先级越高
+    **约束限制：**
+    优先级不能相同
+    **取值范围：**
+    1-1000
+    **默认取值：**
+    不涉及
   configs.cache_rules.[N].follow_origin
-    string    缓存遵循源站开关，on：打开，off：关闭。
-     > 默认值为off。
+    string    **参数解释：**
+    缓存过期时间来源，设置CDN节点的缓存遵循源站还是CDN侧的配置
+    **约束限制：**
+    不涉及
+    **取值范围：**
+    - on: CDN节点的缓存过期时间遵循源站的设置
+    - off: CDN节点的缓存过期时间遵循“缓存规则”中的“缓存过期时间”
+    - min_ttl: CDN节点的缓存过期时间取缓存规则和源站二者的最小值
+    
+    **默认取值：**
+    off: CDN节点的缓存过期时间遵循“缓存规则”中的“缓存过期时间”
   configs.cache_rules.[N].force_cache
-    string    强制缓存：CDN节点缓存过期时间是否忽略源站响应头Cache-Control中的no-cache、private、no-store字段，默认关闭强制缓存功能。强制缓存与缓存过期时间来源功能配合使用，具体使用限制及配置效果请参考CDN用户指南的配置节点缓存规则章节。on：打开强制缓存，off：关闭强制缓存
+    string    **参数解释：**
+    强制缓存：CDN节点缓存过期时间是否忽略源站响应头Cache-Control中的no-cache、private、no-store字段
+    **约束限制：**
+    强制缓存与缓存过期时间来源功能配合使用，具体使用限制及配置效果请参考CDN用户指南的配置节点缓存规则章节
+    **取值范围：**
+    - on: 打开强制缓存
+    - off: 关闭强制缓存
+    
+    **默认取值：**
+    off: 关闭强制缓存
   configs.cache_rules.[N].url_parameter_type
-    string    URL参数：
-    - del_params：忽略指定URL参数，
-    - reserve_params：保留指定URL参数，
-    - ignore_url_params：忽略全部URL参数，
-    - full_url：使用完整URL参数。
-      > 不传此参数时，默认为full_url。
+    string    **参数解释：**
+    URL参数
+    **约束限制：**
+    不涉及
+    **取值范围：**
+    - del_params: 忽略指定URL参数
+    - reserve_params: 保留指定URL参数
+    - ignore_url_params: 忽略全部URL参数
+    - full_url: 使用完整URL参数
+    
+    **默认取值：**
+    full_url: 使用完整URL参数
   configs.cache_rules.[N].url_parameter_value
-    string    URL参数值，最多设置10条，以","分隔。
-     > 当url_parameter_type为del_params或reserve_params时必填。
+    string    **参数解释：**
+    URL参数值
+    **约束限制：**
+    - 最多配置30条参数值
+    - 以“,”或“;”分隔
+    - 当url_parameter_type为del_params或reserve_params时必填
+    
+    **取值范围：**
+    不涉及
+    **默认取值：**
+    不涉及
+  configs.cache_rules.[N].stale_while_revalidate
+    string    **参数解释：**
+    如果您的源站的Cache-Control头部设置了stale-while-revalidate=***（***为时间），可以在CDN侧开启SWR开关，当CDN节点缓存的资源过期后，如果客户端请求该资源时过期时间没有超过stale-while-revalidate设置的时间，浏览器仍然返回已缓存的资源，同时cdn节点会回源请求最新的资源并缓存，用户再次请求时就会得到最新的资源。
+    **约束限制：**
+    不涉及
+    **取值范围：**
+    - on: 开启
+    - off: 关闭
+    
+    **默认取值：**
+    off: 关闭
   configs.ip_filter.type
     string    IP黑白名单类型，off：关闭IP黑白名单，black：IP黑名单，white：IP白名单。
   configs.ip_filter.value
@@ -259,9 +350,28 @@ hcloud CDN ShowDomainFullConfig/v2 --cli-profile=profileName --domain_name=value
   configs.ipv6_accelerate
     integer    ipv6设置，1：打开；0：关闭。
   configs.error_code_cache.[N].code
-    integer    允许配置的错误码: 400, 403, 404, 405, 414, 500, 501, 502, 503, 504
+    integer    **参数解释：**
+    需要缓存的错误码
+    **约束限制：**
+    不涉及
+    **取值范围：**
+    - 3xx: 301, 302
+    - 4xx: 400, 401, 403, 404, 405, 407, 414, 416, 424, 451
+    - 5xx: 500, 501, 502, 503, 504, 509, 514
+    
+    **默认取值：**
+    不涉及
   configs.error_code_cache.[N].ttl
-    integer    错误码缓存时间，单位为秒，范围0-31,536,000(一年默认为365天)。
+    integer    **参数解释：**
+    错误码缓存时间
+    **约束限制：**
+    不涉及
+    **取值范围：**
+    0-31536000，单位：秒
+    > 3XX及416状态码缓存时间范围为0-20s
+    
+    **默认取值：**
+    不涉及
   configs.origin_range_status
     string    Range回源，开启: on，off:关闭。
   configs.user_agent_filter.type
@@ -276,53 +386,180 @@ hcloud CDN ShowDomainFullConfig/v2 --cli-profile=profileName --domain_name=value
   configs.user_agent_filter.ua_list.[N]
     array<string>    配置UA黑白名单，当type=off时，非必传。最多配置10条规则，单条规则不超过100个字符,同时配置value和ua_list时，ua_list生效。
   configs.origin_request_url_rewrite.[N].priority
-    integer    回源URL改写规则的优先级。
-    优先级设置具有唯一性，不支持多条回源URL改写规则设置同一优先级，且优先级不能输入为空。
-    多条规则下，不同规则中的相同资源内容，CDN按照优先级高的规则执行URL改写。
-    取值为1-100之间的整数，数值越大优先级越高。
+    integer    **参数解释：**
+    回源URL改写规则的优先级
+    > 数值越大优先级越高，CDN按照优先级高的规则执行URL改写
+    
+    **约束限制：**
+    - 不支持多条回源URL改写规则设置同一优先级
+    - 优先级不能输入为空
+    
+    **取值范围：**
+    1-1000
+    **默认取值：**
+    不涉及
   configs.origin_request_url_rewrite.[N].match_type
-    string    匹配类型，
-    all：所有文件，
-    file_path：URL路径，
-    wildcard：通配符，
-    full_path: 全路径。
+    string    **参数解释：**
+    匹配类型
+    **约束限制：**
+    不涉及
+    **取值范围：**
+    - all: 所有文件
+    - file_path: URI路径
+    - wildcard: 通配符
+    - full_path: 全路径
+    
+    **默认取值：**
+    不涉及
   configs.origin_request_url_rewrite.[N].source_url
-    string    需要替换的URI。
-    改写后的URI以正斜线（/）开头的URI，不含http(s)://头及域名。
-    长度不超过512个字符。
-    支持通配符\*匹配，如：/test/\*/\*.mp4。
-    匹配方式为“所有文件”时，不支持配置参数。
+    string    **参数解释：**
+    需要替换的URI
+    **约束限制：**
+    匹配方式为“所有文件”时，不支持配置参数
+    **取值范围：**
+    - 1-512个字符
+    - 支持通配符\*匹配，如：/test/\*/\*.mp4
+    - 以正斜线（/）开头的URI，不含http(s)://头及域名
+    
+    **默认取值：**
+    不涉及
   configs.origin_request_url_rewrite.[N].target_url
-    string    以正斜线（/）开头的URI，不含http(s)://头及域名。
-    长度不超过256个字符。
-    通配符 * 可通过$n捕获（n=1,2,3...，例如：/newtest/$1/$2.jpg）。
+    string    **参数解释：**
+    替换后的URI
+    **约束限制：**
+    **取值范围：**
+    - 1-256个字符
+    - 以正斜线（/）开头的URI，不含http(s)://头及域名
+    
+    > 通配符 * 可通过$n捕获（n=1,2,3...，例如：/newtest/$1/$2.jpg）
+    
+    **默认取值：**
+    不涉及
   configs.flexible_origin.[N].match_type
-    string    URI的匹配方式，支持文件后缀（file_extension）和路径前缀（file_path）。
+    string    **参数解释：**
+    URI的匹配方式
+    **约束限制：**
+    不涉及
+    **取值范围：**
+    - file_extension: 文件后缀匹配
+    - file_path: 目录路径
+    - all: 匹配所有文件
+    
+    **默认取值：**
+    不涉及
   configs.flexible_origin.[N].match_pattern
-    string    file_extension（文件后缀）：
-    支持所有格式的文件类型。
-    输入首字符为“.”，以“;”进行分隔。
-    输入的文件后缀名总数不能超过20个。
-    file_path（目录路径）：输入要求以“/”作为首字符，以“;”进行分隔，输入的目录路径总数不能超过20个。
+    string    **参数解释：**
+    URI的匹配规则
+    **约束限制：**
+    match_type为file_extension时：
+      - 支持所有格式的文件类型
+      - 输入首字符为“.”，以“;”进行分隔
+      - 输入的文件后缀名总数不能超过20个
+    
+    match_type为file_path时：
+      - 要求以“/”作为首字符
+      - 以“;”进行分隔
+      - 输入的目录路径总数不能超过20个
+    
+    match_type为all时：置空
+    
+    > 文件名后缀英文字符大、小写代表不同资源
+    
+    **取值范围：**
+    1-512个字符
+    **默认取值：**
+    不涉及
   configs.flexible_origin.[N].priority
-    integer    优先级取值范围为1-100，数值越大优先级越高。
+    integer    **参数解释：**
+    优先级
+    > 数值越大优先级越高
+    
+    **约束限制：**
+    不涉及
+    **取值范围：**
+    1-1000
+    **默认取值：**
+    不涉及
   configs.flexible_origin.[N].back_sources.[N].sources_type
-    string    源站类型,
-    ipaddr：源站IP，domain：源站域名，obs_bucket：OBS桶域名。
+    string    **参数解释：**
+    源站类型
+    **约束限制：**
+    不涉及
+    **取值范围：**
+    - ipaddr: 源站IP
+    - domain: 源站域名
+    - obs_bucket: OBS桶域名
+    
+    **默认取值：**
+    不涉及
   configs.flexible_origin.[N].back_sources.[N].ip_or_domain
-    string    源站IP或者域名。
+    string    **参数解释：**
+    源站IP或者域名
+    **约束限制：**
+    不涉及
+    **取值范围：**
+    不涉及
+    **默认取值：**
+    不涉及
   configs.flexible_origin.[N].back_sources.[N].obs_bucket_type
-    string    OBS桶类型：
-    - “private”， 私有桶：
-    - “public”，公有桶。
+    string    **参数解释：**
+    OBS桶类型
+    **约束限制：**
+    不涉及
+    **取值范围：**
+    - private: 私有桶
+    - public: 公有桶
+    
+    **默认取值：**
+    public: 公有桶
   configs.flexible_origin.[N].back_sources.[N].http_port
-    integer    HTTP端口，取值范围：1-65535。
+    integer    **参数解释：**
+    HTTP端口
+    **约束限制：**
+    不涉及
+    **取值范围：**
+    1-65535
+    **默认取值：**
+    80
   configs.flexible_origin.[N].back_sources.[N].https_port
-    integer    HTTPS端口，取值范围：1-65535。
+    integer    **参数解释：**
+    HTTPS端口
+    **约束限制：**
+    不涉及
+    **取值范围：**
+    1-65535
+    **默认取值：**
+    443
+  configs.flexible_origin.[N].back_sources.[N].origin_protocol
+    string    **参数解释：**
+    指定CDN回源时的请求协议
+    **约束限制：**
+    不涉及
+    **取值范围：**
+    - follow: 协议跟随
+    - http: http协议
+    - https: https协议
+    
+    **默认取值：**
+    http: http协议
+  configs.flexible_origin.[N].back_sources.[N].host_name
+    string    **参数解释：**
+    回源HOST
+    **约束限制：**
+    不涉及
+    **取值范围：**
+    不涉及
+    **默认取值：**
+    加速域名
   configs.slice_etag_status
     string    回源是否校验ETag，on：开启，off：关闭。
   configs.origin_receive_timeout
-    integer    回源超时时间，单位：秒。
+    integer    **参数解释：**
+    回源超时时间，单位：秒。
+    **约束限制：**
+    不涉及
+    **取值范围：**
+    不涉及
   configs.remote_auth.remote_authentication
     string    是否开启远程鉴权(on：开启，off：关闭)。
   configs.remote_auth.remote_auth_rules.auth_server
@@ -387,27 +624,93 @@ hcloud CDN ShowDomainFullConfig/v2 --cli-profile=profileName --domain_name=value
   configs.video_seek.end_parameter
     string    自定义用户请求URL中视频播放的结束参数，支持使用数字0-9、字符a-z、A-Z，及"_"，长度≤64个字符。
   configs.request_limit_rules.[N].status
-    string    status只支持on，off无效。
-     > request_limit_rules字段置空时代表关闭请求限速功能。
-     > 旧接口中的参数，后续将下线。
+    string    **参数解释：**
+    是否开启请求限速
+    - 此为旧接口中的参数，后续将下线
+    
+    **约束限制：**
+    - request_limit_rules字段置空时代表关闭请求限速功能
+    - 只支持on，off无效
+    
+    **取值范围：**
+    on
+    **默认取值：**
+    不涉及
   configs.request_limit_rules.[N].priority
-    integer    优先级，值越大，优先级越高,取值范围：1-100。
+    integer    **参数解释：**
+    优先级
+    > 数值越大优先级越高
+    
+    **约束限制：**
+    优先级不能相同
+    **取值范围：**
+    1-1000
+    **默认取值：**
+    不涉及
   configs.request_limit_rules.[N].match_type
-    string    匹配类型，all：所有文件，catalog：目录。
+    string    **参数解释：**
+    匹配类型
+    **约束限制：**
+    不涉及
+    **取值范围：**
+    - all：所有文件
+    - catalog：目录
+    
+    **默认取值：**
+    不涉及
   configs.request_limit_rules.[N].match_value
-    string    匹配类型值。
-    当match_type为all时传空值，例如：""；
-    当match_type为catalog时传目录地址，以“/”作为首字符,例如："/test"。
-     > 值为catalog的时候必填
+    string    **参数解释：**
+    匹配类型值
+    **约束限制：**
+    - 当match_type为all时传空值，例如：""
+    - 当match_type为catalog时传目录地址，以“/”作为首字符,例如："/test"
+    - 值为catalog的时候必填
+    
+    **取值范围：**
+    不涉及
+    **默认取值：**
+    不涉及
   configs.request_limit_rules.[N].type
-    string    限速方式，当前仅支持按流量大小限速，取值为size。
+    string    **参数解释：**
+    限速方式
+    **约束限制：**
+    当前仅支持按流量大小限速，取值为size
+    **取值范围：**
+    不涉及
+    **默认取值：**
+    不涉及
   configs.request_limit_rules.[N].limit_rate_after
-    integer    限速条件,type=size,limit_rate_after=50表示从传输表示传输50个字节后开始限速且限速值为limit_rate_value，
-    单位byte，取值范围：0-1073741824。
+    integer    **参数解释：**
+    限速条件
+    > 例如：type=size，limit_rate_after=50表示从传输50个字节后开始限速且限速值为limit_rate_value
+    
+    **约束限制：**
+    不涉及
+    **取值范围：**
+    0-1073741824，单位：byte
+    **默认取值：**
+    不涉及
   configs.request_limit_rules.[N].limit_rate_value
-    integer    限速值,单位Bps，取值范围 0-104857600。
+    integer    **参数解释：**
+    限速值，即达到限速条件后的最大访问速度
+    **约束限制：**
+    不涉及
+    **取值范围：**
+    0-104857600，单位：Bps
+    **默认取值：**
+    不涉及
   configs.request_limit_rules.[N].limit_time
-    string    指明限速的时段，按照每天24小时设置限速时段，格式为：HHMM-HHMM（HH为时，MM为分，时区为UTC+8），多个时段限速时用“,”分隔，最多可配置10个时段，例如：0100-0200,2200-2300。不传或传空时默认值为0000-2400，代表限速对所有时段生效。
+    string    **参数解释：**
+    指明限速的时段
+    **约束限制：**
+    - 按照每天24小时设置限速时段，格式为：HHMM-HHMM（HH为时，MM为分，时区为UTC+8）
+    - 多个时段限速时用“,”分隔，例如：0100-0200,2200-2300
+    - 最多可配置10个时段
+    
+    **取值范围：**
+    不涉及
+    **默认取值：**
+    0000-2400
   configs.ip_frequency_limit.status
     string    状态，on：打开，off：关闭。
   configs.ip_frequency_limit.qps
@@ -483,9 +786,27 @@ hcloud CDN ShowDomainFullConfig/v2 --cli-profile=profileName --domain_name=value
     **默认取值：**
     不涉及
   configs.request_url_rewrite.[N].condition.match_value
-    string    匹配内容。当match_type为catalog时，为目录路径，输入要求以“/”作为首字符，以“,”进行分隔，如/test/folder01,/test/folder02，并且输入的目录路径总数不超过20个。 当match_type为full_path时，为全路径，输入要求以“/”作为首字符，支持匹配指定目录下的具体文件，或者带通配符“\*”的文件，单条全路径缓存规则里仅支持配置一个全路径，如/test/index.html或/test/\*.jpg。
+    string    **参数解释：**
+    匹配内容
+    **约束限制：**
+    - 当match_type为catalog时，为目录路径，输入要求以“/”作为首字符，以“,”进行分隔，如/test/folder01,/test/folder02，并且输入的目录路径总数不超过20个
+    - 当match_type为full_path时，为全路径，输入要求以“/”作为首字符，支持匹配指定目录下的具体文件，或者带通配符“\*”的文件，单条全路径缓存规则里仅支持配置一个全路径，如/test/index.html或/test/\*.jpg
+    
+    **取值范围：**
+    不涉及
+    **默认取值：**
+    不涉及
   configs.request_url_rewrite.[N].condition.priority
-    integer    访问URL重写规则的优先级。取值为1-100之间的整数，数值越大优先级越高。优先级设置具有唯一性，不支持多条规则设置同一优先级，且优先级不能为空。
+    integer    **参数解释：**
+    访问URL重写规则的优先级
+    > 数值越大优先级越高
+    
+    **约束限制：**
+    不支持多条规则设置同一优先级
+    **取值范围：**
+    1-1000
+    **默认取值：**
+    不涉及
   configs.request_url_rewrite.[N].redirect_status_code
     integer    重定向状态码。支持301、302、303、307。
   configs.request_url_rewrite.[N].redirect_url
@@ -500,16 +821,43 @@ hcloud CDN ShowDomainFullConfig/v2 --cli-profile=profileName --domain_name=value
       - redirect：如果请求的URL匹配了当前规则，该请求将被重定向到目标Path。执行完当前规则后，当存在其他配置规则时，会继续匹配剩余规则。
       - break：如果请求的URL匹配了当前规则，请求将被改写为目标Path。执行完当前规则后，当存在其他配置规则时，将不再匹配剩余规则，此时不支持配置重定向Host和重定向状态码，返回状态码200。
   configs.browser_cache_rules.[N].condition.match_type
-    string    匹配类型:
-      - all：匹配所有文件，
-      - file_extension：按文件后缀匹配，
-      - catalog：按目录匹配，
-      - full_path：全路径匹配，
-      - home_page：按首页匹配。
+    string    **参数解释：**
+    匹配类型
+    **约束限制：**
+    不涉及
+    **取值范围：**
+    - all: 匹配所有文件
+    - file_extension: 按文件后缀匹配
+    - catalog: 按目录匹配
+    - full_path: 全路径匹配
+    - home_page: 按首页匹配
+    
+    **默认取值：**
+    不涉及
   configs.browser_cache_rules.[N].condition.match_value
-    string    缓存匹配设置，当match_type为all时，为空。当match_type为file_extension时，为文件后缀，输入首字符为“.”，以“,”进行分隔， 如.jpg,.zip,.exe，并且输入的文 件名后缀总数不超过20个。 当match_type为catalog时，为目录，输入要求以“/”作为首字符， 以“,”进行分隔，如/test/folder01,/test/folder02，并且输入的目录路径总数不超过20个。  当match_type为full_path时，为全路径，输入要求以“/”作为首字符，支持匹配指定目录下的具体文件，或者带通配符“\*”的文件，单条全路径缓存规则里仅支持配置一个全路径，如/test/index.html或/test/\*.jpg。  当match_type为home_page时，为空。
+    string    **参数解释：**
+    缓存匹配设置
+    **约束限制：**
+    - 当match_type为all时，置空
+    - 当match_type为file_extension时，为文件后缀，输入首字符为“.”，以“,”进行分隔， 如.jpg,.zip,.exe，并且输入的文 件名后缀总数不超过20个
+    - 当match_type为catalog时，为目录，输入要求以“/”作为首字符， 以“,”进行分隔，如/test/folder01,/test/folder02，并且输入的目录路径总数不超过20个
+    - 当match_type为full_path时，为全路径，输入要求以“/”作为首字符，支持匹配指定目录下的具体文件，或者带通配符“\*”的文件， “\*”的位置必须在最后一个“/”的后一位，且不能以“*”结尾，单条全路径缓存规则里仅支持配置一个全路径，如/test/index.html或/test/\*.jpg
+    - 当match_type为home_page时，置空
+    
+    **取值范围：**
+    不涉及
+    **默认取值：**
+    不涉及
   configs.browser_cache_rules.[N].condition.priority
-    integer    浏览器缓存的优先级，取值为1-100之间的整数，数值越大优先级越高。优先级设置具有唯一性，不支持多条规则设置同一优先级，且优先级不能为空。
+    integer    **参数解释：**
+    浏览器缓存的优先级, 数值越大优先级越高
+    **约束限制：**
+    不支持多条规则设置同一优先级
+    **取值范围：**
+    - 1-1000
+    
+    **默认取值：**
+    不涉及
   configs.browser_cache_rules.[N].cache_type
     string    缓存生效类型：
       - follow_origin：遵循源站的缓存策略，即Cache-Control头部的设置，
@@ -541,13 +889,63 @@ hcloud CDN ShowDomainFullConfig/v2 --cli-profile=profileName --domain_name=value
   configs.access_area_filter.[N].exception_ip
     string    例外IP，配置指定IP不执行当前规则。
   configs.client_cert.status
-    string    客户端证书配置开关，on：打开；off：关闭。
+    string    **参数解释：**
+    客户端证书配置开关
+    **约束限制：**
+    不涉及
+    **取值范围：**
+    - on: 开启
+    - off: 关闭
+    
+    **默认取值：**
+    不涉及
   configs.client_cert.trusted_cert
-    string    客户端CA证书的内容，仅支持PEM格式。
+    string    **参数解释：**
+    客户端CA证书的内容
+    **约束限制：**
+    仅支持PEM格式
+    **取值范围：**
+    不涉及
+    **默认取值：**
+    不涉及
   configs.client_cert.hosts
-    string    客户端CA证书指定的域名。
-      > 1. 如果不配置域名，则CDN会放行所有持有该CA证书的客户端请求。
-      > 2. 最多可配置100个域名，多个域名用“,”或“|”分隔。
+    string    **参数解释：**
+    客户端CA证书指定的域名
+    **约束限制：**
+    - 如果不配置域名，则CDN会放行所有持有该CA证书的客户端请求
+    - 最多可配置100个域名
+    - 多个域名用“,”或“|”分隔
+    
+    **取值范围：**
+    不涉及
+    **默认取值：**
+    不涉及
+  configs.client_cert.trusted_certs.[N].trusted_cert
+    string    **参数解释：**
+    客户端CA证书的内容
+    **约束限制：**
+    仅支持PEM格式
+    **取值范围：**
+    不涉及
+  configs.client_cert.sm_trusted_certs.[N].trusted_cert
+    string    **参数解释：**
+    客户端CA证书的内容
+    **约束限制：**
+    仅支持PEM格式
+    **取值范围：**
+    不涉及
+  configs.client_cert.sm_cert_hosts
+    string    **参数解释：**
+    国密证书指定访问的客户端域名
+    **约束限制：**
+    - 开启国密证书后配置
+    - 最多可配置100个域名
+    - 多个域名用“|”分隔
+    
+    **取值范围：**
+    不涉及
+    **默认取值：**
+    不涉及
   configs.https_tls_version.tls_version
     string    **参数解释：**
     传输层安全性协议，即TLS版本配置
@@ -644,7 +1042,7 @@ hcloud CDN ShowDomainFullConfig/v2 --cli-profile=profileName --domain_name=value
     **约束限制：**
     不涉及
     **取值范围：**
-    必须为正整数
+    1000000-10000000000000
     **默认取值：**
     不涉及
   configs.flow_limit_strategy.[N].alarm_percent_threshold
@@ -670,6 +1068,27 @@ hcloud CDN ShowDomainFullConfig/v2 --cli-profile=profileName --domain_name=value
     
     **默认取值：**
     0
+  configs.bandwidth_alarm_strategy.status
+    string    **参数解释：**
+    带宽告警开关
+    **约束限制：**
+    不涉及
+    **取值范围：**
+    - on: 开启
+    - off: 关闭
+    
+    **默认取值：**
+    off: 关闭
+  configs.bandwidth_alarm_strategy.value
+    integer    **参数解释：**
+    带宽告警阈值，单位：bit/s
+    **约束限制：**
+    - status为on时必填
+    
+    **取值范围：**
+    1000000-10000000000000
+    **默认取值：**
+    不涉及
 ```
 
 ## 输出示例

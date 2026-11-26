@@ -46,8 +46,12 @@
     optional    string    body    行过滤
   --data_mask
     optional    string    body    列掩码
+  --data_mask_type
+    optional    string    body    data mask type：REDACT修订， HASH哈希加密，PARTIAL_MASK部分掩码，NULLIFY用NULL值替换原值，UNMASKED原样显示，DATA_ONLY_SHOW_YEAR仅显示日期字符串的年份部分，CUSTOM自定义脱敏规则。
   --grant_able_permissions.[N]
     optional    array<string>    body    可传递的权限列表
+  --parameters.{*}
+    optional    string    body    参数。
   --resource.catalogs.[N].databases.[N].datasets.[N].name
     optional    string    body    数据集名称。只能包含中文、字母、数字和_*-特殊字符，且长度为1~256。
   --resource.catalogs.[N].databases.[N].functions.[N].name
@@ -60,6 +64,8 @@
     optional    string    body    是否排除：Include包含,Exclude排除
   --resource.catalogs.[N].databases.[N].tables.[N].name
     optional    string    body    table name
+  --resource.catalogs.[N].models.[N].name
+    optional    string    body    模型名称。只能包含字母、数字、下划线、中划线，且长度为1~256个字符。
   --resource.catalogs.[N].name
     optional    string    body    catalog名
   --resource.uris.[N]
@@ -86,10 +92,14 @@ hcloud LakeFormation BatchCancelAuthorizationInterface --skeleton
     "conditions": "ip=127.0.0.1",
     "data_filter": "c1 \u003c 0",
     "data_mask": "Include:c1,c2:mask",
+    "data_mask_type": "PARTIAL_MASK",
     "effect": true,
     "grant_able_permissions": [
       {}
     ],
+    "parameters": {
+      "{*}": "value"
+    },
     "permissions": [
       {}
     ],
@@ -127,6 +137,11 @@ hcloud LakeFormation BatchCancelAuthorizationInterface --skeleton
                   "name": "tb1"
                 }
               ]
+            }
+          ],
+          "models": [
+            {
+              "name": "model1"
             }
           ],
           "name": "catalog1"

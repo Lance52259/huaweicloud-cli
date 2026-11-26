@@ -49,8 +49,8 @@ hcloud GaussDB BatchUpgradeDatabases --skeleton
   "body": {
     "databases_instance_infos": [
       {
-        "current_version": "string",
-        "instance_id": "string"
+        "current_version": "value",
+        "instance_id": "value"
       }
     ],
     "delay": true
@@ -73,12 +73,6 @@ hcloud GaussDB BatchUpgradeDatabases --cli-profile=profileName --cli-jsonInput=r
 
 ## 响应结构
 
-成功响应（HTTP 200）字段：
-
-```text
-  resp
-    string    接口调用结果。
-```
 
 ## 输出示例
 
@@ -87,6 +81,22 @@ hcloud GaussDB BatchUpgradeDatabases --cli-profile=profileName --cli-jsonInput=r
 ```json
 {
   "resp": "success"
+}
+```
+### 错误响应示例（HTTP 400）
+
+```json
+{
+  "error_code": "DBS.200022",
+  "error_msg": "实例不存在"
+}
+```
+### 错误响应示例（HTTP 500）
+
+```json
+{
+  "error_code": "DBS.200022",
+  "error_msg": "实例不存在"
 }
 ```
 

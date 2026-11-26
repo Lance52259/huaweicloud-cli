@@ -110,7 +110,7 @@ Successful response (HTTP 200) fields:
       "app_secret": "c1245f01937442e098ffa6ff134cb3dc",
       "app_type": "APP",
       "create_user": "create_user",
-      "description": "This is the app's description.",
+      "description": "This is the App's description.",
       "id": "908489209a320df61607355c57c82882",
       "name": "app_test_001",
       "register_time": 1578284788000,

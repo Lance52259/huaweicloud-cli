@@ -88,6 +88,10 @@ hcloud LakeFormation UpdateRoles --cli-profile=profileName --cli-jsonInput=reque
     LOCAL 本地用户
     AGENTTENANT 委托
     OTHER 其它
+  [N].external_role_id
+    string    用户端角色id，创建时指定，不可修改。
+  [N].parameters.{*}
+    string    参数。
 ```
 
 ## 输出示例

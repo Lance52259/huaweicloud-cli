@@ -15,12 +15,14 @@
 ### 操作参数
 
 ```text
+  --name
+    required    string    path    name of the ImageSnapshot
 ```
 
 ## 请求示例
 
 ```bash
-hcloud CCI deleteImageSnapshot/v2 --cli-profile=profileName
+hcloud CCI deleteImageSnapshot/v2 --cli-profile=profileName --name=value
 ```
 
 > **Note**：需要通过 `configure set --cli-profile=profileName` 配置好认证、区域等参数；`profileName` 为 `default` 时可省略。

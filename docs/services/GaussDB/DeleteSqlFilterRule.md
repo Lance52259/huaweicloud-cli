@@ -84,12 +84,6 @@ hcloud GaussDB DeleteSqlFilterRule --cli-profile=profileName --cli-jsonInput=req
 
 ## 响应结构
 
-成功响应（HTTP 200）字段：
-
-```text
-  job_id
-    string    删除SQL限流规则任务ID。
-```
 
 ## 输出示例
 
@@ -98,6 +92,22 @@ hcloud GaussDB DeleteSqlFilterRule --cli-profile=profileName --cli-jsonInput=req
 ```json
 {
   "job_id": "aef6a470-fb63-4d5b-b644-12ead7e019b3"
+}
+```
+### 错误响应示例（HTTP 400）
+
+```json
+{
+  "error_code": "DBS.200022",
+  "error_msg": "实例不存在"
+}
+```
+### 错误响应示例（HTTP 500）
+
+```json
+{
+  "error_code": "DBS.200022",
+  "error_msg": "实例不存在"
 }
 ```
 

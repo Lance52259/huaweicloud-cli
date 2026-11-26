@@ -55,6 +55,8 @@
     optional    string    body    comment
   --create_open_table_format_input.create_iceberg_table_input.schema.fields.[N].id
     optional    integer    body    字段id。
+  --create_open_table_format_input.create_iceberg_table_input.schema.fields.[N].initial_default
+    optional    string    body    字段初始默认值, 用于为列创建前已存在的行返回的值，设置后不可更改。仅在Iceberg format-version 3及以上版本支持。
   --create_open_table_format_input.create_iceberg_table_input.schema.fields.[N].name
     optional    string    body    字段名称。
   --create_open_table_format_input.create_iceberg_table_input.schema.fields.[N].required
@@ -133,6 +135,8 @@
     optional    string    body    表创建时间
   --data_statistic_enable
     optional    boolean    body    数据概况统计开关。默认状态为开，修改table开关状态后，还需检查所属database的开关状态。例如：table与所属database开关同时打开，则数据概况统计开启。否则关闭
+  --external_table_id
+    optional    string    body    用户端表id，创建时指定，不可修改。
   --ignore_obs_checked
     optional    boolean    body    是否忽略内表建表时对Obs路径的限制
   --last_access_time
@@ -141,9 +145,13 @@
     optional    string    body    最近一次分析统计时间
   --owner
     optional    string    body    表所有者。只能包含字母、数字和下划线，且长度为0~49个字符。可以为null。
+  --owner_auth_source_type
+    optional    string    body    所有者来源：IAM-云用户、SAML-联邦、LDAP-ld用户、LOCAL-本地用户、AGENTTENANT-委托、OTHER-其它。LakeFormation服务分为一期和二期，一期响应Body无该参数。
   --parameters.{*}
     optional    string    body    表参数信息，每个键是一个键字符串，不少于 1 个字节或超过 255 个字节
     每个值是一个 UTF-8 字符串，不超过 4000 个字节
+  --partition_keys.[N].advance_column_type
+    optional    string    body    用户自定义类型名称，当且仅当column_type为struct，字段可填写。该字段存在值时，表示用户自定义的高阶类型
   --partition_keys.[N].column_name
     optional    string    body    列名
   --partition_keys.[N].column_type
@@ -154,6 +162,8 @@
     optional    integer    body    表保留时间
   --storage_descriptor.bucket_columns.[N]
     optional    array<string>    body    分桶字段
+  --storage_descriptor.columns.[N].advance_column_type
+    optional    string    body    用户自定义类型名称，当且仅当column_type为struct，字段可填写。该字段存在值时，表示用户自定义的高阶类型
   --storage_descriptor.columns.[N].comment
     optional    string    body    列描述信息
   --storage_descriptor.input_format
@@ -228,6 +238,7 @@ hcloud LakeFormation CreateTable --skeleton
             {
               "doc": "string",
               "id": 0,
+              "initial_default": "string",
               "name": "string",
               "required": true,
               "type": "string",
@@ -312,16 +323,19 @@ hcloud LakeFormation CreateTable --skeleton
     },
     "create_time": "string",
     "data_statistic_enable": true,
+    "external_table_id": "string",
     "ignore_obs_checked": true,
     "last_access_time": "string",
     "last_analyzed_time": "string",
     "owner": "zhangsan",
+    "owner_auth_source_type": "IAM",
     "owner_type": "USER",
     "parameters": {
       "{*}": "value"
     },
     "partition_keys": [
       {
+        "advance_column_type": "JSON",
         "column_name": "c1",
         "column_type": "string",
         "comment": "string"
@@ -334,6 +348,7 @@ hcloud LakeFormation CreateTable --skeleton
       ],
       "columns": [
         {
+          "advance_column_type": "JSON",
           "column_name": "c1",
           "column_type": "string",
           "comment": "string"
@@ -429,6 +444,8 @@ hcloud LakeFormation CreateTable --cli-profile=profileName --cli-jsonInput=reque
     string    列名
   partition_keys.[N].comment
     string    列描述信息
+  partition_keys.[N].advance_column_type
+    string    用户自定义类型名称，当且仅当column_type为struct，字段可填写。该字段存在值时，表示用户自定义的高阶类型
   retention
     integer    表保留时间
   storage_descriptor.columns.[N].column_type
@@ -437,6 +454,8 @@ hcloud LakeFormation CreateTable --cli-profile=profileName --cli-jsonInput=reque
     string    列名
   storage_descriptor.columns.[N].comment
     string    列描述信息
+  storage_descriptor.columns.[N].advance_column_type
+    string    用户自定义类型名称，当且仅当column_type为struct，字段可填写。该字段存在值时，表示用户自定义的高阶类型
   storage_descriptor.location
     string    存储路径
   storage_descriptor.compressed
@@ -483,6 +502,20 @@ hcloud LakeFormation CreateTable --cli-profile=profileName --cli-jsonInput=reque
     string    如果表是视图，则为视图的扩展文本；否则为 null
   view_original_text
     string    如果表是视图，则为视图的原始文本；否则为 null
+  catalog_id
+    string    catalogID
+  database_id
+    string    数据库ID
+  table_id
+    string    表ID
+  table_status
+    integer    表状态，0表示正常，1表示删除中，2表示已删除，3表示恢复中，4表示清除中，5~13表示元数据更新、创建、失败、异常等中间状态
+  external_table_id
+    string    用户端表id，创建时指定，不可修改
+  data_statistic_enable
+    boolean    数据概况统计开关。默认状态为开，修改table开关状态后，还需检查所属database的开关状态
+  version_id
+    string    版本ID
 ```
 
 ## 输出示例

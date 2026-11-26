@@ -64,43 +64,6 @@ hcloud GaussDB ShowBackupVaultLock --cli-profile=profileName --project_id=value 
 
 ## 响应结构
 
-成功响应（HTTP 200）字段：
-
-```text
-  backup_vaultlock_info.lock_retention_days
-    integer    **参数解释**：
-    
-    合规锁保留期，单位是天。
-    
-    **取值范围**：
-    
-    1-36500。
-  backup_vaultlock_info.lock_policy
-    boolean    **参数解释**：
-    
-    合规锁配置策略。
-    
-    **取值范围**：
-    
-    - true：已开启合规锁配置。
-    - false: 未开启合规锁配置。
-  backup_vaultlock_info.lock_start_time
-    integer    **参数解释**：
-    
-    合规锁开始时间，时间戳格式。
-    
-    **取值范围**：
-    
-    不涉及。
-  backup_vaultlock_info.lock_end_time
-    integer    **参数解释**：
-    
-    合规锁结束时间，时间戳格式。
-    
-    **取值范围**：
-    
-    不涉及。
-```
 
 ## 输出示例
 
@@ -114,6 +77,22 @@ hcloud GaussDB ShowBackupVaultLock --cli-profile=profileName --project_id=value 
     "lock_retention_days": 7,
     "lock_start_time": 1773042769955
   }
+}
+```
+### 错误响应示例（HTTP 400）
+
+```json
+{
+  "error_code": "DBS.200022",
+  "error_msg": "实例不存在"
+}
+```
+### 错误响应示例（HTTP 500）
+
+```json
+{
+  "error_code": "DBS.200022",
+  "error_msg": "实例不存在"
 }
 ```
 

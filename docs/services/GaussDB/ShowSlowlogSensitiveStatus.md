@@ -33,12 +33,6 @@ hcloud GaussDB ShowSlowlogSensitiveStatus --cli-profile=profileName --project_id
 
 ## 响应结构
 
-成功响应（HTTP 200）字段：
-
-```text
-  open_slow_log_switch
-    boolean    慢日志开关状态。
-```
 
 ## 输出示例
 
@@ -47,6 +41,22 @@ hcloud GaussDB ShowSlowlogSensitiveStatus --cli-profile=profileName --project_id
 ```json
 {
   "open_slow_log_switch": true
+}
+```
+### 错误响应示例（HTTP 400）
+
+```json
+{
+  "error_code": "DBS.200022",
+  "error_msg": "实例不存在"
+}
+```
+### 错误响应示例（HTTP 500）
+
+```json
+{
+  "error_code": "DBS.200022",
+  "error_msg": "实例不存在"
 }
 ```
 

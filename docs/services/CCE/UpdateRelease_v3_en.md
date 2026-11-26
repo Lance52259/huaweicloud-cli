@@ -15,6 +15,35 @@ See the [global parameters section in README.md](../../README.md#全局参数) f
 ### Operation Parameters
 
 ```text
+  --cluster_id
+    required    string    path    Cluster ID. For details about how to obtain the value, see [How to Obtain Parameters in the API URI](cce_02_0271.xml).
+  --name
+    required    string    path    **Definition** 
+    Release name 
+    **Constraints** 
+    N/A 
+    **Range** 
+    N/A 
+    **Default Value** 
+    N/A
+  --namespace
+    required    string    path    **Definition** 
+    Namespace to which a chart release belongs 
+    **Constraints** 
+    N/A 
+    **Range** 
+    N/A 
+    **Default Value** 
+    N/A
+  --show_resources
+    optional    string    query    **Definition** 
+    Whether to display the resource information of a release 
+    **Constraints** 
+    N/A 
+    **Range** 
+    If this parameter is set to **true**, the resource information of the release will be displayed. If this parameter is not specified, the resource information is not displayed by default. 
+    **Default Value** 
+    N/A
   --action
     required    string    body    **Definition**
     **upgrade** for an upgrade and **rollback** for a rollback
@@ -172,6 +201,14 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
       "imagePullPolicy": "IfNotPresent",
       "imageTag": "v2"
     }
+  },
+  "path": {
+    "cluster_id": "value",
+    "name": "value",
+    "namespace": "value"
+  },
+  "query": {
+    "show_resources": "value"
   }
 }
 ```

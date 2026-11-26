@@ -46,16 +46,6 @@ hcloud GaussDB ListConfigurationsDifferences --cli-profile=profileName --project
 
 ## 响应结构
 
-成功响应（HTTP 200）字段：
-
-```text
-  differences.[N].parameter_name
-    string    参数名称。
-  differences.[N].source_value
-    string    源参数模板中的参数值。
-  differences.[N].target_value
-    string    目标参数模板中的参数值。
-```
 
 ## 输出示例
 
@@ -75,6 +65,22 @@ hcloud GaussDB ListConfigurationsDifferences --cli-profile=profileName --project
       "target_value": 20
     }
   ]
+}
+```
+### 错误响应示例（HTTP 400）
+
+```json
+{
+  "error_code": "DBS.200022",
+  "error_msg": "实例不存在"
+}
+```
+### 错误响应示例（HTTP 500）
+
+```json
+{
+  "error_code": "DBS.200022",
+  "error_msg": "实例不存在"
 }
 ```
 

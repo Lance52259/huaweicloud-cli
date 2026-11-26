@@ -1,7 +1,6 @@
 # DeleteServiceCatalog
 
-This API is used to delete service catalogs in batches.
-When a service catalog is deleted, all its sub-catalogs are deleted. Catalogs with APIs cannot be deleted.
+This API is used to delete service catalogs in batches. When a service catalog is deleted, all its sub-catalogs are deleted. Catalogs with APIs cannot be deleted.
 
 - Service: DataArtsStudio (DataArtsStudio)
 - API Version: v1

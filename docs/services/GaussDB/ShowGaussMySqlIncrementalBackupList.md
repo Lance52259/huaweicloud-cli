@@ -101,37 +101,6 @@ hcloud GaussDB ShowGaussMySqlIncrementalBackupList --cli-profile=profileName --c
 
 ## 响应结构
 
-成功响应（HTTP 200）字段：
-
-```text
-  backups.[N].id
-    string    备份ID。
-  backups.[N].name
-    string    备份名称。
-  backups.[N].begin_time
-    string    备份开始时间，格式为“yyyy-mm-ddThh:mm:ssZ”。
-    
-    其中，T指某个时间的开始；Z指时区偏移量，例如偏移1个小时显示为+0100。
-  backups.[N].end_time
-    string    备份结束时间，格式为“yyyy-mm-ddThh:mm:ssZ”。
-    
-    其中，T指某个时间的开始；Z指时区偏移量，例如偏移1个小时显示为+0100。
-  backups.[N].size
-    number    备份大小，(单位：KB)。
-  backups.[N].backup_type
-    string    **参数解释**：
-    
-    增量备份类型。
-    
-    **取值范围**：
-    
-    - Log: 同区域增量备份。
-    - OffSiteLog：跨区域增量备份。
-  backups.[N].instance_id
-    string    实例ID。
-  total_count
-    integer    备份文件的总数。
-```
 
 ## 输出示例
 
@@ -150,6 +119,22 @@ hcloud GaussDB ShowGaussMySqlIncrementalBackupList --cli-profile=profileName --c
     }
   ],
   "total_count": 1
+}
+```
+### 错误响应示例（HTTP 400）
+
+```json
+{
+  "error_code": "DBS.200022",
+  "error_msg": "实例不存在"
+}
+```
+### 错误响应示例（HTTP 500）
+
+```json
+{
+  "error_code": "DBS.200022",
+  "error_msg": "实例不存在"
 }
 ```
 

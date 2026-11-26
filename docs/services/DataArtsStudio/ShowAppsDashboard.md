@@ -1,6 +1,6 @@
 # ShowAppsDashboard
 
-查询app 仪表板数据详情。
+查询APP仪表板数据详情。
 
 - 云服务：DataArtsStudio（DataArtsStudio）
 - 接口版本：v1

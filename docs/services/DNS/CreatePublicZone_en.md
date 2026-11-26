@@ -7,7 +7,7 @@ Before configuring DNS resolution for your domain name, you need to add the doma
 
 - Service: DNS (DNS)
 - API Version: v2
-- Request: `POST 05 /v2/zones`
+- Request: `POST /v2/zones`
 
 ## Options
 

@@ -17,15 +17,6 @@
 ```text
   --project_id
     required    string    path    项目ID。若命令中未输入，将根据认证信息获取指定区域的父级项目ID，或使用当前配置项中的cli-project-id
-  --region
-    optional    string    header    **参数解释**:
-    区域ID，用于查询目的区域内的资产。获取方式请参见[获取区域ID](hss_02_0026.xml)。
-    **约束限制**:
-    不涉及
-    **取值范围**:
-    字符长度1-128位
-    **默认取值**:
-    不涉及
   --rule_id
     required    string    query    **参数解释**：
     规则ID
@@ -73,6 +64,7 @@ hcloud HSS ListAlarmWhiteListHostDetail --cli-profile=profileName --project_id=v
     **取值范围**:
     - true：是
     - false：否
+    
     **默认取值**:
     false
   agent_ids.[N]

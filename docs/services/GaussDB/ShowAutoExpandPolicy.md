@@ -61,26 +61,6 @@ hcloud GaussDB ShowAutoExpandPolicy --cli-profile=profileName --project_id=value
 
 ## 响应结构
 
-成功响应（HTTP 200）字段：
-
-```text
-  switch_option
-    boolean    **参数解释**：
-    
-    自动扩容策略开关。
-  limit_size
-    integer    **参数解释**：
-    
-    存储自动扩容上限，单位GB。
-  trigger_available_percent
-    integer    **参数解释**：
-    
-    可用存储空间率。
-  step_percent
-    integer    **参数解释**：
-    
-    扩容步长百分比。
-```
 
 ## 输出示例
 

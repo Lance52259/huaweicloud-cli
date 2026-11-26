@@ -20,8 +20,6 @@ See the [global parameters section in README.md](../../README.md#全局参数) f
     **Constraints**: N/A. 
     **Value Range**: Length is 32-36 characters, supports uppercase and lowercase English letters, numbers, and hyphens.
     **Default Value**: N/A.
-  --capacity
-    required    string    body    **Parameter Description**: Storage resource capacity configuration。
   --capacity.size
     required    number    body    **Parameter Description**: Resource storage capacity size.
   --capacity.spec_code
@@ -42,18 +40,8 @@ See the [global parameters section in README.md](../../README.md#全局参数) f
       - postPaid: Pay-per-use billing.
       - prePaid: Subscription billing.
     **Default Value**: postPaid。
-  --charge_mode
-    optional    string    body    **Parameter Description**: Billing mode.
-    **Value Range**: 
-      - postPaid: Pay-per-use billing.
-      - prePaid: Subscription billing.
   --description
     optional    string    body    **Parameter Description**: Resource description information.
-  --description
-    optional    string    body    **Parameter Description**: User-entered description.
-    **Constraints**: N/A.
-    **Value Range**: Length is 0-512 characters.
-    **Default Value**: N/A.
 ```
 
 ## Examples

@@ -60,6 +60,15 @@ hcloud SWR ShowInstance --cli-profile=profileName --project_id=value --instance_
     string    实例过期时间
   status
     string    实例状态
+    取值范围：
+    - Initial：初始化
+    - Creating：创建中
+    - Running：运行中
+    - Unavailable：不可用
+    - Frozen：已冻结
+    - DeploymentAbnormal：部署异常
+    - PartiallyUnavailable：部分不可用
+    - CoreDialFailed：核心拨测失败
   obs_bucket_name
     string    obs桶名称
   project_id
@@ -82,6 +91,10 @@ hcloud SWR ShowInstance --cli-profile=profileName --project_id=value --instance_
     string    子网的网段
   vpcep_service_id
     string    实例对应的VPC终端节点服务ID
+  tags.[N].key
+    string    标签键，最大长度128个unicode字符。
+  tags.[N].value
+    string    标签值，每个值最大长度255个unicode字符。
 ```
 
 ## 输出示例

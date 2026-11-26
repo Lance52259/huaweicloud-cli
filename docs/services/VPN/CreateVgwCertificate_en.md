@@ -19,8 +19,6 @@ See the [global parameters section in README.md](../../README.md#全局参数) f
     required    string    path    Project ID. If not specified, the parent project ID of the specified region will be obtained based on the authentication info, or the cli-project-id in the current profile will be used.
   --vgw_id
     required    string    path    Specifies a VPN gateway instance ID.
-  --certificate
-    required    string    body    Specifies the certificate.
   --certificate.certificate
     required    string    body    Specifies the certificate content
   --certificate.certificate_chain

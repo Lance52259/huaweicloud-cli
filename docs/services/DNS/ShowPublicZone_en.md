@@ -7,7 +7,7 @@ This API is used to query information about a public zone. The information inclu
 
 - Service: DNS (DNS)
 - API Version: v2
-- Request: `GET 01 /v2/zones/{{zone_id}}`
+- Request: `GET /v2/zones/{{zone_id}}`
 
 ## Options
 

@@ -15,6 +15,12 @@ See the [global parameters section in README.md](../../README.md#全局参数) f
 ### Operation Parameters
 
 ```text
+  --name
+    required    string    path    name of the EIPPool
+  --namespace
+    required    string    path    object name and auth scope, such as for teams and projects
+  --pretty
+    optional    string    query    If 'true', then the output is pretty printed.
   --resourceVersion
     optional    string    query    resourceVersion sets a constraint on what resource versions a request may be served from. See https://kubernetes.io/docs/reference/using-api/api-concepts/#resource-versions for details.
     
@@ -23,8 +29,37 @@ See the [global parameters section in README.md](../../README.md#全局参数) f
 
 ## Examples
 
+1. **Generate the JSON skeleton of the operation parameters**
+
+Run `hcloud CCI readCrdYangtseCniV1NamespacedEIPPoolStatus/v1 --skeleton` to generate the JSON skeleton of the request parameters:
+
 ```bash
-hcloud CCI readCrdYangtseCniV1NamespacedEIPPoolStatus/v1 --cli-profile=profileName
+hcloud CCI readCrdYangtseCniV1NamespacedEIPPoolStatus/v1 --skeleton
+```
+
+2. **Fill in parameter values and save the JSON file**
+
+Open the JSON skeleton file, fill in the parameter values you need according to the parameter descriptions, then delete the descriptions and keep only the JSON, and save the file:
+
+```json
+{
+  "path": {
+    "name": "value",
+    "namespace": "value"
+  },
+  "query": {
+    "pretty": "value",
+    "resourceVersion": "value"
+  }
+}
+```
+
+3. **Call the API using the JSON file**
+
+Call the API using the saved JSON file as input:
+
+```bash
+hcloud CCI readCrdYangtseCniV1NamespacedEIPPoolStatus/v1 --cli-profile=profileName --cli-jsonInput=request.json
 ```
 
 > **Note**: The authentication, region and other parameters need to be configured via `configure set --cli-profile=profileName`; when the `profileName` is `default`, it can be omitted.

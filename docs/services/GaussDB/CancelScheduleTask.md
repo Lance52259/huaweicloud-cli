@@ -62,12 +62,6 @@ hcloud GaussDB CancelScheduleTask --cli-profile=profileName --cli-jsonInput=requ
 
 ## 响应结构
 
-成功响应（HTTP 200）字段：
-
-```text
-  job_ids.[N]
-    array<string>    任务ID，表示成功取消定时调度任务的ID。
-```
 
 ## 输出示例
 
@@ -78,6 +72,22 @@ hcloud GaussDB CancelScheduleTask --cli-profile=profileName --cli-jsonInput=requ
   "job_ids": [
     "56d3c1138dcf4f1da73b0170700c78d0"
   ]
+}
+```
+### 错误响应示例（HTTP 400）
+
+```json
+{
+  "error_code": "DBS.200022",
+  "error_msg": "实例不存在"
+}
+```
+### 错误响应示例（HTTP 500）
+
+```json
+{
+  "error_code": "DBS.200022",
+  "error_msg": "实例不存在"
 }
 ```
 

@@ -136,7 +136,7 @@ Successful response (HTTP 200) fields:
     "num_images": 1,
     "path": "swr.cn-north-1.myhuaweicloud.com/namespace/huawei",
     "size": 115645792,
-    "status": true,
+    "status": false,
     "tags": [
       "latest"
     ],

@@ -66,14 +66,8 @@
     optional    integer    body    模块id
   --new_custom_fields.[N].custom_field
     optional    string    body    自定义字段
-  --new_custom_fields.[N].custom_field
-    optional    string    body    自定义字段
   --new_custom_fields.[N].field_name
     optional    string    body    自定义字段名称
-  --new_custom_fields.[N].field_name
-    optional    string    body    自定义字段名称
-  --new_custom_fields.[N].value
-    optional    string    body    自定义属性对应的值，多个值以英文逗号区分开
   --new_custom_fields.[N].value
     optional    string    body    自定义属性对应的值，多个值以英文逗号区分开
   --parent_issue_id

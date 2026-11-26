@@ -1,6 +1,6 @@
 # ListAppsTop
 
-This API is used to query top N app services.
+This API is used to query top N services used by an app.
 
 - Service: DataArtsStudio (DataArtsStudio)
 - API Version: v1

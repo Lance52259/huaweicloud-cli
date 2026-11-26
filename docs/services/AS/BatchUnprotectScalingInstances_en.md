@@ -4,7 +4,7 @@ Add or remove instances to or from an AS group in batches.Configure instance pro
 
 - Service: AS (AS)
 - API Version: v1
-- Request: `POST 03 /autoscaling-api/v1/{{project_id}}/scaling_group_instance/{{scaling_group_id}}/action`
+- Request: `POST /autoscaling-api/v1/{{project_id}}/scaling_group_instance/{{scaling_group_id}}/action`
 
 ## Options
 

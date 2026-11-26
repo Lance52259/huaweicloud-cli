@@ -4,7 +4,7 @@ This API is used to batch delete multiple faces that meet specified criteria you
 
 - Service: FRS (FRS)
 - API Version: v2
-- Request: `DELETE 01 /v2/{{project_id}}/face-sets/{{face_set_name}}/faces/batch`
+- Request: `DELETE /v2/{{project_id}}/face-sets/{{face_set_name}}/faces/batch`
 
 ## Options
 

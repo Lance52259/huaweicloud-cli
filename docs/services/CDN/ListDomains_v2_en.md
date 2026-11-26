@@ -100,9 +100,19 @@ Successful response (HTTP 200) fields:
   total
     integer    Total number of records.
   domains.[N].id
-    string    Domain name ID.
+    string    **Definition**
+    Domain name ID.
+    **Constraints**
+    N/A
+    **Range**
+    N/A
   domains.[N].domain_name
-    string    Domain name.
+    string    **Definition**
+    Domain name.
+    **Constraints**
+    N/A
+    **Range**
+    N/A
   domains.[N].business_type
     string    Service type of the domain name. Possible values: **web** (website acceleration), **download** (file download acceleration), **video** (on-demand service acceleration), and **wholeSite** (whole site acceleration).
   domains.[N].domain_status
@@ -115,7 +125,12 @@ Successful response (HTTP 200) fields:
     - **check_failed**: The domain name fails the review.
     - **deleting**: The domain name is being deleted.
   domains.[N].cname
-    string    CNAME record of the domain name.
+    string    **Definition**
+    CNAME of the domain name.
+    **Constraints**
+    N/A
+    **Range**
+    N/A
   domains.[N].sources.[N].domain_id
     string    Domain name ID.
   domains.[N].sources.[N].ip_or_domain
@@ -130,6 +145,8 @@ Successful response (HTTP 200) fields:
     integer    Whether the origin server is primary or standby. Possible values: **1** (primary) and **0** (standby).
   domains.[N].sources.[N].enable_obs_web_hosting
     integer    Whether static hosting is enabled for an OBS bucket. Possible values: **0** (disabled) and **1** (enabled). This parameter is passed only when **origin_type** is set to **obs_bucket**.
+  domains.[N].domain_origin_host
+    string    Host header settings for origin pull.
   domains.[N].domain_origin_host.domain_id
     string    Domain name ID.
   domains.[N].domain_origin_host.origin_host_type
@@ -141,9 +158,19 @@ Successful response (HTTP 200) fields:
     - **0**: disabled
     - **1**: enabled
   domains.[N].create_time
-    integer    Time when the domain name was created. The value is the number of milliseconds since the UNIX epoch (Jan 01, 1970).
+    integer    **Definition**
+    Time when the domain name was created. The value is expressed as milliseconds since 00:00:00 UTC on 1 January 1970.
+    **Constraints**
+    N/A
+    **Range**
+    N/A
   domains.[N].modify_time
-    integer    Time when the domain name was modified. The value is the number of milliseconds since the UNIX epoch (Jan 01, 1970).
+    integer    **Definition**
+    Time when the domain name was modified. The value is expressed as milliseconds since 00:00:00 UTC on 1 January 1970.
+    **Constraints**
+    N/A
+    **Range**
+    N/A
   domains.[N].disabled
     integer    Whether the domain name is banned. Possible values: **0** (not banned) and **1** (banned).
   domains.[N].locked
@@ -165,17 +192,43 @@ Successful response (HTTP 200) fields:
     - **on**: enabled
     - **off**: disabled
   domains.[N].banned_reason
-    string    Reason for disabling the domain name.
+    string    **Definition**
+    Reason for banning the domain name.
+    **Constraints**
+    N/A
+    **Range**
+    N/A
   domains.[N].locked_reason
-    string    Reason for locking the domain name.
+    string    **Definition**
+    Reason for locking the domain name.
+    **Constraints**
+    N/A
+    **Range**
+    N/A
   domains.[N].enterprise_project_id
-    string    ID of the enterprise project to which the resource belongs. This parameter is valid only when the enterprise project function is enabled. If this parameter is not specified, the default project is queried. This parameter is mandatory when you use an IAM user to call this API.
-    
-    Obtain the enterprise project ID by calling the ListEnterpriseProject API of Enterprise Project Management Service (EPS).
+    string    **Definition**
+    Enterprise project ID.
+    You can obtain it by calling the ListEnterpriseProject API of EPS.
+    **Constraints**
+    N/A
+    **Range**
+    N/A
   domains.[N].tags.[N].key
     string    Key of a Tag Management Service (TMS) resource tag.
   domains.[N].tags.[N].value
     string    Value of the TMS resource tag.
+  domains.[N].origin_protocol
+    string    **Definition**
+    Request protocol for CDN origin pull.
+    **Constraints**
+    N/A
+    **Range**
+    - **follow**: same as user
+    - **http**: HTTP
+    - **https**: HTTPS
+    
+    **Default Value**
+    http
 ```
 
 ## Output Examples

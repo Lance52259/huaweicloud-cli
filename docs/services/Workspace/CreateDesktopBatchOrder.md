@@ -17,8 +17,6 @@
 ```text
   --project_id
     required    string    path    项目ID。若命令中未输入，将根据认证信息获取指定区域的父级项目ID，或使用当前配置项中的cli-project-id
-  --add_sub_resources_param
-    optional    string    body    -
   --add_sub_resources_param.desktop_ids.[N]
     optional    array<string>    body    包周期桌面ID列表。 不可同时存在普通桌面和池桌面ID。
   --add_sub_resources_param.desktop_pool_id
@@ -32,8 +30,6 @@
     optional    string    body    促销计划ID。
   --add_sub_resources_param.sub_resource_sku
     optional    string    body    新增附属资源SKU码。
-  --add_volume_param
-    optional    string    body    -
   --add_volume_param.desktop_ids.[N]
     optional    array<string>    body    包周期桌面ID列表。 不可同时存在普通桌面和池桌面ID。
   --add_volume_param.desktop_pool_disk_id
@@ -63,8 +59,6 @@
     optional    integer    body    立即重建时给用户预留的保存数据的时间（单位：分钟）。
   --change_image_param.desktop_ids.[N]
     optional    array<string>    body    桌面id。
-  --change_image_param.desktop_ids.[N]
-    optional    array<string>    body    包周期桌面ID列表。 不可同时存在普通桌面和池桌面ID。
   --change_image_param.desktop_pool_id
     optional    string    body    桌面池ID。当desktop_pool_id与desktop_ids同时存在时，取desktop_ids的值，两者不可同时为空。
   --change_image_param.encrypt_type
@@ -92,8 +86,6 @@
     optional    string    body    下发重建系统盘任务时，给用户发送的提示信息。
   --change_image_param.promotion_plan_id
     optional    string    body    促销计划ID。
-  --delete_sub_resources_param
-    optional    string    body    -
   --delete_sub_resources_param.desktop_ids.[N]
     optional    array<string>    body    包周期桌面ID列表。 不可同时存在普通桌面和池桌面ID。
   --delete_sub_resources_param.desktop_pool_id
@@ -107,8 +99,6 @@
     optional    string    body    促销计划ID。
   --delete_sub_resources_param.sub_resource_type
     optional    string    body    待删除附属资源类型：DESKTOP_SHARER(桌面协同资源)。
-  --extend_volume_param
-    optional    string    body    -
   --extend_volume_param.desktop_ids.[N]
     optional    array<string>    body    包周期桌面ID列表。 不可同时存在普通桌面和池桌面ID。
   --extend_volume_param.desktop_pool_disk_id
@@ -124,8 +114,6 @@
     optional    integer    body    扩容后的磁盘大小，整池操作时必须大于当前桌面池模板值。
   --extend_volume_param.promotion_plan_id
     optional    string    body    促销计划ID。
-  --resize_param
-    optional    string    body    -
   --resize_param.desktop_ids.[N]
     optional    array<string>    body    包周期桌面ID列表。 不可同时存在普通桌面和池桌面ID。
   --resize_param.desktop_pool_id

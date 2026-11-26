@@ -15,6 +15,8 @@ See the [global parameters section in README.md](../../README.md#全局参数) f
 ### Operation Parameters
 
 ```text
+  --namespace
+    required    string    path    object name and auth scope, such as for teams and projects
   --spec.type
     required    string    body    type determines how the Service is exposed. Valid option is LoadBalancer. "LoadBalancer" builds on NodePort and creates an external load-balancer (if supported in the current cloud) which routes to the same endpoints as the clusterIP. - `"LoadBalancer"` means a service will be exposed via an external load balancer (if the cloud provider supports it).
   --apiVersion
@@ -112,6 +114,9 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
       },
       "type": "LoadBalancer"
     }
+  },
+  "path": {
+    "namespace": "value"
   }
 }
 ```

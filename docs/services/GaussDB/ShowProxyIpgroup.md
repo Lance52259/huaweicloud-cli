@@ -35,22 +35,6 @@ hcloud GaussDB ShowProxyIpgroup --cli-profile=profileName --project_id=value --i
 
 ## 响应结构
 
-成功响应（HTTP 200）字段：
-
-```text
-  enable_ip_group
-    boolean    允许访问控制或者不允许 true | false。
-  type
-    string    白名单或者黑名单 'white' | 'black'
-  ip_group.id
-    string    ipGroup的id
-  ip_group.name
-    string    ipGroup的名称
-  ip_group.ip_list.[N].ip
-    string    ip或者网段
-  ip_group.ip_list.[N].description
-    string    ip的描述
-```
 
 ## 输出示例
 
@@ -76,6 +60,22 @@ hcloud GaussDB ShowProxyIpgroup --cli-profile=profileName --project_id=value --i
     }
   ],
   "type": "black"
+}
+```
+### 错误响应示例（HTTP 400）
+
+```json
+{
+  "error_code": "DBS.200022",
+  "error_msg": "实例不存在"
+}
+```
+### 错误响应示例（HTTP 500）
+
+```json
+{
+  "error_code": "DBS.200022",
+  "error_msg": "实例不存在"
 }
 ```
 

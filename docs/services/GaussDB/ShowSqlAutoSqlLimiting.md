@@ -112,139 +112,6 @@ hcloud GaussDB ShowSqlAutoSqlLimiting --cli-profile=profileName --cli-jsonInput=
 
 ## 响应结构
 
-成功响应（HTTP 200）字段：
-
-```text
-  instance_id
-    string    **参数解释**：
-    
-    实例ID，此参数是实例的唯一标识。
-    
-    **取值范围**：
-    
-    只能由英文字母、数字组成，后缀为in07，长度为36个字符。
-    
-    **默认取值**：
-    
-    不涉及。
-  auto_sql_limiting_rules.[N].node_id
-    string    **参数解释**：
-    
-    节点ID。
-    
-    **取值范围**：
-    
-    只能由英文字母、数字组成，前面为UUID，后缀为no07，长度为36个字符。
-    
-    **默认取值**：
-    
-    不涉及。
-  auto_sql_limiting_rules.[N].start_time
-    string    **参数解释**：
-    
-    自治限流规则每天生效开始时间。
-    
-    **取值范围**：
-    
-    不涉及。
-    
-    **默认取值**：
-    
-    不涉及。
-  auto_sql_limiting_rules.[N].end_time
-    string    **参数解释**：
-    
-    自治限流规则每天生效开始时间。
-    
-    **取值范围**：
-    
-    不涉及。
-    
-    **默认取值**：
-    
-    不涉及。
-  auto_sql_limiting_rules.[N].condition
-    string    **参数解释**：
-    
-    限流策略CPU利用率和活跃会话数的关联关系。
-    
-    **取值范围**：
-    
-      - and：且。
-      - or：或。
-    
-    **默认取值**：
-    
-    不涉及。
-  auto_sql_limiting_rules.[N].cpu_usage
-    integer    **参数解释**：
-    
-    限流策略CPU利用率。
-    
-    **约束限制**：
-    
-    不涉及。
-    
-    **取值范围**：
-    
-    [70~100]。
-    
-    **默认取值**：
-    
-    不涉及。
-  auto_sql_limiting_rules.[N].active_sessions
-    integer    **参数解释**：
-    
-    限流策略活跃会话数。
-    
-    **约束限制**：
-    
-    不涉及。
-    
-    **取值范围**：
-    
-    [1~5000]。
-    
-    **默认取值**：
-    
-    不涉及。
-  auto_sql_limiting_rules.[N].clear_time
-    integer    **参数解释**：
-    
-    每次最大限流时长（分钟）。
-    
-    **取值范围**：
-    
-    [1~1440]。
-    
-    **默认取值**：
-    
-    不涉及。
-  auto_sql_limiting_rules.[N].duration
-    integer    **参数解释**：
-    
-    限流策略满足限流条件的事件持续时间（分钟）。
-    
-    **取值范围**：
-    
-    [2~60]。
-    
-    **默认取值**：
-    
-    不涉及。
-  auto_sql_limiting_rules.[N].max_concurrency
-    integer    **参数解释**：
-    
-    最大并发数。
-    
-    **取值范围**：
-    
-    [0~1000000000]。
-    
-    **默认取值**：
-    
-    不涉及。
-```
 
 ## 输出示例
 
@@ -266,6 +133,22 @@ hcloud GaussDB ShowSqlAutoSqlLimiting --cli-profile=profileName --cli-jsonInput=
     }
   ],
   "instance_id": "a4e0f43f6ee2459fa3ac27474cb5991cin07"
+}
+```
+### 错误响应示例（HTTP 400）
+
+```json
+{
+  "error_code": "DBS.200022",
+  "error_msg": "实例不存在"
+}
+```
+### 错误响应示例（HTTP 500）
+
+```json
+{
+  "error_code": "DBS.200022",
+  "error_msg": "实例不存在"
 }
 ```
 

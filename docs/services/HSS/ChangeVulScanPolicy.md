@@ -37,6 +37,7 @@
     - three_day：每三天
     - one_week：每周
     - one_month：每月
+    
     **默认取值**:
     不涉及
   --scan_range_type
@@ -47,6 +48,7 @@
     **取值范围**:
     - all_host：扫描全部主机
     - specific_host：扫描指定主机
+    
     **默认取值**:
     不涉及
   --status

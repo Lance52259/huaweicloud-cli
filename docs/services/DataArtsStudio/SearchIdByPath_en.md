@@ -1,6 +1,6 @@
 # SearchIdByPath
 
-Obtain the ID through the path.
+This API is used to obtain the ID of catalog through its path.
 
 - Service: DataArtsStudio (DataArtsStudio)
 - API Version: v1

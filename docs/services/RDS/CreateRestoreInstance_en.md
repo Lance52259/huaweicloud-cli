@@ -4,7 +4,7 @@ This API is used to restore data to a new DB instance.
 
 - Service: RDS (RDS)
 - API Version: v3
-- Request: `POST 02 /v3/{{project_id}}/instances`
+- Request: `POST /v3/{{project_id}}/instances`
 
 ## Options
 

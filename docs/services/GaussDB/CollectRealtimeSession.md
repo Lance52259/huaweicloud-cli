@@ -252,15 +252,15 @@ hcloud GaussDB CollectRealtimeSession --skeleton
 ```json
 {
   "body": {
-    "command": "string",
-    "db": "string",
-    "filter": "string",
-    "host": "string",
-    "slow_process_threshold": 0,
-    "sort_dir": "string",
-    "sort_key": "string",
-    "sql_key": "string",
-    "user": "string"
+    "command": "value",
+    "db": "value",
+    "filter": "value",
+    "host": "value",
+    "slow_process_threshold": 1,
+    "sort_dir": "value",
+    "sort_key": "value",
+    "sql_key": "value",
+    "user": "value"
   },
   "path": {
     "instance_id": "value",
@@ -282,18 +282,6 @@ hcloud GaussDB CollectRealtimeSession --cli-profile=profileName --cli-jsonInput=
 
 ## 响应结构
 
-成功响应（HTTP 202）字段：
-
-```text
-  request_id
-    string    **参数解释**：
-    
-    收集全部实时会话信息的任务ID。
-    
-    **取值范围**：
-    
-    不涉及。
-```
 
 ## 输出示例
 
@@ -302,6 +290,14 @@ hcloud GaussDB CollectRealtimeSession --cli-profile=profileName --cli-jsonInput=
 ```json
 {
   "request_id": "realtime_session-300d998f-9b07-40b5-957f-f69dfa2e22f4-225b"
+}
+```
+### 错误响应示例（HTTP 400）
+
+```json
+{
+  "error_code": "DBS.00114000",
+  "error_msg": "系统内部错误"
 }
 ```
 

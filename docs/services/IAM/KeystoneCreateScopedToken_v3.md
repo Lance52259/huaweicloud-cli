@@ -6,7 +6,7 @@
 
 - 云服务：IAM（IAM）
 - 接口版本：v3
-- 请求方式：`POST 03 /v3/auth/tokens`
+- 请求方式：`POST /v3/auth/tokens`
 - 全局服务
 
 ## 参数说明

@@ -4,7 +4,7 @@ This API is used to create a database account.
 
 - Service: RDS (RDS)
 - API Version: v3
-- Request: `POST 03 /v3/{{project_id}}/instances/{{instance_id}}/db_user`
+- Request: `POST /v3/{{project_id}}/instances/{{instance_id}}/db_user`
 
 ## Options
 

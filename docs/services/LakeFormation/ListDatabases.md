@@ -102,6 +102,28 @@ hcloud LakeFormation ListDatabases --cli-profile=profileName --cli-jsonInput=req
     array<string>    路径地址。例如obs://location/uri/
   databases.[N].function_location_list.[N]
     array<string>    路径地址。例如obs://location/uri/
+  databases.[N].access_policy_source
+    string    权限策略来源。可选值为：lakeformation、ranger、hive。
+  databases.[N].catalog_id
+    string    catalogID。
+  databases.[N].connection_name
+    string    连接名称。
+  databases.[N].data_statistic_enable
+    boolean    数据概况统计开关。默认状态为关，若要开启database下table的数据概况统计，需要先打开database的数据概况开关。database此开关开启后，database下所有table都会默认开启此开关
+  databases.[N].database_id
+    string    数据库ID。
+  databases.[N].database_status
+    integer    数据库状态：0表示正常，1表示删除中，2表示已删除，3表示恢复中，4表示清除中。
+  databases.[N].database_type
+    string    数据库类型：MANAGED_DATABASE内置数据库、FOREIGN_DATABASE外置数据库。
+  databases.[N].external_database_id
+    string    用户端数据库id，创建时指定，不可修改。
+  databases.[N].permission_connection_name
+    string    权限连接名称。绑定后由该权限连接代理鉴权。为空时保留原权限连接。
+  databases.[N].update_time
+    string    数据库元数据最后一次修改时间。
+  databases.[N].version_id
+    string    版本ID
   page_info.current_count
     integer    本次返回的对象个数
   page_info.next_marker

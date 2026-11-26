@@ -4,7 +4,7 @@
 
 - 云服务：FRS（FRS）
 - 接口版本：v2
-- 请求方式：`DELETE 01 /v2/{{project_id}}/face-sets/{{face_set_name}}`
+- 请求方式：`DELETE /v2/{{project_id}}/face-sets/{{face_set_name}}`
 
 ## 参数说明
 

@@ -5,7 +5,7 @@
 
 - 云服务：VPC（VPC）
 - 接口版本：v2
-- 请求方式：`POST 01 /v2.0/{{project_id}}/vpcs/{{vpc_id}}/tags/action`
+- 请求方式：`POST /v2.0/{{project_id}}/vpcs/{{vpc_id}}/tags/action`
 
 ## 参数说明
 

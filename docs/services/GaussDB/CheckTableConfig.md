@@ -71,29 +71,29 @@ hcloud GaussDB CheckTableConfig --skeleton
   "body": {
     "db_configs": [
       {
-        "param_name": "string",
-        "value": "string"
+        "param_name": "value",
+        "value": "value"
       }
     ],
-    "is_create_task": "string",
-    "source_database_name": "string",
-    "source_instance_id": "string",
-    "source_node_id": "string",
+    "is_create_task": "value",
+    "source_database_name": "value",
+    "source_instance_id": "value",
+    "source_node_id": "value",
     "table_repl_config": {
-      "repl_scope": "all",
-      "repl_type": "include_tables",
+      "repl_scope": "value",
+      "repl_type": "value",
       "tables": [
         {}
       ]
     },
     "tables_configs": [
       {
-        "table_config": "string",
-        "table_name": "string"
+        "table_config": "value",
+        "table_name": "value"
       }
     ],
-    "target_database_name": "string",
-    "task_name": "string"
+    "target_database_name": "value",
+    "task_name": "value"
   },
   "path": {
     "instance_id": "value",
@@ -114,22 +114,6 @@ hcloud GaussDB CheckTableConfig --cli-profile=profileName --cli-jsonInput=reques
 
 ## 响应结构
 
-成功响应（HTTP 200）字段：
-
-```text
-  source_database_name
-    string    TaurusDB数据库名。
-  target_database_name
-    string    目标数据库名。
-  tbl_config_check_results.[N].table_name
-    string    表名。
-  tbl_config_check_results.[N].table_config
-    string    表配置项。
-  tbl_config_check_results.[N].check_result
-    string    校验结果。
-  task_name
-    string    同步任务名称。
-```
 
 ## 输出示例
 

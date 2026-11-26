@@ -4,7 +4,7 @@ This API is used to query tags of a specific instance.
 
 - Service: DNS (DNS)
 - API Version: v2
-- Request: `GET 02 /v2/{{project_id}}/{{resource_type}}/{{resource_id}}/tags`
+- Request: `GET /v2/{{project_id}}/{{resource_type}}/{{resource_id}}/tags`
 
 ## Options
 

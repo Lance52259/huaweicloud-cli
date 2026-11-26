@@ -365,6 +365,15 @@ hcloud ECS ListServerResizeFlavors --cli-profile=profileName --cli-jsonInput=req
     alias_prefix：加速器显卡内部别名
   flavors.[N].os_extra_specs.info:features
     string    规格特性
+  flavors.[N].os_extra_specs.hw:cpu_policy
+    string    规格的CPU资源绑定策略。（该字段是否返回根据云服务器规格而定）
+    
+    - dedicated，CPU资源独占绑定。
+  flavors.[N].os_extra_specs.hw:cpu_threads
+    string    规格的CPU超线程数（每核线程数）。（该字段是否返回根据云服务器规格而定）
+    
+    - 1，每核1线程，未开启超线程。
+    - 2，每核2线程，开启超线程。
   flavors.[N].attachableQuantity.free_scsi
     integer    可挂载scsi卷数。
   flavors.[N].attachableQuantity.free_blk

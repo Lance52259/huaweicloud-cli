@@ -4,7 +4,7 @@ This API is used to shrink disk space of a DB instance
 
 - Service: RDS (RDS)
 - API Version: v3
-- Request: `POST 08 /v3/{{project_id}}/instances/{{instance_id}}/action`
+- Request: `POST /v3/{{project_id}}/instances/{{instance_id}}/action`
 
 ## Options
 

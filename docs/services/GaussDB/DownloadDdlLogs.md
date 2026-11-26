@@ -108,50 +108,6 @@ hcloud GaussDB DownloadDdlLogs --cli-profile=profileName --cli-jsonInput=request
 
 ## 响应结构
 
-成功响应（HTTP 200）字段：
-
-```text
-  download_files.[N].id
-    string    **参数解释**：
-    
-    日志文件ID。
-    
-    **取值范围**：
-    
-    不涉及。
-  download_files.[N].file_name
-    string    **参数解释**：
-    
-    日志文件名称。
-    
-    **取值范围**：
-    
-    不涉及。
-  download_files.[N].file_size
-    integer    **参数解释**：
-    
-    日志文件大小，单位为字节。
-    
-    **取值范围**：
-    
-    不涉及。
-  download_files.[N].download_url
-    string    **参数解释**：
-    
-    日志下载链接。
-    
-    **取值范围**：
-    
-    不涉及。
-  download_files.[N].expire_time
-    integer    **参数解释**：
-    
-    下载链接过期时间，格式为"yyyy-MM-dd HH:mm:ss"。
-    
-    **取值范围**：
-    
-    不涉及。
-```
 
 ## 输出示例
 
@@ -163,6 +119,22 @@ hcloud GaussDB DownloadDdlLogs --cli-profile=profileName --cli-jsonInput=request
   "expire_time": "2026-03-26 12:00:00",
   "file_name": "20260326090259_OmaLog",
   "file_size": 1024000
+}
+```
+### 错误响应示例（HTTP 400）
+
+```json
+{
+  "error_code": "DBS.200022",
+  "error_msg": "实例不存在"
+}
+```
+### 错误响应示例（HTTP 500）
+
+```json
+{
+  "error_code": "DBS.200022",
+  "error_msg": "实例不存在"
 }
 ```
 

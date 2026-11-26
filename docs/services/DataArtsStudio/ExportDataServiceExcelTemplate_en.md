@@ -1,6 +1,6 @@
 # ExportDataServiceExcelTemplate
 
-Download the Excel template.
+This API is used to download an Excel template.
 
 - Service: DataArtsStudio (DataArtsStudio)
 - API Version: v1

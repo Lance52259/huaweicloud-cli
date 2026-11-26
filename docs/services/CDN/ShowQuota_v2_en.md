@@ -32,7 +32,12 @@ Successful response (HTTP 200) fields:
 
 ```text
   quotas.[N].quota_limit
-    integer    Specifies the quota.
+    integer    **Definition**
+    Quota limit.
+    **Constraints**
+    N/A
+    **Range**
+    N/A
   quotas.[N].type
     string    Quota type. Possible values:
     - **file_refresh**: file-level purge quota
@@ -48,18 +53,29 @@ Successful response (HTTP 200) fields:
     - **cache_rule**: cache rule quota
     - **custom_cache_key**: custom cache key quota
     - **custom_cache_key_match_value**: content quota for custom cache keys
-    - **rule**: rule quota
+    - **rule**: rules engine quota
     - **edge_function**: function stage quota
     - **origin_request_url_rewrite**: origin URL rewrite quota
     - **origin_request_header**: origin request header quota
     - **request_url_rewrite**: request URL rewrite quota
     - **access_area_filter**: geo-blocking quota
     - **request_limit_rules**: request rate limit quota
-    - user_agent: user agent quota
+    - **rule_client_ip**: client IP address quota for request rate limiting
+    - **user_agent**: user agent quota
   quotas.[N].used
-    integer    Specifies the used amount of the quota.
+    integer    **Definition**
+    Used quota.
+    **Constraints**
+    N/A
+    **Range**
+    N/A
   quotas.[N].user_domain_id
-    string    Specifies the domain ID of the domain name's owner.
+    string    **Definition**
+    Domain ID of the domain name's owner.
+    **Constraints**
+    N/A
+    **Range**
+    N/A
 ```
 
 ## Output Examples

@@ -83,26 +83,6 @@ hcloud GaussDB SwitchGaussMySqlConfiguration --cli-profile=profileName --cli-jso
 
 ## 响应结构
 
-成功响应（HTTP 200）字段：
-
-```text
-  job_id
-    string    **参数解释**：
-    
-    应用参数模板的任务ID。
-    
-    **取值范围**：
-    
-    不涉及。
-  param_group_name
-    string    **参数解释**：
-    
-    参数模板的名称。
-    
-    **取值范围**：
-    
-    支持Default-TaurusDB V2.0和用户自定义参数模板，其中Default-TaurusDB V2.0表示TaurusDB系统默认参数模板。
-```
 
 ## 输出示例
 
@@ -112,6 +92,22 @@ hcloud GaussDB SwitchGaussMySqlConfiguration --cli-profile=profileName --cli-jso
 {
   "job_id": "bf26cf3c-d046-4080-bb45-f114be7afa5f",
   "param_group_name": "taurus_template"
+}
+```
+### 错误响应示例（HTTP 400）
+
+```json
+{
+  "error_code": "DBS.200022",
+  "error_msg": "实例不存在"
+}
+```
+### 错误响应示例（HTTP 500）
+
+```json
+{
+  "error_code": "DBS.200022",
+  "error_msg": "实例不存在"
 }
 ```
 

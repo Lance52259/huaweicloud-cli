@@ -4,7 +4,7 @@ This API is used to authorize a database account.
 
 - Service: RDS (RDS)
 - API Version: v3
-- Request: `POST 01 /v3/{{project_id}}/instances/{{instance_id}}/db_privilege`
+- Request: `POST /v3/{{project_id}}/instances/{{instance_id}}/db_privilege`
 
 ## Options
 

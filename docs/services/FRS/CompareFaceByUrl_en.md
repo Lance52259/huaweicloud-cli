@@ -4,7 +4,7 @@ This API is used to compare two faces to verify whether they belong to the same 
 
 - Service: FRS (FRS)
 - API Version: v2
-- Request: `POST 02 /v2/{{project_id}}/face-compare`
+- Request: `POST /v2/{{project_id}}/face-compare`
 
 ## Options
 

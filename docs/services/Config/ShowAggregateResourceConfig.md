@@ -20,8 +20,6 @@
     required    string    path    帐号ID
   --aggregator_id
     required    string    body    资源聚合器ID。
-  --resource_identifier
-    required    string    body    资源详细信息的列表。
   --resource_identifier.provider
     required    string    body    云服务类型。
   --resource_identifier.region_id

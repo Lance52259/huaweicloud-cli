@@ -62,19 +62,6 @@ hcloud GaussDB ShowStarRocksSlowlogSensitiveStatus --cli-profile=profileName --p
 
 ## 响应结构
 
-成功响应（HTTP 200）字段：
-
-```text
-  open_slow_log_switch
-    string    **参数解释**:
-    
-    慢日志开关状态。
-    
-    **取值范围**：
-    
-    - true，开启。
-    - false，关闭。
-```
 
 ## 输出示例
 
@@ -83,6 +70,22 @@ hcloud GaussDB ShowStarRocksSlowlogSensitiveStatus --cli-profile=profileName --p
 ```json
 {
   "open_slow_log_switch": true
+}
+```
+### 错误响应示例（HTTP 400）
+
+```json
+{
+  "error_code": "DBS.200022",
+  "error_msg": "实例不存在"
+}
+```
+### 错误响应示例（HTTP 500）
+
+```json
+{
+  "error_code": "DBS.200022",
+  "error_msg": "实例不存在"
 }
 ```
 

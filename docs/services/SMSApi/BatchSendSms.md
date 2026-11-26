@@ -27,6 +27,8 @@
 ### 操作参数
 
 ```text
+  --X-Sdk-Date
+    required    string    header    AK/SK认证必选，时间格式为：20191115T033655Z
   --extend
     optional    string    formData    扩展参数，在状态报告中会原样返回。
   --from

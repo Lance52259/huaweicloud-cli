@@ -1196,4 +1196,49 @@ status cannot be modified. |
 | ModelArts.2929 | 404 | Training job (ID : %s) not found. | Check whether the training job information in the request is valid. |
 | ModelArts.2926 | 403 | Public flavor is not allowed to set preemptible. | Delete the preemptible field in the request. |
 | ModelArts.2927 | 400 | Node affinity is not supported when node binding is not enabled in the logical sub-pool. | Please enable node binding or switch to another resource pool. |
+| ModelArts.70512011 | 404 | Asset not exist | Please check the asset is existed and try again. |
+| ModelArts.70512012 | 400 | Invalid asset configuration. | Please check whether the file names or file contents in the asset catalog comply with the asset specifications. |
+| ModelArts.70512059 | 400 | asset already exist | Please check the asset is existed and try again. |
+| ModelArts.70512060 | 400 | Permission denied, please only operate assets you have created yourself. | Please only operate assets you have created yourself. |
+| ModelArts.70512061 | 400 | Asset version not incrementing sequentially. | Ensure the new asset version number follows the correct sequence. |
+| ModelArts.70512062 | 400 | Parent asset ID is error. | Ensure the parent asset id is correct. |
+| ModelArts.70512063 | 400 | Asset is in use and cannot be deleted. | Ensure that the assets are not associated with any tasks. |
+| ModelArts.70512064 | 400 | Main version not exist, failed to publish the existing group. | Ensure that the asset group version exist. |
+| ModelArts.70512065 | 400 | Asset owner is error. | Ensure the asset owner is correct. |
+| ModelArts.70512066 | 400 | Op container not allowed to publish asset. | Op container not allowed to publish asset. |
+| ModelArts.70512067 | 400 | The backup bucket cannot be deleted because it contains model weight files. | Clear the data in the backup bucket before deleting it. |
+| ModelArts.70512068 | 404 | The backup bucket does not exist. | Manually create the backup bucket first. |
+| ModelArts.70512069 | 400 | Backup role not exist. | Check if backup role exist. |
+| ModelArts.70512070 | 400 | Failed to request OMS service. | Failed to request OMS service. |
+| ModelArts.70512071 | 404 | Failed to obtain the asset tag information. | Checking whether the file exists or permission configuration is correct：{0}. |
+| ModelArts.70512072 | 403 | Failed to check permission in workspace. | Please check the fine-grained policy configuration for IAM services. Checking whether obtain the {0} permissions |
+| ModelArts.70512073 | 403 | Failed to check permission in IAM5. | Please check the fine-grained policy configuration for IAM services. Checking whether obtain the {0} permissions. |
+| ModelArts.70512074 | 400 | Failed to parse the parameter. | Check if the parameters {0} are correct. |
+| ModelArts.70512075 | 400 | The asset has created rule. | Check existing rule. |
+| ModelArts.70512076 | 404 | Duplicate backup bucket name. | The backup bucket name already exists. Update the bucket name and try again. |
+| ModelArts.70512077 | 400 | Asset type is null. | Add asset type in request param. |
+| ModelArts.70512078 | 400 | Failed to get temporary download path. | Check whether the asset path or permission configuration is correct：{0}. |
+| ModelArts.70512079 | 400 | Failed to query file list. | Check whether the asset path or permission configuration is correct：{0}. |
+| ModelArts.70512080 | 400 | Duplicate dataset name, please change the dataset name. | Change the dataset name and try again. |
+| ModelArts.70512081 | 400 | Duplicate asset_code + asset_version. | Check if asset info exists. |
+| ModelArts.70512082 | 403 | Only available for operation accounts. | Use operation accounts. |
+| ModelArts.70512083 | 400 | Preset assets cannot be updated or deleted. | Please do not attempt to update or delete preset assets. |
+| ModelArts.70512084 | 400 | Dataset operator validation failed: {0}. | Check if the operator configuration is correct. {0} |
+| ModelArts.70512085 | 400 | Failed to delete asset files. | Check if the asset location is correct. |
+| ModelArts.70512086 | 403 | Query assets list failed. | Please check the IAM service fine-grained policy configuration. |
+| ModelArts.70512087 | 403 | Create asset failed. | Please check the IAM service fine-grained policy configuration. |
+| ModelArts.70512088 | 403 | Query asset detail failed. | Please check the IAM service fine-grained policy configuration. |
+| ModelArts.70512089 | 403 | Update asset detail failed. | Please check the IAM service fine-grained policy configuration. |
+| ModelArts.70512089 | 403 | Delete asset detail failed. | Please check the IAM service fine-grained policy configuration. |
+| ModelArts.70512090 | 403 | Query asset resource failed. | Please check the IAM service fine-grained policy configuration. |
+| ModelArts.70512091 | 403 | Query asset extend message failed. | Please check the IAM service fine-grained policy configuration. |
+| ModelArts.70512092 | 403 | Query asset detail failed. | Please check the IAM service fine-grained policy configuration. |
+| ModelArts.70512093 | 403 | Query asset tags failed. | Please check the IAM service fine-grained policy configuration. |
+| ModelArts.70512094 | 403 | Query asset operation records failed. | Please check the IAM service fine-grained policy configuration. |
+| ModelArts.70512102 | 403 | Show asset file download path failed. | Please check the IAM service fine-grained policy configuration. |
+| ModelArts.70512096 | 403 | Query asset files failed. | Please check the IAM service fine-grained policy configuration. |
+| ModelArts.70512098 | 400 | Invalid tag key. | Tag key must be non-empty and unique, 1~128 characters long, can contain letters, digits, spaces and _.:=+-@ characters, no leading or trailing spaces, and must not start with _sys_. |
+| ModelArts.70512099 | 400 | Invalid tag value. | Tag value can be empty string, 0~255 characters long, can contain letters, digits, spaces and _.:=+-@ characters, no leading or trailing spaces. |
+| ModelArts.70512100 | 404 | Registration record not exist. | Please check the record ID is correct. |
+| ModelArts.70512101 | 400 | Registration record status does not allow this operation. | Please check if the record status meets the operation requirements. |
 

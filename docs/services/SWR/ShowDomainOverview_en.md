@@ -53,7 +53,7 @@ Successful response (HTTP 200) fields:
 ```json
 {
   "domain_id": "08d353ac5800d23a0f49c019fd113760",
-  "domain_name": "",
+  "domain_name": "demo_user",
   "downflow_size": 0,
   "image_num": 36,
   "namspace_num": 36,

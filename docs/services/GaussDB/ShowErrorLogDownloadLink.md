@@ -77,74 +77,6 @@ hcloud GaussDB ShowErrorLogDownloadLink --cli-profile=profileName --project_id=v
 
 ## 响应结构
 
-成功响应（HTTP 200）字段：
-
-```text
-  count
-    integer    **参数解释**：
-    
-    数量。
-    
-    **取值范围**：
-    
-    不涉及。
-  list.[N].job_id
-    string    **参数解释**：
-    
-    任务ID。
-    
-    **取值范围**：
-    
-    不涉及。
-  list.[N].file_name
-    string    **参数解释**：
-    
-    日志文件名称。
-    
-    **取值范围**：
-    
-    不涉及。
-  list.[N].status
-    string    **参数解释**：
-    
-    状态。
-    
-    **取值范围**：
-    
-    不涉及。
-  list.[N].file_size
-    string    **参数解释**：
-    
-    文件大小。
-    
-    **取值范围**：
-    
-    不涉及。
-  list.[N].file_link
-    string    **参数解释**：
-    
-    文件下载链接。
-    
-    **取值范围**：
-    
-    不涉及。
-  list.[N].create_at
-    integer    **参数解释**：
-    
-    创建时间。
-    
-    **取值范围**：
-    
-    不涉及。
-  list.[N].updated_at
-    integer    **参数解释**：
-    
-    更新时间。
-    
-    **取值范围**：
-    
-    不涉及。
-```
 
 ## 输出示例
 
@@ -162,6 +94,22 @@ hcloud GaussDB ShowErrorLogDownloadLink --cli-profile=profileName --project_id=v
     "status": "SUCCESS",
     "updated_at": 1756813109903
   }
+}
+```
+### 错误响应示例（HTTP 400）
+
+```json
+{
+  "error_code": "DBS.200022",
+  "error_msg": "实例不存在"
+}
+```
+### 错误响应示例（HTTP 500）
+
+```json
+{
+  "error_code": "DBS.200022",
+  "error_msg": "实例不存在"
 }
 ```
 

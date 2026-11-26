@@ -25,6 +25,7 @@ See the [global parameters section in README.md](../../README.md#全局参数) f
     **Range**
     - **flux**: traffic
     - **bw**: bandwidth
+    
     **Default Value**
     N/A
   --product_type
@@ -43,6 +44,7 @@ See the [global parameters section in README.md](../../README.md#全局参数) f
     N/A
     **Range**
     - **mainland_china**: Chinese mainland
+    
     **Default Value**
     N/A
 ```

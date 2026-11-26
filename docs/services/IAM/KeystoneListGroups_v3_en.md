@@ -59,6 +59,8 @@ Successful response (HTTP 200) fields:
     string    Previous resource link.
   links.next
     string    Next resource link.
+  total_number
+    integer    Total number of user groups that meet the query conditions.
 ```
 
 ## Output Examples
@@ -97,7 +99,8 @@ Successful response (HTTP 200) fields:
     "next": null,
     "previous": null,
     "self": "https://iam.huaweicloud.com/v3/groups"
-  }
+  },
+  "total_number": 2
 }
 ```
 

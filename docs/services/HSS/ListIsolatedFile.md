@@ -344,6 +344,7 @@ hcloud HSS ListIsolatedFile --cli-profile=profileName --cli-jsonInput=request.js
       - 3007：进程异常行为
       - 3015：高危命令执行
       - 3018：异常Shell
+      - 3026：crontab提权
       - 3027：Crontab可疑任务
       - 3029：系统安全防护被禁用
       - 3030：备份删除
@@ -360,6 +361,66 @@ hcloud HSS ListIsolatedFile --cli-profile=profileName --cli-jsonInput=request.js
       - 13002：Pod异常行为
       - 13003：枚举用户信息
       - 13004：绑定集群用户角色
+      - 2006：XSS攻击
+      - 2007：SQL注入
+      - 2008：XML注入
+      - 2009：代码注入
+      - 2010：命令注入
+      - 2011：命令执行
+      - 2042：漏洞逃逸攻击
+      - 2044：文件逃逸攻击
+      - 2046：JNDI注入
+      - 3008：容器进程异常
+      - 3009：容器异常启动
+      - 3016：高危系统调用
+      - 3021：敏感文件访问
+      - 3023：异常命令执行
+      - 3025：可疑异常
+      - 3038：系统日志删除
+      - 3039：可疑命令执行
+      - 3040：可疑进程运行
+      - 3041：可疑进程文件访问
+      - 3043：运行时异常行为
+      - 3044：内核模块加载
+      - 4016：用户账号变更
+      - 5001：未知网络访问
+      - 5003：异常外联行为
+      - 5014：端口转发
+      - 5015：可疑的下载请求
+      - 5016：可疑的HTTP请求
+      - 8005：目录遍历
+      - 11001：高级威胁事件
+      - 12001：进程注入
+      - 12002：动态库注入进程
+      - 12005：内存文件进程
+      - 12006：vdso劫持
+      - 12007：利用Windows工具攻击
+      - 12008：注册表恶意注入
+      - 60001：直接提示词注入
+      - 60002：恶意指令与越狱
+      - 61001：间接提示词注入
+      - 61002：数据投毒与误导
+      - 62001：工具反馈污染
+      - 62002：工具描述/接口注入
+      - 63001：越权操作攻击
+      - 63002：资源耗尽攻击
+      - 64001：未授权操作
+      - 64002：权限提升尝试
+      - 64003：角色访问违规
+      - 64004：策略约束违规
+      - 65001：未授权信息输出
+      - 65002：API密钥/凭证泄露
+      - 65003：内部业务数据泄露
+      - 65004：策略约束违规输出
+      - 65005：隐私信息泄露
+      - 66001：智能体高危命令执行
+      - 66002：智能体敏感文件访问
+      - 67001：其他类告警
+      - 68001：记忆投毒
+      - 68002：RAG异常调用
+      - 68003：工具参数注入
+      - 68004：工具循环调用
+      - 68005：上下文资源滥用
   data_list.[N].agent_event_info.event_name
     string    **参数解释**：
     事件名称
@@ -656,7 +717,7 @@ hcloud HSS ListIsolatedFile --cli-profile=profileName --cli-jsonInput=request.js
         "attack_tag": "abnormal_behavior",
         "confidence": 90,
         "description": "恶意程序告警是指计算机安全软件或系统检测到您的计算机或网络中存在恶意软件威胁时发出的警告。恶意软件是指“malicioussoftware”（恶意软件）的简写形式，是一种计算机程序，它能够以多种途径感染合法用户的计算机并对其造成损害。恶意程序告警旨在提醒用户采取措施防范恶意软件威胁，保护计算机和网络安全。",
-        "event_abstract": "主机 h00657476-linux-不要动不要删 在 2025-01-21 11:42:00存在可疑恶意软件，置信度值： 中 ， 访问文件目录为 /root/Malware_Samples/Common-CVE/39d46a0cd60393e5571b720c915db30d。",
+        "event_abstract": "主机 xxx 在 2025-01-21 11:42:00存在可疑恶意软件，置信度值： 中 ， 访问文件目录为 /root/Malware_Samples/Common-CVE/39d46a0cd60393e5571b720c915db30d。",
         "event_class_id": "av_1002",
         "event_count": 4,
         "event_id": "ac04***86-d7a9-11ef-9fd1-fa1****8dea",
@@ -669,9 +730,9 @@ hcloud HSS ListIsolatedFile --cli-profile=profileName --cli-jsonInput=request.js
         "handle_method": "isolate_and_kill",
         "handle_status": "handled",
         "handle_time": 1737512072882,
-        "handler": "scc_hss_g00840938_01",
+        "handler": "xxx",
         "host_id": "b44d***be-4c28-4bf3-8070-fde59***c6689",
-        "host_name": "h00657476-linux-不要动不要删",
+        "host_name": "xxx",
         "malware_info": {
           "malware_family": "Generic",
           "severity": 0
@@ -687,14 +748,14 @@ hcloud HSS ListIsolatedFile --cli-profile=profileName --cli-jsonInput=request.js
           "enterprise_project_id": "0",
           "host_id": "b4***1be-4c28-4bf3-8070-fde***6689",
           "host_ip": "192.168.0.***",
-          "host_name": "h00657476-linux-不要动不要删",
+          "host_name": "xxx",
           "os_name": "HCE OS",
           "os_type": "Linux",
           "os_version": "2.0",
           "project_id": "84b5266c14ae489fa6549827f032dc62",
           "public_ip": "1**.93.10.***",
           "region_name": "cn-north-7",
-          "vm_name": "h00657476-linux-不要动不要删",
+          "vm_name": "xxx",
           "vm_uuid": "b4***1be-4c28-4bf3-8070-fde5***6689"
         },
         "severity": "High"
@@ -706,7 +767,7 @@ hcloud HSS ListIsolatedFile --cli-profile=profileName --cli-jsonInput=request.js
       "file_hash": "32d62a995215243********a611134e9891b1264e222e55d78",
       "file_path": "/root/***e_Samples/****-CVE/39d46a0*****20c915db30d",
       "host_id": "b44***1be-4c28-4bf3-8070-fde5****6689",
-      "host_name": "h00657476-linux-不要动不要删",
+      "host_name": "xxx",
       "isolate_source": "event",
       "isolation_status": "isolated",
       "os_type": "Linux",

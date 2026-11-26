@@ -21,8 +21,6 @@
     required    string    body    作业类型
   --workspace_id
     required    string    body    工作空间id
-  --frame_extract_config
-    optional    string    body    抽帧作业参数，作业类型是FRAME_EXTRACT时该字段必填
   --frame_extract_config.data_id
     optional    string    body    数据包id，以DPK开头，加7-13位数字
   --frame_extract_config.dataset_id
@@ -37,8 +35,6 @@
     optional    array<string>    body    抽帧topic列表，仅限对应数据包内lidar和camera类型的topic，最多10个
   --frame_extract_config.warehouse_id
     optional    string    body    抽帧结果放入的数据仓库id
-  --scenario_mining_req
-    optional    string    body    场景挖掘作业参数，作业类型是SCENARIO_AUTO_MINING时该字段必填
   --scenario_mining_req.data_id
     optional    string    body    以DPK开头，加7-13位数字
 ```

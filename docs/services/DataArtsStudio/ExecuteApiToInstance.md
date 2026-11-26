@@ -1,5 +1,6 @@
 # ExecuteApiToInstance
 
+下线API、停用API或恢复API。
 - 下线API。将已发布的API下线。下线后，所有授权关系都会被解除，API将无法再被调用。
 - 停用API。将已发布的API临时下线。下线后，授权关系会保留，停用期间API将无法再被调用。
 - 恢复API。将已停用的API恢复使用。恢复后， API重新提供调用。
@@ -27,7 +28,7 @@
   --Dlm-Type
     optional    string    header    数据服务的版本类型，指定SHARED共享版或EXCLUSIVE专享版。
   --api_id
-    required    string    path    api编号。
+    required    string    path    API编号。
   --instance_id
     required    string    path    集群编号。
   --action

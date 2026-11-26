@@ -19,12 +19,6 @@ See the [global parameters section in README.md](../../README.md#全局参数) f
 ```text
   --domain_id
     required    string    path    Account ID in the path
-  --edge_site
-    required    string    body    [Edge site ](tag: hws)parameters
-  --edge_site.location
-    required    string    body    Location information
-  --edge_site.location.condition
-    required    string    body    Conditions at the location.
   --edge_site.name
     required    string    body    Edge site name. The name can contain a maximum of 64 bytes. Only letters (a-z and A-Z), digits (0-9), underscores (_), and hyphens (-) are allowed.
   --edge_site.region_id

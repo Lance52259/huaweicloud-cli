@@ -34,6 +34,7 @@
     **取值范围**:
     - cn_standard : 等保合规标准
     - hw_standard : 云安全实践标准
+    
     **默认取值**:
     不涉及
   --check_rule_name
@@ -91,6 +92,7 @@
     - safe : 已通过
     - unhandled : 未通过，且未忽略的
     - ignored : 未通过，且已忽略的
+    
     **默认取值**:
     unhandled
   --severity
@@ -104,6 +106,7 @@
     - Medium : 中危
     - High : 高危
     - Critical : 危急
+    
     **默认取值**:
     不涉及
 ```

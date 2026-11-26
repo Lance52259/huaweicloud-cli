@@ -22,8 +22,6 @@ See the [global parameters section in README.md](../../README.md#全局参数) f
     required    string    path    Globally unique ID of an IAM Identity Center instance.
   --configuration_type
     required    string    body    Configuration type.
-  --sso_configuration
-    required    string    body    Information about instance configurations.
   --sso_configuration.allowed_mfa_types.[N]
     optional    array<string>    body    Allowed MFA types.
   --sso_configuration.mfa_mode
@@ -32,8 +30,6 @@ See the [global parameters section in README.md](../../README.md#全局参数) f
     optional    string    body    Available login behavior when an MFA device is not registered.
   --sso_configuration.no_password_signin_behavior
     optional    string    body    Login without a password.
-  --sso_configuration.session_configuration
-    optional    string    body    Session validity configuration.
   --sso_configuration.session_configuration.max_authentication_age
     optional    string    body    Effective time of a session.
 ```

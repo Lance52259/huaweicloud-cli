@@ -25,6 +25,7 @@
     **取值范围**:
     - packet_cycle ：包年/包月。
     - on_demand ：按需。
+    
     **默认取值**:
     不涉及
   --enterprise_project_id
@@ -51,6 +52,8 @@
     - hss.version.premium ：旗舰版。
     - hss.version.wtp ：网页防篡改版。
     - hss.version.container.enterprise：容器版。
+    - hss.version.container.wtp：容器网页防篡改增值项。
+    
     **默认取值**:
     不涉及
 ```

@@ -4,7 +4,7 @@
 
 - 云服务：IVS（IVS）
 - 接口版本：v2
-- 请求方式：`POST 01 /v2.0/ivs-idcard-extention`
+- 请求方式：`POST /v2.0/ivs-idcard-extention`
 
 ## 参数说明
 

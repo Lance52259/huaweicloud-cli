@@ -78,7 +78,7 @@ hcloud DAS ShowInstanceTopSlowLog --cli-profile=profileName --cli-jsonInput=requ
     string    SQL模板
   top_execute_slow_logs.[N].databases.[N]
     array<string>    数据库名
-  top_execute_slow_logs.[N].time
+  top_execute_slow_logs.[N].times
     integer    执行次数
   top_execute_slow_logs.[N].avg_query_time
     number    平均执行时间
@@ -100,7 +100,7 @@ hcloud DAS ShowInstanceTopSlowLog --cli-profile=profileName --cli-jsonInput=requ
     string    SQL模板
   top_avg_query_time_slow_logs.[N].databases.[N]
     array<string>    数据库名
-  top_avg_query_time_slow_logs.[N].time
+  top_avg_query_time_slow_logs.[N].times
     integer    执行次数
   top_avg_query_time_slow_logs.[N].avg_query_time
     number    平均执行时间
@@ -122,7 +122,7 @@ hcloud DAS ShowInstanceTopSlowLog --cli-profile=profileName --cli-jsonInput=requ
     string    SQL模板
   top_max_query_time_slow_logs.[N].databases.[N]
     array<string>    数据库名
-  top_max_query_time_slow_logs.[N].time
+  top_max_query_time_slow_logs.[N].times
     integer    执行次数
   top_max_query_time_slow_logs.[N].avg_query_time
     number    平均执行时间
@@ -144,7 +144,7 @@ hcloud DAS ShowInstanceTopSlowLog --cli-profile=profileName --cli-jsonInput=requ
     string    SQL模板
   rows_examined_exceeding.[N].databases.[N]
     array<string>    数据库名
-  rows_examined_exceeding.[N].time
+  rows_examined_exceeding.[N].times
     integer    执行次数
   rows_examined_exceeding.[N].avg_query_time
     number    平均执行时间

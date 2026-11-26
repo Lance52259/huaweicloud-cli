@@ -44,6 +44,7 @@
     - important：重要资产
     - common：一般资产
     - test：测试资产
+    
     **默认取值**：
     无
   --enterprise_project_id
@@ -78,6 +79,7 @@
     包含如下:
       - unhandled：未处理
       - handled：已处理
+    
     **默认取值**:
     不涉及
   --host_name
@@ -135,6 +137,7 @@
       - Medium：中危
       - High：高危
       - Critical：致命
+    
     **默认取值**:
     不涉及
   --task_name

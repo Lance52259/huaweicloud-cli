@@ -116,6 +116,7 @@
     - instance_image：SWR企业版镜像。
     - harbor：Harbor仓库镜像。
     - jfrog：Jfrog镜像。
+    
     **默认取值**:
     不涉及
   --image_version

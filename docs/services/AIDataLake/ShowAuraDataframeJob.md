@@ -114,6 +114,61 @@ hcloud AIDataLake ShowAuraDataframeJob --cli-profile=profileName --job_id=value 
     **约束限制**：不涉及。
     **取值范围**：长度为1~1024的任意字符组合。
     **默认取值**：不涉及。
+  error.error_code
+    string    **参数解释**：错误码。
+    **取值范围**：长度为8~36个字符。
+  error.error_msg
+    string    **参数解释**：错误描述。
+    **取值范围**：长度为2~512个字符。
+  error.solution_msg
+    string    **参数解释**：解决方案。
+    **取值范围**：长度为0~4096个字符。
+  sessions.[N].session_id
+    string    **参数解释**：Session ID。
+    **约束限制**：不涉及。
+    **取值范围**：不涉及。
+    **默认取值**：不涉及。
+  sessions.[N].status
+    string    **参数解释**：Session 状态。
+    **约束限制**：不涉及。
+    **取值范围**：不涉及。
+    **默认取值**：不涉及。
+  sessions.[N].create_time
+    string    **参数解释**：资源创建时间，使用UTC时间，ISO 8601格式，yyyy-MM-dd'T'HH:mm:ss.SSSXXX，例如：2025-01-10T03:37:12.000+00:00。
+    **取值范围**：不涉及。
+  sessions.[N].end_time
+    string    **参数解释**：结束时间。使用UTC时间格式，格式为yyyy-MM-ddTHH:mm:ssZ，例如2023-05-30T12:24:30.401Z。
+    **约束限制**：不涉及。
+    **取值范围**：不涉及。
+    **默认取值**：不涉及。
+  sessions.[N].statements.[N].statement_id
+    string    **参数解释**：Statement ID。
+    **约束限制**：不涉及。
+    **取值范围**：不涉及。
+    **默认取值**：不涉及。
+  sessions.[N].statements.[N].status
+    string    **参数解释**：执行状态。
+    **约束限制**：不涉及。
+    **取值范围**：不涉及。
+    **默认取值**：不涉及。
+  sessions.[N].statements.[N].statement_content
+    string    **参数解释**：SQL 执行内容。
+    **约束限制**：不涉及。
+    **取值范围**：不涉及。
+    **默认取值**：不涉及。
+  sessions.[N].statements.[N].tuple_processed
+    integer    **参数解释**：已处理条数。
+    **约束限制**：由 operator_realtime 上报更新。
+    **取值范围**：不涉及。
+    **默认取值**：0。
+  sessions.[N].statements.[N].create_time
+    string    **参数解释**：资源创建时间，使用UTC时间，ISO 8601格式，yyyy-MM-dd'T'HH:mm:ss.SSSXXX，例如：2025-01-10T03:37:12.000+00:00。
+    **取值范围**：不涉及。
+  sessions.[N].statements.[N].finish_time
+    string    **参数解释**：结束时间。使用UTC时间格式，格式为yyyy-MM-ddTHH:mm:ssZ，例如2023-05-30T12:24:30.401Z。
+    **约束限制**：不涉及。
+    **取值范围**：不涉及。
+    **默认取值**：不涉及。
 ```
 
 ## 输出示例
@@ -131,12 +186,31 @@ hcloud AIDataLake ShowAuraDataframeJob --cli-profile=profileName --job_id=value 
   "duration": 240,
   "end_time": "2026-07-28T10:05:00Z",
   "entrypoint": "obs://bucket/path/main.py",
+  "error": null,
   "execution_result": {
     "error_msg": null,
     "exit_code": 0
   },
   "id": "job-12345678",
   "name": "my-dataframe-job",
+  "sessions": [
+    {
+      "create_time": "2026-07-28T10:01:30Z",
+      "end_time": null,
+      "session_id": "session-001",
+      "statements": [
+        {
+          "create_time": "2026-07-28T10:02:00Z",
+          "finish_time": null,
+          "statement_content": "SELECT * FROM table1",
+          "statement_id": "statement-001",
+          "status": "RUNNING",
+          "tuple_processed": 100
+        }
+      ],
+      "status": "RUNNING"
+    }
+  ],
   "start_time": "2026-07-28T10:01:00Z",
   "status": "SUCCEEDED"
 }

@@ -19,8 +19,6 @@
     required    string    path    项目ID。若命令中未输入，将根据认证信息获取指定区域的父级项目ID，或使用当前配置项中的cli-project-id
   --created_at
     required    number    body    创建时间。
-  --file
-    required    string    body    扩展文件信息。
   --file.created_at
     required    number    body    创建时间
   --file.expire

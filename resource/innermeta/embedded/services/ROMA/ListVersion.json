@@ -1,1 +1,1 @@
-{"Params":null,"Description":"获取服务API版本列表，无需认证","Request":{"Scheme":"https","Path":"/","Method":"GET","Query":"","Body":null,"HasBodyParams":false,"XApiExplorerAuth":false,"ContentType":""},"GroupId":"359b4fff97d2385035e8829084a1675e","UpdateTime":0,"CLIVersion":""}
+{"Params":null,"Description":"获取服务API版本列表，无需认证","Request":{"Scheme":"https","Path":"/","Method":"GET","Query":"","Body":null,"HasBodyParams":false,"XApiExplorerAuth":true,"ContentType":""},"GroupId":"359b4fff97d2385035e8829084a1675e","UpdateTime":0,"CLIVersion":""}

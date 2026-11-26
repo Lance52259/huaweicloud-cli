@@ -71,8 +71,6 @@
     **约束限制**：不涉及。
     **取值范围**：长度[4,1024]。
     **默认取值**：不涉及。
-  --config.ray_service_config.data_infos.[N].input_path
-    optional    string    body    输入路径
   --config.ray_service_config.log_config.lts.enabled
     optional    boolean    body    **参数解释**：是否开启RayService日志转储到LTS。
     **约束限制**：不涉及。
@@ -142,9 +140,6 @@
     **默认取值**：null。
   --config.ray_service_config.ray_cluster_config.head_group_spec.requests.spec_code
     optional    string    body    资源规格，从规格列表查询获取。
-  --config.ray_service_config.ray_cluster_config.worker_group_specs.[N].limits
-    optional    string    body    **参数解释**：资源限制。
-    **约束限制**：不涉及。
   --config.ray_service_config.ray_cluster_config.worker_group_specs.[N].limits.cpu_resource
     optional    integer    body    **参数解释**：cpu核数量。
     **约束限制**：不涉及。
@@ -177,9 +172,6 @@
     **约束限制**：不涉及。
     **取值范围**：长度[0,128]字母、数字、下划线(_)、中划线(-)的组合。
     **默认取值**：不涉及。
-  --config.ray_service_config.ray_cluster_config.worker_group_specs.[N].requests
-    optional    string    body    **参数解释**：最小资源数。
-    **约束限制**：不涉及。
   --config.ray_service_config.ray_cluster_config.worker_group_specs.[N].requests.cpu_resource
     optional    integer    body    **参数解释**：cpu核数量。
     **约束限制**：不涉及。
@@ -244,11 +236,6 @@
     **默认取值**：1。
   --config.ray_service_config.ray_serve_config.applications.[N].deployments.[N].name
     optional    string    body    名称
-  --config.ray_service_config.ray_serve_config.applications.[N].deployments.[N].name
-    optional    string    body    **参数解释**：Deployment的名称。
-    **约束限制**：不涉及。
-    **取值范围**：长度为[1,64]的中文、字母、数字、下划线、中划线、半角句号（.）、空格的组合。
-    **默认取值**：不涉及。
   --config.ray_service_config.ray_serve_config.applications.[N].deployments.[N].num_replicas
     optional    integer    body    **参数解释**：副本数量。
     **约束限制**：不涉及。

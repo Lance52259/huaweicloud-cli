@@ -41,13 +41,28 @@ hcloud CDN ListRuleDetails/v2 --cli-profile=profileName --domain_name=value
 
 ```text
   rules.[N].rule_id
-    string    规则id
+    string    **参数解释：**
+    规则id
+    **约束限制：**
+    不涉及
+    **取值范围：**
+    不涉及
   rules.[N].name
-    string    规则名称
+    string    **参数解释：**
+    规则名称
+    **约束限制：**
+    不涉及
+    **取值范围：**
+    不涉及
   rules.[N].status
     string    规则状态，on：开启，off：关闭。
   rules.[N].priority
-    integer    此条规则的优先级，数值越大，优先级越高。
+    integer    **参数解释：**
+    此条规则的优先级，数值越大，优先级越高。
+    **约束限制：**
+    不涉及
+    **取值范围：**
+    1-1000
   rules.[N].conditions.match.logic
     string    **参数解释：**
     逻辑运算符
@@ -400,16 +415,42 @@ hcloud CDN ListRuleDetails/v2 --cli-profile=profileName --domain_name=value
     
     **默认取值：**
     off: 关闭强制缓存
+  rules.[N].actions.[N].request_url_rewrite.rewrite_type
+    string    **参数解释：**
+    改写方式
+    **约束限制：**
+    - regex为白名单controlled功能，非白名单用户不开放
+    
+    **取值范围：**
+    - simple: 精确改写
+    - regex: 正则改写
+    
+    **默认取值：**
+    simple: 精确改写
+  rules.[N].actions.[N].request_url_rewrite.source_url
+    string    **参数解释：**
+    需要替换的URI
+    **约束限制：**
+    - 当rewrite_type为wildcard或regex时必填
+    - 当rewrite_type为regex时必须以“^/”开始，如：^/test
+    
+    **取值范围：**
+    - 1-512个字符
+    - 支持通配符\*匹配，如：/test/\*/\*.mp4
+    - 以正斜线（/）开头的URI，不含http(s)://头及域名
+    
+    **默认取值：**
+    不涉及
   rules.[N].actions.[N].request_url_rewrite.redirect_status_code
     integer    **参数解释：**
     重定向状态码
     **约束限制：**
     不涉及
     **取值范围：**
-    - 301
-    - 302
-    - 303
-    - 307
+    - 301: 资源被永久转移。
+    - 302: 由于不可预见的原因该页面暂不可用。
+    - 303: 用于PUT或POST请求完成之后进行页面跳转，防止由于页面刷新导致的操作的重复触发。
+    - 307: 由于不可预见的原因该页面暂不可用。
     
     **默认取值：**
     不涉及
@@ -419,6 +460,7 @@ hcloud CDN ListRuleDetails/v2 --cli-profile=profileName --domain_name=value
     **约束限制：**
     - 重定向后的URL，以正斜线（/）开头，不含http://头及域名，如：/test/index.html
     - 当匹配类型为全路径时，"\*"可以用“$1”捕获，例如：匹配内容为/test/\*.jpg，重定向URL配置为/newtest/$1.jpg，则用户请求/test/11.jpg时，$1捕获11，重定向后请求的URL为/newtest/11.jpg
+    
     **取值范围：**
     不涉及
     **默认取值：**
@@ -445,6 +487,17 @@ hcloud CDN ListRuleDetails/v2 --cli-profile=profileName --domain_name=value
     
     **默认取值：**
     不涉及
+  rules.[N].actions.[N].request_url_rewrite.inherit_param
+    string    **参数解释：**
+    重定向URL是否携带请求参数
+    **约束限制：**
+    不涉及
+    **取值范围：**
+    - on: 携带
+    - off: 不携带
+    
+    **默认取值：**
+    on: 携带
   rules.[N].actions.[N].browser_cache_rule.cache_type
     string    **参数解释：**
     缓存生效类型
@@ -463,6 +516,7 @@ hcloud CDN ListRuleDetails/v2 --cli-profile=profileName --domain_name=value
     **约束限制：**
     - 最大支持365天
     - 当缓存生效类型为ttl时必填
+    
     **取值范围：**
     不涉及
     **默认取值：**

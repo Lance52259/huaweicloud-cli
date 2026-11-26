@@ -61,13 +61,13 @@ hcloud GaussDB ShowClickHouseSlowLogDetail --skeleton
 ```json
 {
   "body": {
-    "database": "string",
-    "end_time": "string",
-    "limit": 0,
-    "line_num": "string",
-    "node_id": "string",
-    "operate_type": "string",
-    "start_time": "string"
+    "database": "value",
+    "end_time": "value",
+    "limit": 1,
+    "line_num": "value",
+    "node_id": "value",
+    "operate_type": "value",
+    "start_time": "value"
   },
   "path": {
     "instance_id": "value",
@@ -88,36 +88,6 @@ hcloud GaussDB ShowClickHouseSlowLogDetail --cli-profile=profileName --cli-jsonI
 
 ## 响应结构
 
-成功响应（HTTP 200）字段：
-
-```text
-  slow_log_list.[N].node_id
-    string    ClickHouse实例节点ID。
-  slow_log_list.[N].time
-    string    数据库语句执行时间。
-  slow_log_list.[N].lock_time
-    string    数据库语句等待锁时间。
-  slow_log_list.[N].rows_sent
-    integer    数据库语句执行结果行数。
-  slow_log_list.[N].rows_examined
-    integer    数据库语句扫描行数。
-  slow_log_list.[N].database
-    string    所属数据库名。
-  slow_log_list.[N].users
-    string    执行语句账号。
-  slow_log_list.[N].query_sample
-    string    数据库执行语句。
-  slow_log_list.[N].type
-    string    数据库语句类型。
-  slow_log_list.[N].client_ip
-    string    IP地址。
-  slow_log_list.[N].start_time
-    string    数据库语句发生时间。
-  slow_log_list.[N].line_num
-    string    日志单行序列号，第一次查询时不需要此参数，后续分页查询时需要使用，可从上次查询的返回信息中获取。
-  slow_log_list.[N].count
-    string    慢日志数量。
-```
 
 ## 输出示例
 

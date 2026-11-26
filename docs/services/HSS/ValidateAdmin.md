@@ -42,7 +42,11 @@ hcloud HSS ValidateAdmin --cli-profile=profileName
 
 ```text
   is_admin_account
-    boolean    是否是管理员账号
+    boolean    **参数解释**：
+    当前账号是否是管理员账号
+    **取值范围**：
+    - true：是管理员账号
+    - false：不是管理员账号
 ```
 
 ## 输出示例

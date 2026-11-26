@@ -25,14 +25,6 @@
       - FLINK_JOB：基于FlinkJob构建的自定义镜像。
       - AURA_JOB：基于AuraJobV2构建的自定义镜像。
     **默认取值**：不涉及。
-  --category
-    required    string    body    **参数解释**：自定义镜像分类。
-    **取值范围**：
-      - RAY_BASIC：基于Ray构建的自定义镜像。
-      - SPARK_JOB：基于SparkJob构建的自定义镜像。
-      - SPARK_SQL：基于SparkSql构建的自定义镜像。
-      - FLINK_JOB：基于FlinkJob构建的自定义镜像。
-      - AURA_JOB：基于AuraJobV2构建的自定义镜像。
   --image_url
     required    string    body    **参数解释**：自定义镜像的URL地址，由镜像仓库地址、镜像命名空间、镜像名称和镜像版本组成。
     **约束限制**：不涉及。

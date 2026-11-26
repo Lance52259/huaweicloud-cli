@@ -1,1 +1,1 @@
-{"Params":null,"Description":"查询企业项目的API版本列表。","Request":{"Scheme":"https","Path":"/","Method":"GET","Query":"","Body":null,"HasBodyParams":false,"XApiExplorerAuth":false,"ContentType":""},"GroupId":"c2c027d8c62500300145c3043546d4c6","UpdateTime":0,"CLIVersion":""}
+{"Params":null,"Description":"查询企业项目的API版本列表。","Request":{"Scheme":"https","Path":"/","Method":"GET","Query":"","Body":null,"HasBodyParams":false,"XApiExplorerAuth":true,"ContentType":""},"GroupId":"c2c027d8c62500300145c3043546d4c6","UpdateTime":0,"CLIVersion":""}

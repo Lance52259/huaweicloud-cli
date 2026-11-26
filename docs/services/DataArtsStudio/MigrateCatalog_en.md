@@ -1,6 +1,6 @@
 # MigrateCatalog
 
-Move the current directory to a new directory.
+This API is used to move a catalog to another catalog.
 When the catalog is moved, all its sub-catalogs are also moved.
 
 - Service: DataArtsStudio (DataArtsStudio)

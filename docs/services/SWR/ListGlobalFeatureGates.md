@@ -40,6 +40,12 @@ hcloud SWR ListGlobalFeatureGates --cli-profile=profileName --project_id=value
     boolean    是否支持SWR企业版功能
   enableIntranetAccessSwitch
     boolean    是否展示创建内网访问的开关按钮
+  enableConsoleAgency
+    boolean    是否支持Console侧的一键委托
+  enableV5CustomAgency
+    boolean    是否支持IAM新平面的信任委托
+  agencyName
+    string    委托名称
 ```
 
 ## 输出示例

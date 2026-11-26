@@ -4,7 +4,7 @@ This API is used to delete files from the shared storage directory. This functio
 
 - Service: CPH (CPH)
 - API Version: v1
-- Request: `POST 01 /v1/{{project_id}}/cloud-phone/phones/share-files`
+- Request: `POST /v1/{{project_id}}/cloud-phone/phones/share-files`
 
 ## Options
 

@@ -72,16 +72,16 @@ hcloud GaussDB ModifyGaussMySqlProxyRouteMode --skeleton
 ```json
 {
   "body": {
-    "master_weight": 0,
-    "new_node_auto_add_status": "string",
-    "new_node_weight": 0,
+    "master_weight": 1,
+    "new_node_auto_add_status": "value",
+    "new_node_weight": 1,
     "readonly_nodes": [
       {
-        "id": "string",
-        "weight": 0
+        "id": "value",
+        "weight": 1
       }
     ],
-    "route_mode": 0
+    "route_mode": 1
   },
   "path": {
     "instance_id": "value",
@@ -103,12 +103,6 @@ hcloud GaussDB ModifyGaussMySqlProxyRouteMode --cli-profile=profileName --cli-js
 
 ## 响应结构
 
-成功响应（HTTP 200）字段：
-
-```text
-  job_id
-    string    任务ID。
-```
 
 ## 输出示例
 
@@ -117,6 +111,22 @@ hcloud GaussDB ModifyGaussMySqlProxyRouteMode --cli-profile=profileName --cli-js
 ```json
 {
   "job_id": "04efe8e2-9255-44ae-a98b-d87c11411890"
+}
+```
+### 错误响应示例（HTTP 400）
+
+```json
+{
+  "error_code": "DBS.200022",
+  "error_msg": "实例不存在"
+}
+```
+### 错误响应示例（HTTP 500）
+
+```json
+{
+  "error_code": "DBS.200022",
+  "error_msg": "实例不存在"
 }
 ```
 

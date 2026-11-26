@@ -35,30 +35,6 @@ hcloud GaussDB ListGaussMySqlDedicatedResources --cli-profile=profileName --proj
 
 ## 响应结构
 
-成功响应（HTTP 200）字段：
-
-```text
-  resources.[N].id
-    string    专属资源池ID。
-  resources.[N].resource_name
-    string    专属资源池名称
-  resources.[N].engine_name
-    string    数据库引擎名称
-  resources.[N].architecture
-    string    CPU架构
-  resources.[N].status
-    string    专属资源池状态
-  resources.[N].capacity.ram
-    integer    内存大小，单位GB
-  resources.[N].capacity.volume
-    integer    磁盘容量，单位GB
-  resources.[N].capacity.vcpus
-    integer    cpu核数
-  resources.[N].availability_zone.[N]
-    array<string>    专属资源池可用区信息。
-  total_count
-    integer    专属资源池数量
-```
 
 ## 输出示例
 
@@ -83,6 +59,22 @@ hcloud GaussDB ListGaussMySqlDedicatedResources --cli-profile=profileName --proj
       "status": "NORMAL"
     }
   ]
+}
+```
+### 错误响应示例（HTTP 400）
+
+```json
+{
+  "error_code": "DBS.200022",
+  "error_msg": "实例不存在"
+}
+```
+### 错误响应示例（HTTP 500）
+
+```json
+{
+  "error_code": "DBS.200022",
+  "error_msg": "实例不存在"
 }
 ```
 

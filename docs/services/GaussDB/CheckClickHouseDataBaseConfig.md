@@ -62,15 +62,15 @@ hcloud GaussDB CheckClickHouseDataBaseConfig --skeleton
   "body": {
     "db_configs": [
       {
-        "param_name": "string",
-        "value": "string"
+        "param_name": "value",
+        "value": "value"
       }
     ],
-    "source_database_name": "string",
-    "source_instance_id": "string",
-    "source_node_id": "string",
+    "source_database_name": "value",
+    "source_instance_id": "value",
+    "source_node_id": "value",
     "table_repl_config": {
-      "repl_type": "string",
+      "repl_type": "value",
       "tables": [
         {}
       ]
@@ -95,21 +95,6 @@ hcloud GaussDB CheckClickHouseDataBaseConfig --cli-profile=profileName --cli-jso
 
 ## 响应结构
 
-成功响应（HTTP 200）字段：
-
-```text
-  database_name
-    string    源数据库名称。
-  db_config_check_results.[N].param_name
-    string    库同步配置参数名。
-  db_config_check_results.[N].value
-    string    库同步配置参数值。
-  db_config_check_results.[N].check_result
-    string    校验结果。
-    取值范围：
-    - success：成功
-    - fail：失败
-```
 
 ## 输出示例
 

@@ -18,8 +18,8 @@
   --project_id
     required    string    path    项目ID。若命令中未输入，将根据认证信息获取指定区域的父级项目ID，或使用当前配置项中的cli-project-id
   --event_id
-    required    string    path    **参数解释**：计划事件ID，取值查询计划事件列表接口的event_id字段。 
-    **约束限制**：不涉及。 
+    required    string    path    **参数解释**：计划事件ID，取值查询计划事件列表接口的event_id字段。
+    **约束限制**：不涉及。
     **取值范围**：系统自动生成，只能以小写字母开头，数字、中划线组成，不能以中划线结尾，长度小于63。
     **默认取值**：不涉及。
   --workspaceId
@@ -208,12 +208,12 @@ hcloud ModelArts AcceptScheduledEvent --cli-profile=profileName --cli-jsonInput=
   instanceType
     string    **参数解释**：节点类型归属。
     **取值范围**可选择值如下：
-    - devserver：lite-server节点 
-    - lite-cluster lite池 
+    - devserver：lite-server节点
+    - lite-cluster lite池
     - standard 标准池
     **约束限制**：待废弃: 请使用 nodes[0].instanceType。
   underLyingInstanceId
-    string    **参数解释**：超节点场景对应ECS服务器ID。计算服务系统自动生成的实例ID，长度小于63。 
+    string    **参数解释**：超节点场景对应ECS服务器ID。计算服务系统自动生成的实例ID，长度小于63。
     **取值范围**：超节点涉及, snt9b 不涉及。
     **约束限制**：待废弃: 请使用 nodes[0].underLyingInstanceId。
   flavorSupportRedeploy

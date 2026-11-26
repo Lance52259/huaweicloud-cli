@@ -4,7 +4,7 @@ This API is used to stop BMSs of specified IDs.
 
 - Service: BMS (BMS)
 - API Version: v1
-- Request: `POST 03 /v1/{{project_id}}/baremetalservers/action`
+- Request: `POST /v1/{{project_id}}/baremetalservers/action`
 
 ## Options
 

@@ -20,8 +20,6 @@ See the [global parameters section in README.md](../../README.md#全局参数) f
     optional    string    query    Enterprise project to which the cache preheating task is added. This parameter is valid only when the enterprise project function is enabled. The value **all** indicates all projects. This parameter is mandatory when you use an IAM user to call this API.
     
     Obtain the enterprise project ID by calling the ListEnterpriseProject API of Enterprise Project Management Service (EPS).
-  --preheating_task
-    required    string    body    Cache preheating settings.
   --preheating_task.urls.[N]
     required    array<string>    body    A URL must contain **http://** or **https://**. A URL can contain up to 4,096 characters. Enter up to 1,000 URLs and separate them by commas (,), for example. **url1, url2**. Currently, directory prefetch is not supported.
   --preheating_task.zh_url_encode

@@ -5,7 +5,7 @@ This API is used to configure DR for a DR instance when establishing a cross-clo
 
 - Service: RDS (RDS)
 - API Version: v3
-- Request: `POST 06 /v3/{{project_id}}/instances/{{instance_id}}/action`
+- Request: `POST /v3/{{project_id}}/instances/{{instance_id}}/action`
 
 ## Options
 

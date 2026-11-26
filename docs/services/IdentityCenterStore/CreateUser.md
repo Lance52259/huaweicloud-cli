@@ -27,8 +27,6 @@
     required    string    body    表示电子邮箱类型的字符串
   --emails.[N].value
     required    string    body    包含电子邮箱地址的字符串
-  --name
-    required    string    body    包含用户姓名信息的对象
   --name.family_name
     required    string    body    用户的姓氏
   --name.given_name
@@ -55,8 +53,6 @@
     optional    string    body    表示地址类型的字符串
   --emails.[N].verification_status
     optional    string    body    电子邮箱地址的验证状态
-  --enterprise
-    optional    string    body    包含用户工作相关信息的对象
   --enterprise.cost_center
     optional    string    body    成本中心
   --enterprise.department
@@ -65,8 +61,6 @@
     optional    string    body    分部
   --enterprise.employee_number
     optional    string    body    员工编号
-  --enterprise.manager
-    optional    string    body    经理
   --enterprise.manager.value
     optional    string    body    Manager信息
   --enterprise.organization

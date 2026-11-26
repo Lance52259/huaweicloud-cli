@@ -74,19 +74,49 @@ Successful response (HTTP 200) fields:
   total
     integer    Specifies the total number of queried records.
   https.[N].domain_id
-    string    Domain ID.
+    string    **Definition**
+    Domain name ID.
+    **Constraints**
+    N/A
+    **Range**
+    N/A
   https.[N].domain_name
-    string    Domain name associated with the certificate.
+    string    **Definition**
+    Domain name associated with the certificate.
+    **Constraints**
+    N/A
+    **Range**
+    N/A
   https.[N].cert_name
-    string    Certificate name.
+    string    **Definition**
+    Certificate name.
+    **Constraints**
+    N/A
+    **Range**
+    N/A
   https.[N].certificate
-    string    Certificate content.
+    string    **Definition**
+    Certificate content.
+    **Constraints**
+    N/A
+    **Range**
+    N/A
   https.[N].private_key
-    string    Private key.
+    string    **Definition**
+    Private key.
+    **Constraints**
+    N/A
+    **Range**
+    N/A
   https.[N].certificate_type
     integer    Certificate type. Possible values: 0 (your own certificate), 1 (Huawei-managed certificate), and 2 (SCM certificate).
   https.[N].expiration_time
-    integer    Certificate expiration time.
+    integer    **Definition**
+    Certificate expiration time. The value is a Unix timestamp, in milliseconds.
+    **Constraints**
+    N/A
+    **Range**
+    N/A
   https.[N].https_status
     integer    Whether HTTPS is enabled. **0**: HTTPS is disabled. **1**: HTTPS is enabled and the origin protocol is the same as that of user requests. **2**: HTTPS is enabled and the origin protocol is HTTP.
   https.[N].force_redirect_https
@@ -97,6 +127,78 @@ Successful response (HTTP 200) fields:
     string    Specifies the protocol to which requests are forcibly redirected. Possible values: **http** and **https**.
   https.[N].http2
     integer    Specifies whether to use HTTP/2. Possible values: **1** (yes) and **0** (no).
+  https.[N].certificates.[N].certificate_type
+    string    **Definition**
+    Certificate category.
+    **Constraints**
+    N/A
+    **Range**
+    - **server**: international certificate
+    - **server_sm**: Chinese (SM) certificate
+    
+    **Default Value**
+    N/A
+  https.[N].certificates.[N].certificate_source
+    integer    **Definition**
+    Certificate source.
+    **Constraints**
+    N/A
+    **Range**
+    - **0**: self-managed certificate
+    - **1**: cloud-managed certificate
+    - **2**: SCM certificate
+    
+    **Default Value**
+    N/A
+  https.[N].certificates.[N].certificate_name
+    string    **Definition**
+    Certificate name.
+    **Constraints**
+    N/A
+    **Range**
+    N/A
+  https.[N].certificates.[N].certificate_value
+    string    **Definition**
+    Certificate content.
+    **Constraints**
+    N/A
+    **Range**
+    N/A
+  https.[N].certificates.[N].private_key
+    string    **Definition**
+    Private key.
+    **Constraints**
+    N/A
+    **Range**
+    N/A
+  https.[N].certificates.[N].enc_certificate_value
+    string    **Definition**
+    Content of the Chinese (SM) encryption certificate.
+    **Constraints**
+    N/A
+    **Range**
+    N/A
+  https.[N].certificates.[N].enc_private_key
+    string    **Definition**
+    Private key of the Chinese (SM) encryption certificate.
+    **Constraints**
+    N/A
+    **Range**
+    N/A
+  https.[N].certificates.[N].expire_time
+    integer    **Definition**
+    Certificate expiration time. The value is a Unix timestamp, in milliseconds.
+    **Constraints**
+    N/A
+    **Range**
+    N/A
+  https.[N].certificates.[N].scm_certificate_id
+    string    **Definition**
+    SCM certificate ID.
+    **Constraints**
+    N/A
+    **Range**
+    N/A
 ```
 
 ## Output Examples

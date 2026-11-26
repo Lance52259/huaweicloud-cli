@@ -51,7 +51,7 @@ Successful response (HTTP 200) fields:
   version.updated
     string    The version release time in UTC. For example, the release time of v1 is 2014-06-28T12:20:21Z.
   version.min_version
-    string    If microversions are supported, set this parameter to the minimum microversion supported. Otherwise, leave this parameter empty.
+    string    If microversions are supported, set this parameter to the minimum microversion supported. The value is 2.0 for the current version.
 ```
 
 ## Output Examples

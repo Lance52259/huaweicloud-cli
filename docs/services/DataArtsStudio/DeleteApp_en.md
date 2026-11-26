@@ -1,6 +1,6 @@
 # DeleteApp
 
-Delete an application.
+Delete an app.
 
 - Service: DataArtsStudio (DataArtsStudio)
 - API Version: v1

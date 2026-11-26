@@ -123,6 +123,18 @@ hcloud LakeFormation UpdateFunction --cli-profile=profileName --cli-jsonInput=re
     string    函数包类型
   resource_uris.[N].uri
     string    函数包地址信息
+  catalog_id
+    string    catalogID。
+  database_id
+    string    数据库ID。
+  function_id
+    string    函数ID。
+  parameters.{*}
+    string    参数
+  update_time
+    string    函数元数据最后一次修改时间。
+  version_id
+    string    版本ID
 ```
 
 ## 输出示例

@@ -4,7 +4,7 @@ This API is used to batch delete tags from a listener.
 
 - Service: ELB (ELB)
 - API Version: v2
-- Request: `POST 01 /v2.0/{{project_id}}/listeners/{{listener_id}}/tags/action`
+- Request: `POST /v2.0/{{project_id}}/listeners/{{listener_id}}/tags/action`
 
 ## Options
 

@@ -88,8 +88,6 @@ hcloud DAS ShowTuningResult --cli-profile=profileName --project_id=value --conne
     number    sql解析的额外信息：当出现using index时，说明SQL使用覆盖索引，性能较好；而当出现 using filesort、using temporary、using where时，说明查询需要优化。
   tune_result.explain.[N].extra
     string    sql解析的额外信息：当出现using index时，说明SQL使用覆盖索引，性能较好；而当出现 using filesort、using temporary、using where时，说明查询需要优化。
-  tune_result.tb_pos_infos.[N].schema_name
-    string    Schema名称
   tune_result.tb_pos_infos.[N].origin_name
     string    原始名称
   tune_result.tb_pos_infos.[N].name
@@ -99,7 +97,7 @@ hcloud DAS ShowTuningResult --cli-profile=profileName --project_id=value --conne
   tune_result.tb_pos_infos.[N].end
     integer    结束
   tune_result.feedback_infos.id
-    string    编号
+    integer    编号
   tune_result.feedback_infos.project_id
     string    项目Id
   tune_result.feedback_infos.message_id

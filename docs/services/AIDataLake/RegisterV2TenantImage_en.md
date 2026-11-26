@@ -25,14 +25,6 @@ See the [global parameters section in README.md](../../README.md#全局参数) f
       - FLINK_JOB: Custom image based on FlinkJob.
       - AURA_JOB: Custom image based on AuraJobV2.
     **Default Value**: N/A.
-  --category
-    required    string    body    **Parameter Description**: Custom image category.
-    **Value Range**: 
-      - RAY_BASIC: Custom image based on Ray.
-      - SPARK_JOB: Custom image based on SparkJob.
-      - SPARK_SQL: Custom image based on SparkSql.
-      - FLINK_JOB: Custom image based on FlinkJob.
-      - AURA_JOB: Custom image based on AuraJobV2.
   --image_url
     required    string    body    **Parameter Description**: Custom image URL address. Composed of image address, image name,
     **Constraints**: N/A.

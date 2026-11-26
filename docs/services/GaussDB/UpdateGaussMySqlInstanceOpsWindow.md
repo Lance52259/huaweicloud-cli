@@ -46,8 +46,8 @@ hcloud GaussDB UpdateGaussMySqlInstanceOpsWindow --skeleton
 ```json
 {
   "body": {
-    "end_time": "string",
-    "start_time": "string"
+    "end_time": "value",
+    "start_time": "value"
   },
   "path": {
     "instance_id": "value",
@@ -68,12 +68,6 @@ hcloud GaussDB UpdateGaussMySqlInstanceOpsWindow --cli-profile=profileName --cli
 
 ## 响应结构
 
-成功响应（HTTP 200）字段：
-
-```text
-  
-    string    -
-```
 
 ## 输出示例
 
@@ -81,6 +75,22 @@ hcloud GaussDB UpdateGaussMySqlInstanceOpsWindow --cli-profile=profileName --cli
 
 ```json
 {}
+```
+### 错误响应示例（HTTP 400）
+
+```json
+{
+  "error_code": "DBS.200022",
+  "error_msg": "实例不存在"
+}
+```
+### 错误响应示例（HTTP 500）
+
+```json
+{
+  "error_code": "DBS.200022",
+  "error_msg": "实例不存在"
+}
 ```
 
 ## 常见错误码

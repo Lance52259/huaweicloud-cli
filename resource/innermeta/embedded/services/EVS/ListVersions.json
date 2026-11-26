@@ -1,1 +1,1 @@
-{"Params":null,"Description":"查询接口版本信息列表。","Request":{"Scheme":"https","Path":"/","Method":"GET","Query":"","Body":null,"HasBodyParams":false,"XApiExplorerAuth":false,"ContentType":""},"GroupId":"66ab951f0a2e3ec136538af77ccdfaf6","UpdateTime":0,"CLIVersion":""}
+{"Params":null,"Description":"查询接口版本信息列表。","Request":{"Scheme":"https","Path":"/","Method":"GET","Query":"","Body":null,"HasBodyParams":false,"XApiExplorerAuth":true,"ContentType":""},"GroupId":"66ab951f0a2e3ec136538af77ccdfaf6","UpdateTime":0,"CLIVersion":""}

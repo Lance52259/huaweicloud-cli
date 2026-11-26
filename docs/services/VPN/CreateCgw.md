@@ -17,14 +17,10 @@
 ```text
   --project_id
     required    string    path    项目ID。若命令中未输入，将根据认证信息获取指定区域的父级项目ID，或使用当前配置项中的cli-project-id
-  --customer_gateway
-    required    string    body    对端网关对象
   --customer_gateway.id_value
     required    string    body    对端网关标识值
   --customer_gateway.bgp_asn
     optional    integer    body    网关的bgp asn号
-  --customer_gateway.ca_certificate
-    optional    string    body    CA证书
   --customer_gateway.ca_certificate.content
     optional    string    body    对端网关CA证书内容
   --customer_gateway.ca_certificate.id

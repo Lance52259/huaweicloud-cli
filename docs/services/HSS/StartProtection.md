@@ -54,6 +54,7 @@
     包含如下：
       - closed ：关闭。
       - opened ：开启。
+    
     **默认取值**:
     不涉及
   --host_id_list.[N]
@@ -74,6 +75,7 @@
     包含如下：
       - Windows : Windows系统
       - Linux : Linux系统
+    
     **默认取值**:
     不涉及
   --ransom_protection_status
@@ -85,6 +87,7 @@
     包含如下：
       - closed ：关闭。
       - opened ：开启。
+    
     **默认取值**:
     不涉及
   --backup_cycle.enabled
@@ -95,6 +98,7 @@
     **取值范围**:
     - true：策略已启用
     - false：策略未启用
+    
     **默认取值**:
     true
   --backup_cycle.operation_definition.day_backups
@@ -198,6 +202,7 @@
     **取值范围**:
     - closed：关闭备份
     - opened：开启备份
+    
     **默认取值**:
     不涉及
   --backup_resources.resource_list.[N].host_id
@@ -226,6 +231,7 @@
     **取值范围**:
     包含如下1种：
       - opened ：开启。
+    
     **默认取值**:
     不涉及
   --create_protection_policy.exclude_directory
@@ -246,6 +252,7 @@
     包含两种：
       - Windows : Windows系统
       - Linux : Linux系统
+    
     **默认取值**:
     不涉及
   --create_protection_policy.policy_id
@@ -302,6 +309,7 @@
     包含如下：
       - alarm_and_isolation ：告警并自动隔离。
       - alarm_only ：仅告警。
+    
     **默认取值**:
     不涉及
   --create_protection_policy.protection_type
@@ -321,6 +329,7 @@
     **取值范围**:
     暂时只有关闭一种状态，为预留字段。
       - closed ：关闭。
+    
     **默认取值**:
     不涉及
   --protection_policy_id

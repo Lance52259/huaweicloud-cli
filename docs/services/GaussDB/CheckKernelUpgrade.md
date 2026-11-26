@@ -80,18 +80,6 @@ hcloud GaussDB CheckKernelUpgrade --cli-profile=profileName --project_id=value -
 
 ## 响应结构
 
-成功响应（HTTP 200）字段：
-
-```text
-  job_ids.[N]
-    array<string>    **参数解释**：
-    
-    预检查任务ID集合。
-    
-    **取值范围**：
-    
-    不涉及。
-```
 
 ## 输出示例
 
@@ -103,6 +91,22 @@ hcloud GaussDB CheckKernelUpgrade --cli-profile=profileName --project_id=value -
     "12edd063-bce6-4780-88c1-aadd094046e8",
     "12edd063-bce6-4780-88c1-abdd094046e8"
   ]
+}
+```
+### 错误响应示例（HTTP 400）
+
+```json
+{
+  "error_code": "DBS.200022",
+  "error_msg": "实例不存在"
+}
+```
+### 错误响应示例（HTTP 500）
+
+```json
+{
+  "error_code": "DBS.200022",
+  "error_msg": "实例不存在"
 }
 ```
 

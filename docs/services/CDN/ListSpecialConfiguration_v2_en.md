@@ -63,9 +63,21 @@ Successful response (HTTP 200) fields:
   total
     integer    Total number of records.
   specialConfigurations.[N].create_time
-    integer    Creation time.
+    integer    **Definition**
+    Creation time, which is a Unix timestamp in milliseconds.
+    **Constraints**
+    N/A
+    **Range**
+    N/A
+    **Default Value**
+    N/A
   specialConfigurations.[N].note
-    string    Memo.
+    string    **Definition**
+    Memo.
+    **Constraints**
+    N/A
+    **Range**
+    N/A
 ```
 
 ## Output Examples

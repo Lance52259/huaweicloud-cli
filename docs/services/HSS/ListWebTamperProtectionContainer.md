@@ -108,6 +108,7 @@
     - protected：防护中
     - partial_protected：部分防护
     - protect_failed：防护失败
+    
     **默认取值**:
     不涉及
 ```

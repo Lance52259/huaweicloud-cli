@@ -5,7 +5,7 @@ The API is idempotent. During tag deletion, if tags to be deleted do not exist, 
 
 - Service: VPC (VPC)
 - API Version: v2
-- Request: `POST 01 /v2.0/{{project_id}}/vpcs/{{vpc_id}}/tags/action`
+- Request: `POST /v2.0/{{project_id}}/vpcs/{{vpc_id}}/tags/action`
 
 ## Options
 

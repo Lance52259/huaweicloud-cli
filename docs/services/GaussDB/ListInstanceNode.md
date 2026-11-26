@@ -61,33 +61,6 @@ hcloud GaussDB ListInstanceNode --cli-profile=profileName --project_id=value --X
 
 ## 响应结构
 
-成功响应（HTTP 200）字段：
-
-```text
-  node_list.[N].node_id
-    string    **参数解释**：
-    HTAP标准版实例节点ID。
-    
-    **取值范围**：
-    
-    不涉及。
-  node_list.[N].node_name
-    string    **参数解释**：
-    HTAP标准版实例节点名称。
-    
-    **取值范围**：
-    
-    不涉及。
-  node_list.[N].role
-    string    **参数解释**：
-    HTAP标准版实例节点角色。
-    
-    **取值范围**：
-    - fe-leader
-    - fe-follower
-    - fe-observer
-    - be
-```
 
 ## 输出示例
 

@@ -47,8 +47,8 @@ hcloud GaussDB ResizeStarRocksFlavor --skeleton
 ```json
 {
   "body": {
-    "be_flavor_id": "string",
-    "fe_flavor_id": "string"
+    "be_flavor_id": "value",
+    "fe_flavor_id": "value"
   },
   "path": {
     "instance_id": "value",
@@ -81,7 +81,9 @@ hcloud GaussDB ResizeStarRocksFlavor --cli-profile=profileName --cli-jsonInput=r
 ### 成功响应示例（HTTP 200）
 
 ```json
-"string"
+{
+  "job_id": "string"
+}
 ```
 ### 错误响应示例（HTTP 400）
 

@@ -73,16 +73,6 @@ hcloud GaussDB ListConfigurationsInstances --cli-profile=profileName --cli-jsonI
 
 ## 响应结构
 
-成功响应（HTTP 200）字段：
-
-```text
-  instances.[N].instance_id
-    string    实例ID。
-  instances.[N].instance_name
-    string    实例名称。
-  total_count
-    integer    可应用的实例列表数量。
-```
 
 ## 输出示例
 
@@ -133,6 +123,22 @@ hcloud GaussDB ListConfigurationsInstances --cli-profile=profileName --cli-jsonI
     }
   ],
   "total_count": 10
+}
+```
+### 错误响应示例（HTTP 400）
+
+```json
+{
+  "error_code": "DBS.200022",
+  "error_msg": "实例不存在"
+}
+```
+### 错误响应示例（HTTP 500）
+
+```json
+{
+  "error_code": "DBS.200022",
+  "error_msg": "实例不存在"
 }
 ```
 

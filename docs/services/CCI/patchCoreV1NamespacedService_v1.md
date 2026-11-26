@@ -15,12 +15,18 @@
 ### 操作参数
 
 ```text
+  --name
+    required    string    path    name of the Service
+  --namespace
+    required    string    path    object name and auth scope, such as for teams and projects
   --dryRun
     optional    string    query    When present, indicates that modifications should not be persisted. An invalid or unrecognized dryRun directive will result in an error response and no further processing of the request. Valid values are: - All: all dry run stages will be processed
   --fieldManager
     optional    string    query    fieldManager is a name associated with the actor or entity that is making these changes. The value must be less than or 128 characters long, and only contain printable characters, as defined by https://golang.org/pkg/unicode/#IsPrint. This field is required for apply requests (application/apply-patch) but optional for non-apply patch types (JsonPatch, MergePatch, StrategicMergePatch).
   --force
     optional    boolean    query    Force is going to "force" Apply requests. It means user will re-acquire conflicting fields owned by other people. Force flag must be unset for non-apply patch requests.
+  --pretty
+    optional    string    query    If 'true', then the output is pretty printed.
   --
     optional    object    body    Patch is provided to give a concrete name and type to the Kubernetes PATCH request body.
 ```
@@ -44,10 +50,15 @@ hcloud CCI patchCoreV1NamespacedService/v1 --skeleton
   "body": {
     "": "value"
   },
+  "path": {
+    "name": "value",
+    "namespace": "value"
+  },
   "query": {
     "dryRun": "value",
     "fieldManager": "value",
-    "force": true
+    "force": true,
+    "pretty": "value"
   }
 }
 ```

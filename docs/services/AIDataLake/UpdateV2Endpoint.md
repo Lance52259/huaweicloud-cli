@@ -55,11 +55,6 @@
       - true：使用弹性资源。
       - false：不使用弹性资源。
     **默认取值**：false。
-  --credential
-    optional    string    body    **参数解释**：Endpoint级别用户委托名称，用于Endpoint的存储等配置权限认证，以及作为作业运行时的默认委托。
-    **约束限制**：当Endpoint类型为spark_sql、spark_job、flink_job时此字段必填。
-    **取值范围**：不涉及。
-    **默认取值**：不涉及。
   --credential.agency_name
     optional    string    body    **参数解释**：Endpoint级别用户委托名称，用于Endpoint的存储等配置权限认证，以及作为作业运行时的默认委托。
     **约束限制**：不涉及。
@@ -70,24 +65,10 @@
     **约束限制**：不涉及。
     **取值范围**：长度为0~1000个字符，支持中文字符、英文字母、数字及特殊字符。
     **默认取值**：不涉及。
-  --description
-    optional    string    body    **参数解释**：资源描述信息。
-    **取值范围**：不允许输入感叹号、小于号、大于号、等号、与号、双引号、单引号、艾特符、井号、百分号、分号、左括号、右括号、竖线、星号、反斜杠。长度为0~512个字符。
   --display_name
     optional    string    body    **参数解释**：端点显示名称。
     **约束限制**：不涉及。
     **取值范围**：长度为1~63个字符，支持小写字母、数字、中划线、汉字。
-    **默认取值**：不涉及。
-  --display_name
-    optional    string    body    **参数解释**：端点显示名称。
-    **取值范围**：长度为1~63个字符，支持字母、数字、中划线、汉字。
-  --engine
-    optional    string    body    **参数解释**：更新引擎的配置。
-    **约束限制**：type取值范围：TESTSparkJob，SparkSql，RayJob，RayCluster，FlinkJob，AuraJob，AuraJobV2，RayService。
-  --engine.image
-    optional    string    body    **参数解释**：镜像配置。
-    **约束限制**：不涉及。
-    **取值范围**：不涉及。
     **默认取值**：不涉及。
   --engine.image.id
     optional    string    body    **参数解释**：镜像版本ID。可通过[查询自定义镜像版本列表](ListV2TenantImageVersions.xml)获取镜像版本ID。
@@ -98,11 +79,6 @@
     optional    string    body    **参数解释**：镜像版本ID。可通过[查询自定义镜像版本列表](ListV2TenantImageVersions.xml)获取镜像版本ID。
     **约束限制**：不涉及。
     **取值范围**：长度为32~36的英文、数字、中划线的组合。
-    **默认取值**：不涉及。
-  --engine.scheduling_config
-    optional    string    body    **参数解释**：SparkJob调度配置。
-    **约束限制**：不涉及。
-    **取值范围**：不涉及。
     **默认取值**：不涉及。
   --engine.scheduling_config.fifo_tolerance_seconds
     optional    integer    body    **参数解释**：FIFO允许并发时间（秒）。
@@ -131,11 +107,6 @@
     **约束限制**：不涉及。
     **取值范围**：SparkJob。
     **默认取值**：不涉及。
-  --lts_config
-    optional    string    body    **参数解释**：LTS（云日志服务）配置。
-    **约束限制**：不涉及。
-    **取值范围**：不涉及。
-    **默认取值**：不涉及。
   --lts_config.enable
     optional    boolean    body    **参数解释**：是否开启LTS日志。
     **约束限制**：不涉及。
@@ -152,11 +123,6 @@
     optional    string    body    **参数解释**：LTS日志流ID，可在云日志服务LTS控制台日志管理页面的日志组列表展开查看对应的日志流。
     **约束限制**：enable为true的时候需要配置。
     **取值范围**：长度为1~36个字符，支持英文字符、数字和中划线的组合。
-    **默认取值**：不涉及。
-  --prometheus_config
-    optional    string    body    **参数解释**：AOM接入配置。
-    **约束限制**：不涉及。
-    **取值范围**：不涉及。
     **默认取值**：不涉及。
   --prometheus_config.aom_prometheus_id
     optional    string    body    **参数解释**：AOM Prometheus实例ID，可通过AOM管理控制台或查询AOM Prometheus实例列表接口获取。

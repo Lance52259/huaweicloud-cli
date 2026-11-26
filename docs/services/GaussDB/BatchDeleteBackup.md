@@ -91,50 +91,6 @@ hcloud GaussDB BatchDeleteBackup --cli-profile=profileName --cli-jsonInput=reque
 
 ## 响应结构
 
-成功响应（HTTP 200）字段：
-
-```text
-  failed_results.[N].backup_id
-    string    **参数解释**：
-    
-    备份ID。
-    
-    **取值范围**：
-    
-    不涉及。
-  failed_results.[N].error_code
-    string    **参数解释**：
-    
-    提交任务异常时返回的编码。
-    
-    **取值范围**：
-    
-    不涉及。
-  failed_results.[N].error_msg
-    string    **参数解释**：
-    
-    提交任务异常时返回的描述信息。
-    
-    **取值范围**：
-    
-    不涉及。
-  success_count
-    integer    **参数解释**：
-    
-    删除成功的数量。
-    
-    **取值范围**：
-    
-    0-50。
-  failed_count
-    integer    **参数解释**：
-    
-    删除失败的数量。
-    
-    **取值范围**：
-    
-    0-50。
-```
 
 ## 输出示例
 
@@ -156,6 +112,22 @@ hcloud GaussDB BatchDeleteBackup --cli-profile=profileName --cli-jsonInput=reque
     }
   ],
   "success_count": 1
+}
+```
+### 错误响应示例（HTTP 400）
+
+```json
+{
+  "error_code": "DBS.200022",
+  "error_msg": "实例不存在"
+}
+```
+### 错误响应示例（HTTP 500）
+
+```json
+{
+  "error_code": "DBS.200022",
+  "error_msg": "实例不存在"
 }
 ```
 

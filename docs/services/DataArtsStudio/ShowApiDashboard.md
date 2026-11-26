@@ -1,6 +1,6 @@
 # ShowApiDashboard
 
-查询指定api 仪表板数据详情。
+查询指定API仪表板数据详情。
 
 - 云服务：DataArtsStudio（DataArtsStudio）
 - 接口版本：v1
@@ -22,7 +22,7 @@
   --Dlm-Type
     optional    string    header    数据服务的版本类型，指定SHARED共享版或EXCLUSIVE专享版。
   --api_id
-    required    string    path    api编号。
+    required    string    path    API编号。
   --end_time
     required    integer    query    结束时间（13位时间戳）。
   --start_time

@@ -38,12 +38,6 @@ hcloud GaussDB UpdateAuditLog --cli-profile=profileName --project_id=value --ins
 
 ## 响应结构
 
-成功响应（HTTP 200）字段：
-
-```text
-  result
-    string    开启/关闭全量SQL操作结果。
-```
 
 ## 输出示例
 
@@ -52,6 +46,22 @@ hcloud GaussDB UpdateAuditLog --cli-profile=profileName --project_id=value --ins
 ```json
 {
   "result": "success"
+}
+```
+### 错误响应示例（HTTP 400）
+
+```json
+{
+  "error_code": "DBS.200022",
+  "error_msg": "实例不存在"
+}
+```
+### 错误响应示例（HTTP 500）
+
+```json
+{
+  "error_code": "DBS.200022",
+  "error_msg": "实例不存在"
 }
 ```
 

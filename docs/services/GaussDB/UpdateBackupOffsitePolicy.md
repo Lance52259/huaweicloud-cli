@@ -64,9 +64,9 @@ hcloud GaussDB UpdateBackupOffsitePolicy --skeleton
 {
   "body": {
     "backup_policy": {
-      "destination_project_id": "string",
-      "destination_region": "string",
-      "keep_days": 0,
+      "destination_project_id": "value",
+      "destination_region": "value",
+      "keep_days": 1,
       "open_auto_backup": true,
       "open_incremental_backup": true
     }
@@ -90,12 +90,6 @@ hcloud GaussDB UpdateBackupOffsitePolicy --cli-profile=profileName --cli-jsonInp
 
 ## 响应结构
 
-成功响应（HTTP 200）字段：
-
-```text
-  result
-    string    结果。
-```
 
 ## 输出示例
 
@@ -104,6 +98,22 @@ hcloud GaussDB UpdateBackupOffsitePolicy --cli-profile=profileName --cli-jsonInp
 ```json
 {
   "result": "success"
+}
+```
+### 错误响应示例（HTTP 400）
+
+```json
+{
+  "error_code": "DBS.200022",
+  "error_msg": "实例不存在"
+}
+```
+### 错误响应示例（HTTP 500）
+
+```json
+{
+  "error_code": "DBS.200022",
+  "error_msg": "实例不存在"
 }
 ```
 

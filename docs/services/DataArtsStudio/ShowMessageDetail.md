@@ -22,7 +22,7 @@
   --Dlm-Type
     optional    string    header    数据服务的版本类型，指定SHARED共享版或EXCLUSIVE专享版。
   --message_id
-    required    string    path    消息信息id。
+    required    string    path    消息信息ID。
 ```
 
 ## 请求示例

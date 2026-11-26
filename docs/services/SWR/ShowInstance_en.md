@@ -59,7 +59,16 @@ Successful response (HTTP 200) fields:
   expires_at
     string    Instance expiration time
   status
-    string    Instance status
+    string    Instance status.
+    Options:
+    - **Initial**: initializing
+    - **Creating**: creating
+    - **Running**: running
+    - **Unavailable**: unavailable
+    - **Frozen**: frozen
+    - **DeploymentAbnormal**: deployment abnormal
+    - **PartiallyUnavailable**: partially unavailable
+    - **CoreDialFailed**: core dial test failed
   obs_bucket_name
     string    OBS bucket name
   project_id
@@ -82,6 +91,10 @@ Successful response (HTTP 200) fields:
     string    Subnet segment
   vpcep_service_id
     string    ID of the VPC endpoint service for the instance
+  tags.[N].key
+    string    Tag key, up to 128 Unicode characters.
+  tags.[N].value
+    string    Tag value, up to 255 Unicode characters.
 ```
 
 ## Output Examples

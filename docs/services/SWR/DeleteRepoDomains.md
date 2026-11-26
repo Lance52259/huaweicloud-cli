@@ -1,6 +1,6 @@
 # DeleteRepoDomains
 
-删除共享帐号
+删除共享账号
 
 - 云服务：SWR（SWR）
 - 接口版本：v2

@@ -4,7 +4,7 @@ This API is used to delete a database.
 
 - Service: RDS (RDS)
 - API Version: v3
-- Request: `DELETE 02 /v3/{{project_id}}/instances/{{instance_id}}/database/{{db_name}}`
+- Request: `DELETE /v3/{{project_id}}/instances/{{instance_id}}/database/{{db_name}}`
 
 ## Options
 

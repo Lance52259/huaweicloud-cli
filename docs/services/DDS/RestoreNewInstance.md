@@ -4,7 +4,7 @@
 
 - 云服务：DDS（DDS）
 - 接口版本：v3
-- 请求方式：`POST 01 /v3/{{project_id}}/instances`
+- 请求方式：`POST /v3/{{project_id}}/instances`
 
 ## 参数说明
 

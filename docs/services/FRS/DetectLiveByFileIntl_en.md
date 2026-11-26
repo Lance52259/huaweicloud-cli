@@ -4,7 +4,7 @@ Action LiveDetect determines whether a person in a video is alive by checking wh
 
 - Service: FRS (FRS)
 - API Version: v2
-- Request: `POST 01 /v2/{{project_id}}/live-detect`
+- Request: `POST /v2/{{project_id}}/live-detect`
 
 ## Options
 

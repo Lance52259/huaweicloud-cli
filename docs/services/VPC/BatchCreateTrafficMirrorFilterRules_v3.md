@@ -149,14 +149,11 @@ hcloud VPC BatchCreateTrafficMirrorFilterRules/v3 --cli-profile=profileName --cl
     string    创建时间戳
   traffic_mirror_filter_rules.[N].updated_at
     string    更新时间戳
-  page_info.previous_marker
-    string    当前页第一条记录
-  page_info.current_count
-    integer    当前页总数
-  page_info.next_marker
-    string    当前页最后一条记录，最后一页时无next_marker字段
   request_id
-    string    请求ID
+    string    **参数解释**：
+    请求ID。
+    **取值范围**：
+    不涉及。
 ```
 
 ## 输出示例

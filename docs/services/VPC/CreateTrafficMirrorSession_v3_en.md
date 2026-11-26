@@ -25,9 +25,6 @@ See the [global parameters section in README.md](../../README.md#全局参数) f
     Value range: 1-32766
   --traffic_mirror_session.traffic_mirror_filter_id
     required    string    body    Traffic mirror filter ID
-  --traffic_mirror_session.traffic_mirror_sources.[N]
-    required    array<string>    body    Mirror source IDs. An elastic network interface can be used as a mirror source.
-    Each mirror session can have up to 10 mirror sources by default.
   --traffic_mirror_session.traffic_mirror_target_id
     required    string    body    Mirror target ID
   --traffic_mirror_session.traffic_mirror_target_type
@@ -44,6 +41,9 @@ See the [global parameters section in README.md](../../README.md#全局参数) f
     optional    string    body    Maximum transmission unit (MTU)
     Value range: 1-1460
     Default value: 96
+  --traffic_mirror_session.traffic_mirror_sources.[N]
+    optional    array<string>    body    Mirror source IDs. An elastic network interface can be used as a mirror source.
+    Each mirror session can have up to 10 mirror sources by default.
   --traffic_mirror_session.type
     optional    string    body    Supported mirror source type
     The value can be eni (elastic network interface).

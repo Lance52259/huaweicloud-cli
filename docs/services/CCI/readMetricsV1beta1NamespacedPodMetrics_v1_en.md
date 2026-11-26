@@ -15,12 +15,18 @@ See the [global parameters section in README.md](../../README.md#全局参数) f
 ### Operation Parameters
 
 ```text
+  --name
+    required    string    path    name of the PodMetrics
+  --namespace
+    required    string    path    object name and auth scope, such as for teams and projects
+  --pretty
+    optional    string    query    If 'true', then the output is pretty printed.
 ```
 
 ## Examples
 
 ```bash
-hcloud CCI readMetricsV1beta1NamespacedPodMetrics/v1 --cli-profile=profileName
+hcloud CCI readMetricsV1beta1NamespacedPodMetrics/v1 --cli-profile=profileName --name=value --namespace=value
 ```
 
 > **Note**: The authentication, region and other parameters need to be configured via `configure set --cli-profile=profileName`; when the `profileName` is `default`, it can be omitted.

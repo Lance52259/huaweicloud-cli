@@ -7,7 +7,7 @@
 
 - 云服务：DNS（DNS）
 - 接口版本：v2
-- 请求方式：`DELETE 02 /v2/zones/{{zone_id}}`
+- 请求方式：`DELETE /v2/zones/{{zone_id}}`
 
 ## 参数说明
 

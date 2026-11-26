@@ -22,6 +22,8 @@
     required    string    path    账号ID，获取方式请参见：[获取账号ID](https://support.huaweicloud.com/api-iam/iam_17_0002.html)。
   --login_policy.account_validity_period
     optional    integer    body    账号在该值设置的有效期内未使用，则被停用。
+  --login_policy.allow_sms_login
+    optional    boolean    body    允许账号短信登录。取值范围true或false。
   --login_policy.custom_info_for_login
     optional    string    body    登录提示信息。
   --login_policy.lockout_duration
@@ -55,6 +57,7 @@ hcloud IAM UpdateDomainLoginPolicy/v3 --skeleton
   "body": {
     "login_policy": {
       "account_validity_period": 0,
+      "allow_sms_login": true,
       "custom_info_for_login": "string",
       "lockout_duration": 0,
       "login_failed_times": 0,
@@ -98,6 +101,8 @@ hcloud IAM UpdateDomainLoginPolicy/v3 --cli-profile=profileName --cli-jsonInput=
     integer    登录会话失效时间。
   login_policy.show_recent_login_info
     boolean    是否显示最近一次的登录信息。
+  login_policy.allow_sms_login
+    boolean    是否允许账号短信登录。
 ```
 
 ## 输出示例
@@ -108,6 +113,7 @@ hcloud IAM UpdateDomainLoginPolicy/v3 --cli-profile=profileName --cli-jsonInput=
 {
   "login_policy": {
     "account_validity_period": 99,
+    "allow_sms_login": true,
     "custom_info_for_login": "",
     "lockout_duration": 15,
     "login_failed_times": 3,

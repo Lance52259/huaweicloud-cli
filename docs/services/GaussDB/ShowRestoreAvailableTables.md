@@ -157,24 +157,6 @@ hcloud GaussDB ShowRestoreAvailableTables --cli-profile=profileName --cli-jsonIn
 
 ## 响应结构
 
-成功响应（HTTP 200）字段：
-
-```text
-  total_tables
-    integer    **参数解释**:
-    
-    实例总表数。
-    
-    **取值范围**：
-    
-    不涉及。
-  databases.[N].name
-    string    数据库名称。
-  databases.[N].total_tables
-    integer    总表数。
-  databases.[N].tables.[N].name
-    string    表名。
-```
 
 ## 输出示例
 
@@ -194,6 +176,22 @@ hcloud GaussDB ShowRestoreAvailableTables --cli-profile=profileName --cli-jsonIn
     }
   ],
   "total_tables": 1
+}
+```
+### 错误响应示例（HTTP 400）
+
+```json
+{
+  "error_code": "DBS.200022",
+  "error_msg": "实例不存在"
+}
+```
+### 错误响应示例（HTTP 500）
+
+```json
+{
+  "error_code": "DBS.200022",
+  "error_msg": "实例不存在"
 }
 ```
 

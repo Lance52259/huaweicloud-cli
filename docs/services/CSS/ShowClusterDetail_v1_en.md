@@ -72,6 +72,8 @@ Successful response (HTTP 200) fields:
     array<string>    -
   instances.[N].subnetId
     string    The subnet ID to which the current node belongs.
+  instances.[N].created
+    string    -
   publicKibanaResp.eipSize
     integer    Bandwidth range. Unit: Mbit/s
   publicKibanaResp.elbWhiteListResp.enableWhiteList

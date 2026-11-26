@@ -4,7 +4,7 @@ This API is used to query a PTR record of an EIP.
 
 - Service: DNS (DNS)
 - API Version: v2
-- Request: `GET 02 /v2/reverse/floatingips/{{region}}:{{floatingip_id}}`
+- Request: `GET /v2/reverse/floatingips/{{region}}:{{floatingip_id}}`
 
 ## Options
 

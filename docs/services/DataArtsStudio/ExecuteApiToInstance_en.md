@@ -1,5 +1,6 @@
 # ExecuteApiToInstance
 
+This API is used to bring the API offline, disable an API or restore the API.
 - Bring the API offline. Take a published API offline. After the API is unpublished, its authorization will be canceled and the API cannot be called.
 - Disable an API. Temporarily take a published API offline. After the API is suspended, its authorization will be retained. The API cannot be called during the suspension.
 - Restore the API. This API is used to resume a disabled API. After the API is restored, it can be called again.

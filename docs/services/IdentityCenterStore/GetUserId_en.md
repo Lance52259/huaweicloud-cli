@@ -19,16 +19,10 @@ See the [global parameters section in README.md](../../README.md#全局参数) f
     optional    string    header    Security token (session token) of your temporary security credentials. If a temporary security credential is used, this header is required.
   --identity_store_id
     required    string    path    Globally unique ID of an identity source.
-  --alternate_identifier
-    required    string    body    Alternative identifier.
-  --alternate_identifier.external_id
-    optional    string    body    Resource ID issued by an external identity provider.
   --alternate_identifier.external_id.id
     optional    string    body    Resource ID issued by an external identity provider.
   --alternate_identifier.external_id.issuer
     optional    string    body    Issuer of an external ID.
-  --alternate_identifier.unique_attribute
-    optional    string    body    Unique attribute of a specific principal.
   --alternate_identifier.unique_attribute.attribute_path
     optional    string    body    Attribute path.
   --alternate_identifier.unique_attribute.attribute_value

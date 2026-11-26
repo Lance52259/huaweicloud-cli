@@ -72,18 +72,6 @@ hcloud GaussDB UpgradeProxyVersion --cli-profile=profileName --cli-jsonInput=req
 
 ## 响应结构
 
-成功响应（HTTP 200）字段：
-
-```text
-  update_result.[N].instance_id
-    string    实例id.
-  update_result.[N].workflow_id
-    string    工作流Id。
-  update_result.[N].state
-    string    agent返回的升级下发状态码，默认返回。
-  update_result.[N].error_message
-    string    错误消息。
-```
 
 ## 输出示例
 
@@ -103,6 +91,22 @@ hcloud GaussDB UpgradeProxyVersion --cli-profile=profileName --cli-jsonInput=req
       "workflow_id": "375ac6a4-2788-4e45-83be-8a9d2324327f"
     }
   ]
+}
+```
+### 错误响应示例（HTTP 400）
+
+```json
+{
+  "error_code": "DBS.200022",
+  "error_msg": "实例不存在"
+}
+```
+### 错误响应示例（HTTP 500）
+
+```json
+{
+  "error_code": "DBS.200022",
+  "error_msg": "实例不存在"
 }
 ```
 

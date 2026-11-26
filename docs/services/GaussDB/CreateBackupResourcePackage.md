@@ -156,11 +156,11 @@ hcloud GaussDB CreateBackupResourcePackage --skeleton
     "charge_info": {
       "is_auto_pay": true,
       "is_auto_renew": true,
-      "period_num": 0,
-      "period_type": "month"
+      "period_num": 1,
+      "period_type": "value"
     },
-    "num": 0,
-    "spec_code": "string"
+    "num": 1,
+    "spec_code": "value"
   },
   "path": {
     "project_id": "value"
@@ -183,22 +183,6 @@ hcloud GaussDB CreateBackupResourcePackage --cli-profile=profileName --cli-jsonI
 成功响应（HTTP 200）字段：
 
 ```text
-  order_id
-    string    **参数解释**：
-    
-    创建备份资源包订单ID。
-    
-    **取值范围**：
-    
-    不涉及。
-  spec_code
-    string    **参数解释**：
-    
-    备份资源包规格码。
-    
-    **取值范围**：
-    
-    不涉及。
   num
     integer    **参数解释**：
     
@@ -207,15 +191,14 @@ hcloud GaussDB CreateBackupResourcePackage --cli-profile=profileName --cli-jsonI
     **取值范围**：
     
     1-10。
-  period_type
+  order_id
     string    **参数解释**：
     
-    订购周期类型。
+    创建备份资源包订单ID。
     
     **取值范围**：
     
-    - month：包月。
-    - year：包年。
+    不涉及。
   period_num
     integer    **参数解释**：
     
@@ -225,6 +208,23 @@ hcloud GaussDB CreateBackupResourcePackage --cli-profile=profileName --cli-jsonI
     
     - "period_type"为"month"时，取值为1~9。
     - "period_type"为"year"时，取值为1~3。
+  period_type
+    string    **参数解释**：
+    
+    订购周期类型。
+    
+    **取值范围**：
+    
+    - month：包月。
+    - year：包年。
+  spec_code
+    string    **参数解释**：
+    
+    备份资源包规格码。
+    
+    **取值范围**：
+    
+    不涉及。
 ```
 
 ## 输出示例
@@ -232,7 +232,29 @@ hcloud GaussDB CreateBackupResourcePackage --cli-profile=profileName --cli-jsonI
 ### 成功响应示例（HTTP 200）
 
 ```json
-"string"
+{
+  "num": 1,
+  "order_id": "CS26032015513W796",
+  "period_num": 1,
+  "period_type": "year",
+  "spec_code": "gaussdb.mysql.backup.pkg.1tb"
+}
+```
+### 错误响应示例（HTTP 400）
+
+```json
+{
+  "error_code": "DBS.200022",
+  "error_msg": "实例不存在"
+}
+```
+### 错误响应示例（HTTP 500）
+
+```json
+{
+  "error_code": "DBS.200022",
+  "error_msg": "实例不存在"
+}
 ```
 
 ## 常见错误码

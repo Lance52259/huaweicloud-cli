@@ -21,14 +21,22 @@ See the [global parameters section in README.md](../../README.md#全局参数) f
     required    string    path    Enterprise Repository Instance ID
   --limit
     optional    integer    query    Number of items to return, default is 10, maximum is 100. **Note: The offset and limit parameters must be used together, and offset must be 0 or a multiple of limit.**
+  --name
+    optional    string    query    Fuzzy search by repository name or namespace name
   --namespace_id
     optional    integer    query    Namespace ID
+  --namespace_ids
+    optional    string    query    Filter by multiple namespace IDs. Separate multiple IDs with English commas. Note: namespace_id and namespace_ids cannot be used together.
   --offset
     optional    integer    query    Starting index, default value is 0. **Note: The offset and limit parameters must be used together, and offset must be 0 or a multiple of limit.**
   --order_column
     optional    string    query    Sorting field, supports created_at, updated_at, default is created_at
   --order_type
     optional    string    query    Sorting method, supports desc, asc, default desc
+  --tags
+    optional    string    query    Filter by resource tags. Separate multiple tags with English commas. A maximum of 20 tags can be used for filtering at the same time. The format is key1=value1,key2=value2. If the tag key or value contains the special character =, replace = with %3D before sending the request. Note: If you use the curl command to send the request, replace = with %253D (that is, the % in %3D is encoded as %25) and send the request again.
+  --with_tag
+    optional    boolean    query    Whether to return the tags of the repository
 ```
 
 ## Examples
@@ -53,10 +61,14 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
   },
   "query": {
     "limit": 1,
+    "name": "value",
     "namespace_id": 1,
+    "namespace_ids": "value",
     "offset": 1,
     "order_column": "value",
-    "order_type": "value"
+    "order_type": "value",
+    "tags": "value",
+    "with_tag": true
   }
 }
 ```
@@ -98,6 +110,10 @@ Successful response (HTTP 200) fields:
     string    Creation time
   repositories.[N].updated_at
     string    Update time
+  repositories.[N].tags.[N].key
+    string    Tag key, up to 128 Unicode characters.
+  repositories.[N].tags.[N].value
+    string    Tag value, up to 255 Unicode characters.
 ```
 
 ## Output Examples
@@ -116,6 +132,12 @@ Successful response (HTTP 200) fields:
       "namespace_id": 36,
       "pull_count": 12,
       "tag_count": 1,
+      "tags": [
+        {
+          "key": "key1",
+          "value": "value1"
+        }
+      ],
       "updated_at": "2020-10-27T07:28:04.051Z"
     }
   ],

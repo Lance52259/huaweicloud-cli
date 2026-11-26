@@ -7,7 +7,7 @@ This API is used to delete a public zone when it is no longer used.
 
 - Service: DNS (DNS)
 - API Version: v2
-- Request: `DELETE 02 /v2/zones/{{zone_id}}`
+- Request: `DELETE /v2/zones/{{zone_id}}`
 
 ## Options
 

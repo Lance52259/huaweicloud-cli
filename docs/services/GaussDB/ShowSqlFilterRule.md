@@ -66,67 +66,6 @@ hcloud GaussDB ShowSqlFilterRule --cli-profile=profileName --cli-jsonInput=reque
 
 ## 响应结构
 
-成功响应（HTTP 200）字段：
-
-```text
-  node_id
-    string    节点ID
-  sql_filter_rules.[N].sql_type
-    string    Sql限流类型。
-    
-    取值范围：
-    - SELECT
-    - UPDATE
-    - DELETE
-  sql_filter_rules.[N].patterns.[N].pattern
-    string    **参数解释**：
-    
-    SQL限流规则。
-    
-    **取值范围**：
-    
-    由一个或多个关键字（最多为128个关键字）组成，关键字之间通过"~"分隔符分开，如select~from~t1。规则中不能包含‘\’、中英文逗号、‘~~’，不能以‘~’结尾。
-  sql_filter_rules.[N].patterns.[N].max_concurrency
-    integer    **参数解释**：
-    
-    最大并发数。
-    
-    **取值范围**：
-    
-    不涉及。
-  sql_filter_rules.[N].patterns.[N].cur_concurrency
-    integer    **参数解释**：
-    
-    当前并发数。
-    
-    **取值范围**：
-    
-    0 - 4294967296。
-  sql_filter_rules.[N].patterns.[N].cur_reject
-    integer    **参数解释**：
-    
-    当前拦截次数。
-    
-    **取值范围**：
-    
-    0 - 4294967296。
-  sql_filter_rules.[N].patterns.[N].create_at
-    integer    **参数解释**：
-    
-    SQL限流规则创建时间。
-    
-    **取值范围**：
-    
-    0 - 9223372036854775807。
-  sql_filter_rules.[N].patterns.[N].expire_at
-    integer    **参数解释**：
-    
-    SQL限流规则失效时间。
-    
-    **取值范围**：
-    
-    0 - 9223372036854775807。
-```
 
 ## 输出示例
 
@@ -192,6 +131,22 @@ hcloud GaussDB ShowSqlFilterRule --cli-profile=profileName --cli-jsonInput=reque
       "sql_type": "DELETE"
     }
   ]
+}
+```
+### 错误响应示例（HTTP 400）
+
+```json
+{
+  "error_code": "DBS.200022",
+  "error_msg": "实例不存在"
+}
+```
+### 错误响应示例（HTTP 500）
+
+```json
+{
+  "error_code": "DBS.200022",
+  "error_msg": "实例不存在"
 }
 ```
 

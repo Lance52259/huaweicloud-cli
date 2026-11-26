@@ -138,15 +138,13 @@ hcloud Workspace ListRemoteProviderModels --cli-profile=profileName --cli-jsonIn
         "text",
         "image"
       ],
-      "name": "Qwen3-VL-Plus",
-      "provider_model_id": "qwen3-vl-plus:free"
+      "name": "Qwen3-VL-Plus"
     },
     {
       "input": [
         "text"
       ],
-      "name": "Qwen3-72B-Chat",
-      "provider_model_id": "qwen3-72b-chat"
+      "name": "Qwen3-72B-Chat"
     }
   ],
   "total": 150

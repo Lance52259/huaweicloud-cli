@@ -73,28 +73,6 @@ hcloud GaussDB ListModifyHistory --cli-profile=profileName --cli-jsonInput=reque
 
 ## 响应结构
 
-成功响应（HTTP 200）字段：
-
-```text
-  total_count
-    integer    总数。
-  histories.[N].parameter_name
-    string    参数名称。
-  histories.[N].old_value
-    string    修改前参数值。
-  histories.[N].new_value
-    string    修改后参数值。
-  histories.[N].update_result
-    string    更新结果。
-  histories.[N].is_applied
-    boolean    是否应用。
-    - true：是。
-    - false：否。
-  histories.[N].updated
-    string    修改时间。格式为“yyyy-mm-ddThh:mm:ssZ”。其中，T指某个时间的开始；Z指时区偏移量，例如偏移1个小时显示为+0100。
-  histories.[N].applied
-    string    应用时间。格式为“yyyy-mm-ddThh:mm:ssZ”。其中，T指某个时间的开始；Z指时区偏移量，例如偏移1个小时显示为+0100。
-```
 
 ## 输出示例
 
@@ -123,6 +101,22 @@ hcloud GaussDB ListModifyHistory --cli-profile=profileName --cli-jsonInput=reque
     }
   ],
   "total_count": 2
+}
+```
+### 错误响应示例（HTTP 400）
+
+```json
+{
+  "error_code": "DBS.200022",
+  "error_msg": "实例不存在"
+}
+```
+### 错误响应示例（HTTP 500）
+
+```json
+{
+  "error_code": "DBS.200022",
+  "error_msg": "实例不存在"
 }
 ```
 

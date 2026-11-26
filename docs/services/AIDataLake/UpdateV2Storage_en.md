@@ -32,11 +32,6 @@ See the [global parameters section in README.md](../../README.md#全局参数) f
     **Default Value**: N/A.
   --description
     optional    string    body    **Parameter Description**: Resource description information.
-  --description
-    optional    string    body    **Parameter Description**: User-entered description.
-    **Constraints**: N/A.
-    **Value Range**: Length is 0-512 characters.
-    **Default Value**: N/A.
   --name
     optional    string    body    **Parameter Description**: Storage resource name.
     **Value Range**: Length is 1-63 characters, following RFC 1035 specification, supports lowercase letters, numbers, hyphens, must start with a letter and end with a letter or number.

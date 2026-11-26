@@ -1,1 +1,1 @@
-{"Params":null,"Description":"查询特性开关列表。","Request":{"Scheme":"https","Path":"/v2/config/features","Method":"GET","Query":"","Body":null,"HasBodyParams":false,"XApiExplorerAuth":false,"ContentType":""},"GroupId":"7eaa993723e57b3bfc99923c196e2e17","UpdateTime":0,"CLIVersion":""}
+{"Params":null,"Description":"查询特性开关列表。","Request":{"Scheme":"https","Path":"/v2/config/features","Method":"GET","Query":"","Body":null,"HasBodyParams":false,"XApiExplorerAuth":true,"ContentType":""},"GroupId":"7eaa993723e57b3bfc99923c196e2e17","UpdateTime":0,"CLIVersion":""}

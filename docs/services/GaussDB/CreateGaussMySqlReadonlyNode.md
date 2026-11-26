@@ -75,8 +75,8 @@ hcloud GaussDB CreateGaussMySqlReadonlyNode --skeleton
     "availability_zones": [
       {}
     ],
-    "charge_mode": "prePaid",
-    "is_auto_pay": "string",
+    "charge_mode": "value",
+    "is_auto_pay": "value",
     "priorities": [
       {}
     ]
@@ -100,20 +100,6 @@ hcloud GaussDB CreateGaussMySqlReadonlyNode --cli-profile=profileName --cli-json
 
 ## 响应结构
 
-成功响应（HTTP 201）字段：
-
-```text
-  instance_id
-    string    实例ID。
-  node_names.[N]
-    array<string>    节点名称列表。
-  job_id
-    string    创建只读节点的任务ID。
-    
-    仅创建按需只读节点时会返回该参数。
-  order_id
-    string    订单号，创建包年包月只读节点时返回该参数。
-```
 
 ## 输出示例
 
@@ -127,6 +113,22 @@ hcloud GaussDB CreateGaussMySqlReadonlyNode --cli-profile=profileName --cli-json
     "gauss-ccf5_node03",
     "gauss-ccf5_node04"
   ]
+}
+```
+### 错误响应示例（HTTP 400）
+
+```json
+{
+  "error_code": "DBS.200022",
+  "error_msg": "实例不存在"
+}
+```
+### 错误响应示例（HTTP 500）
+
+```json
+{
+  "error_code": "DBS.200022",
+  "error_msg": "实例不存在"
 }
 ```
 

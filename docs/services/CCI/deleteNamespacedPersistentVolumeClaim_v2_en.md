@@ -15,12 +15,16 @@ See the [global parameters section in README.md](../../README.md#全局参数) f
 ### Operation Parameters
 
 ```text
+  --name
+    required    string    path    name of the PersistentVolumeClaim
+  --namespace
+    required    string    path    object name and auth scope, such as for teams and projects
 ```
 
 ## Examples
 
 ```bash
-hcloud CCI deleteNamespacedPersistentVolumeClaim/v2 --cli-profile=profileName
+hcloud CCI deleteNamespacedPersistentVolumeClaim/v2 --cli-profile=profileName --name=value --namespace=value
 ```
 
 > **Note**: The authentication, region and other parameters need to be configured via `configure set --cli-profile=profileName`; when the `profileName` is `default`, it can be omitted.

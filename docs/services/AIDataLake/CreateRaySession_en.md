@@ -30,20 +30,10 @@ See the [global parameters section in README.md](../../README.md#全局参数) f
     **Constraints**: N/A.
     **Value Range**: Length is 1-47 characters, combination of Chinese characters, letters, numbers, hyphens, periods, and spaces。
     **Default Value**: N/A.
-  --name
-    required    string    body    **Parameter Description**: JobName.
-    **Constraints**: N/A.
-    **Value Range**: Length is 1-47 characters, combination of English letters, numbers and hyphens.
-    **Default Value**: N/A.
   --description
     optional    string    body    **Parameter Description**: Description information。
     **Constraints**: N/A.
     **Value Range**: 0-1024 characters。
-    **Default Value**: N/A.
-  --description
-    optional    string    body    **Parameter Description**: Description information.
-    **Constraints**: N/A.
-    **Value Range**: 0~1024。
     **Default Value**: N/A.
 ```
 

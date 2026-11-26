@@ -25,9 +25,6 @@ See the [global parameters section in README.md](../../README.md#全局参数) f
     **Constraints**: N/A.
     **Value Range**: Length is 1-36 characters, supports uppercase and lowercase English letters, numbers, and hyphens.
     **Default Value**: N/A.
-  --config
-    required    string    body    **Parameter Description**: RayJob type configuration information. key is the config item name, value is the config item value.
-    **Constraints**: N/A.
   --config.entrypoint
     required    string    body    **Parameter Description**: Run Ray Job main script.
     **Constraints**: N/A.
@@ -43,11 +40,6 @@ See the [global parameters section in README.md](../../README.md#全局参数) f
     **Constraints**: N/A.
     **Value Range**: Length is 1-47 characters, combination of English letters, numbers and hyphens.
     **Default Value**: N/A.
-  --name
-    required    string    body    **Parameter Description**: JobName.
-    **Constraints**: N/A.
-    **Value Range**: Length is 1-47 English letters, numbers, hyphens.
-    **Default Value**: N/A.
   --config.image.image_id
     optional    string    body    **Parameter Description**: Image ID. For how to obtain, see[View image list](ListV2TenantImages.xml)。
     **Constraints**: N/A.
@@ -58,8 +50,6 @@ See the [global parameters section in README.md](../../README.md#全局参数) f
     **Constraints**: N/A.
     **Value Range**: Length is 32-36 characters, combination of English letters, numbers and hyphens.
     **Default Value**: N/A.
-  --config.job_config
-    optional    string    body    -
   --config.job_config.raycluster_endpoint_name.[N]
     optional    array<string>    body    **Parameter Description**: Ray cluster endpoint where the job will run list, can set multiple.
     **Constraints**: N/A.
@@ -87,9 +77,6 @@ See the [global parameters section in README.md](../../README.md#全局参数) f
     **Default Value**: 30。
   --config.rayjob_strategy.running_timeout
     optional    integer    body    Job execution timeout. If the job has not finished after this time, the job will be cancelled and marked as failed. Default value is -1, meaning no execution timeout is configured. Minimum is 10 minutes, maximum is 7 days. Unit: minutes. Value range is -1 to 10080 (-1 means no timeout), in minutes.
-  --config.resource_config.head_resource_spec
-    optional    string    body    **Parameter Description**: headResource configuration.
-    **Constraints**: Only configured when submitting jobs to RayJob endpoints.
   --config.resource_config.head_resource_spec.cpu
     optional    integer    body    **Parameter Description**: CPU core count, in millicores.
     **Constraints**: N/A.
@@ -172,11 +159,6 @@ See the [global parameters section in README.md](../../README.md#全局参数) f
     optional    string    body    **Parameter Description**: Description information.
     **Constraints**: N/A.
     **Value Range**: Length is 0-1024 characters, combination of Chinese characters, English letters, numbers, underscores, hyphens, dots, and spaces.
-    **Default Value**: N/A.
-  --description
-    optional    string    body    **Parameter Description**: Description information.
-    **Constraints**: N/A.
-    **Value Range**: 0~1024。
     **Default Value**: N/A.
 ```
 

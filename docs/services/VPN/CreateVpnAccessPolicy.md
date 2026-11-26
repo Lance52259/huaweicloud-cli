@@ -21,8 +21,6 @@
     optional    string    header    幂等性标识
   --vpn_server_id
     required    string    path    VPN服务端 ID
-  --access_policy
-    required    string    body    创建VPN访问策略请求体对象
   --access_policy.dest_ip_cidrs.[N]
     required    array<string>    body    目的IP网段列表，至少有一个网段
   --access_policy.name

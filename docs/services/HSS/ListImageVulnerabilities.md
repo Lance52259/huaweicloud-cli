@@ -221,49 +221,87 @@ hcloud HSS ListImageVulnerabilities --cli-profile=profileName --cli-jsonInput=re
     string    **参数解释**:
     漏洞ID
     **取值范围**:
-    字符长度0-128
+    字符长度1-64位
+  data_list.[N].vul_name
+    string    **参数解释**:
+    漏洞名称
+    **取值范围**:
+    字符长度0-256位
   data_list.[N].repair_necessity
     string    **参数解释**:
-    危险程度
+    修复紧急度
     **取值范围**:
-    - immediate_repair：高危
-    - delay_repair：中危
-    - not_needed_repair：低危
+    - immediate_repair：紧急修复
+    - delay_repair：延迟修复
+    - not_needed_repair：无需修复
   data_list.[N].description
     string    **参数解释**:
     漏洞描述
-    **取值范围** :
-    字符长度0-128
+    **取值范围**:
+    字符长度0-4096位
   data_list.[N].position
     string    **参数解释**:
-    漏洞所在镜像层
-    **取值范围** :
-    字符长度0-128
+    漏洞位置
+    **取值范围**:
+    字符长度0-512位
   data_list.[N].app_name
     string    **参数解释**:
-    漏洞的软件名称
-    **取值范围** :
-    字符长度0-128
+    软件名称
+    **取值范围**:
+    字符长度0-128位
   data_list.[N].app_path
     string    **参数解释**:
-    应用软件的路径（只有应用漏洞有该字段）
-    **取值范围** :
-    字符长度1-512
+    软件路径
+    **取值范围**:
+    字符长度0-512位
   data_list.[N].version
     string    **参数解释**:
     软件版本
-    **取值范围** :
-    字符长度0-128
+    **取值范围**:
+    字符长度0-128位
   data_list.[N].solution
     string    **参数解释**:
-    解决方案
-    **取值范围** :
-    字符长度0-256
+    修复建议
+    **取值范围**:
+    字符长度0-4096位
   data_list.[N].url
     string    **参数解释**:
-    补丁地址
-    **取值范围** :
-    字符长度0-128
+    URL
+    **取值范围**:
+    字符长度0-2048位
+  data_list.[N].data_list.[N].cve_id
+    string    **参数解释**:
+    CVE id
+    **取值范围**:
+    字符长度0-64位
+  data_list.[N].data_list.[N].cvss_score
+    number    **参数解释**:
+    CVSS分数
+    **取值范围**:
+    最小值0，最大值10
+  data_list.[N].data_list.[N].publish_time
+    integer    **参数解释**:
+    CVE公布时间，毫秒级时间戳
+    **取值范围**:
+    最小值0，最大值9223372036854775807
+  data_list.[N].data_list.[N].description
+    string    **参数解释**:
+    CVE描述
+    **取值范围**:
+    字符长度0-4096位
+  data_list.[N].status
+    string    **参数解释**:
+    漏洞状态
+    **取值范围**:
+    字符长度0-64位
+  data_list.[N].severity_level
+    string    **参数解释**:
+    危险程度
+    **取值范围**:
+    - Low：低危
+    - Medium：中危
+    - High：高危
+    - Critical：危急
 ```
 
 ## 输出示例

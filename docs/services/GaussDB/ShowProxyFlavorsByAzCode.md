@@ -77,71 +77,6 @@ hcloud GaussDB ShowProxyFlavorsByAzCode --cli-profile=profileName --project_id=v
 
 ## 响应结构
 
-成功响应（HTTP 200）字段：
-
-```text
-  proxy_flavor_groups.[N].group_type
-    string    **参数解释**：
-    
-    规格分组类型。
-    
-    **取值范围**：
-    
-    不涉及。
-  proxy_flavor_groups.[N].proxy_flavors.[N].id
-    string    **参数解释**：
-    
-    规格ID。
-    
-    **取值范围**：
-    
-    不涉及。
-  proxy_flavor_groups.[N].proxy_flavors.[N].spec_code
-    string    **参数解释**：
-    
-    规格码。
-    
-    **取值范围**：
-    
-    不涉及。
-  proxy_flavor_groups.[N].proxy_flavors.[N].vcpus
-    string    **参数解释**：
-    
-    cpu核数。
-    
-    **取值范围**：
-    
-    不涉及。
-  proxy_flavor_groups.[N].proxy_flavors.[N].ram
-    string    **参数解释**：
-    
-    内存。
-    
-    **取值范围**：
-    
-    不涉及。
-  proxy_flavor_groups.[N].proxy_flavors.[N].db_type
-    string    **参数解释**：
-    
-    数据库类型。
-    
-    **取值范围**：
-    
-    不涉及。
-  proxy_flavor_groups.[N].proxy_flavors.[N].az_status
-    object    **参数解释**：
-    
-    az状态。
-  proxy_flavor_groups.[N].proxy_flavors.[N].supported_ipv6
-    boolean    **参数解释**：
-    
-    是否支持ipv6。
-    
-    **取值范围**：
-    
-    - true: 支持ipv6。
-    - false: 不支持ipv6。
-```
 
 ## 输出示例
 
@@ -178,6 +113,22 @@ hcloud GaussDB ShowProxyFlavorsByAzCode --cli-profile=profileName --project_id=v
       ]
     }
   ]
+}
+```
+### 错误响应示例（HTTP 400）
+
+```json
+{
+  "error_code": "DBS.200022",
+  "error_msg": "实例不存在"
+}
+```
+### 错误响应示例（HTTP 500）
+
+```json
+{
+  "error_code": "DBS.200022",
+  "error_msg": "实例不存在"
 }
 ```
 

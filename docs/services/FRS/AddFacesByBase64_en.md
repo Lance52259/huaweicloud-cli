@@ -4,7 +4,7 @@ This API is used to add a face to a facial image library. You can add the larges
 
 - Service: FRS (FRS)
 - API Version: v2
-- Request: `POST 03 /v2/{{project_id}}/face-sets/{{face_set_name}}/faces`
+- Request: `POST /v2/{{project_id}}/face-sets/{{face_set_name}}/faces`
 
 ## Options
 

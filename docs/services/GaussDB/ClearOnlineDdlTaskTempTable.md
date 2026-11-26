@@ -147,19 +147,6 @@ hcloud GaussDB ClearOnlineDdlTaskTempTable --cli-profile=profileName --cli-jsonI
 
 ## 响应结构
 
-成功响应（HTTP 200）字段：
-
-```text
-  job_id
-    string    **参数解释**：
-    
-    任务流ID，清理实例无锁变更任务临时表的工作流标识。
-    
-    
-    **取值范围**：
-    
-    不涉及。
-```
 
 ## 输出示例
 
@@ -168,6 +155,22 @@ hcloud GaussDB ClearOnlineDdlTaskTempTable --cli-profile=profileName --cli-jsonI
 ```json
 {
   "job_id": "42371a73-a6ec-43e4-89d6-540f492f7e7b"
+}
+```
+### 错误响应示例（HTTP 400）
+
+```json
+{
+  "error_code": "DBS.200022",
+  "error_msg": "实例不存在"
+}
+```
+### 错误响应示例（HTTP 500）
+
+```json
+{
+  "error_code": "DBS.200022",
+  "error_msg": "实例不存在"
 }
 ```
 

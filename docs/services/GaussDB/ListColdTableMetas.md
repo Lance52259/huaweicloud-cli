@@ -124,90 +124,6 @@ hcloud GaussDB ListColdTableMetas --cli-profile=profileName --cli-jsonInput=requ
 
 ## 响应结构
 
-成功响应（HTTP 200）字段：
-
-```text
-  total
-    integer    **参数解释**：
-    
-    冷表元信息记录总数。
-    
-    **取值范围**：
-    
-    ≥0。
-  meta_info.[N].space_id
-    string    **参数解释**：
-    
-    表空间ID。
-    
-    **取值范围**：
-    
-    不涉及。
-  meta_info.[N].dd_id
-    string    **参数解释**：
-    
-    表ID。
-    
-    **取值范围**：
-    
-    不涉及。
-  meta_info.[N].database_name
-    string    **参数解释**：
-    
-    冷表库名。
-    
-    **取值范围**：
-    
-    不涉及。
-  meta_info.[N].table_name
-    string    **参数解释**：
-    
-    冷表表名。
-    
-    **取值范围**：
-    
-    不涉及。
-  meta_info.[N].partition_name
-    string    **参数解释**：
-    
-    冷表分区名。
-    
-    **取值范围**：
-    
-    不涉及。
-  meta_info.[N].expiration_time
-    integer    **参数解释**：
-    
-    冷表有效周期（秒）。
-    
-    **取值范围**：
-    
-    ≥0。
-  meta_info.[N].retained_time
-    integer    **参数解释**：
-    
-    冷表已保留时间（秒）。
-    
-    **取值范围**：
-    
-    ≥0。
-  meta_info.[N].data_size
-    number    **参数解释**：
-    
-    冷表数据量大小（MB）。
-    
-    **取值范围**：
-    
-    ≥0。
-  total_data_size
-    number    **参数解释**：
-    
-    冷表数据量总大小（MB）。
-    
-    **取值范围**：
-    
-    ≥0。
-```
 
 ## 输出示例
 
@@ -229,6 +145,22 @@ hcloud GaussDB ListColdTableMetas --cli-profile=profileName --cli-jsonInput=requ
   ],
   "total": 1,
   "total_data_size": 1
+}
+```
+### 错误响应示例（HTTP 400）
+
+```json
+{
+  "error_code": "DBS.200022",
+  "error_msg": "实例不存在"
+}
+```
+### 错误响应示例（HTTP 500）
+
+```json
+{
+  "error_code": "DBS.200022",
+  "error_msg": "实例不存在"
 }
 ```
 

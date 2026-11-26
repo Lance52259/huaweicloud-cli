@@ -38,29 +38,10 @@
       - GPU：图形处理器。
       - NPU：神经网络处理器。
     **默认取值**：不涉及。
-  --engine
-    required    string    body    **参数解释**：引擎配置。
-    **约束限制**：type取值范围：SparkJob，SparkSql，RayJob，RayCluster，FlinkJob，AuraJob，AuraJobV2，RayService。
-  --engine.staging_config
-    required    string    body    **参数解释**：临时存储配置。
-    **约束限制**：不涉及。
-    **取值范围**：不涉及。
-    **默认取值**：不涉及。
   --name
     required    string    body    **参数解释**：端点名称。
     **约束限制**：不涉及。
     **取值范围**：支持小写字母、数字、中划线，必须字母开头、字母或数字结尾，长度为1~63个字符。
-    **默认取值**：不涉及。
-  --name
-    required    string    body    **参数解释**：端点名称。
-    **取值范围**：支持小写字母、数字、中划线，必须字母开头、字母或数字结尾，长度为1~63个字符。
-  --resource_type
-    required    string    body    **参数解释**：资源使用模式。
-    **约束限制**：不涉及。
-    **取值范围**：
-      - RESERVED：预留资源。
-      - ONDEMAND：按需弹性。
-      - HYBRID：混合模式。
     **默认取值**：不涉及。
   --resource_type
     required    string    body    **参数解释**：资源使用模式。
@@ -87,11 +68,6 @@
     **约束限制**：预留模式和混合模式端点必填。
     **取值范围**：长度为1~36个英文字母、数字和中划线的组合。
     **默认取值**：不涉及。
-  --credential
-    optional    string    body    **参数解释**：Endpoint级别用户委托名称，用于Endpoint的存储等配置权限认证，以及作为作业运行时的默认委托。
-    **约束限制**：不涉及。
-    **取值范围**：不涉及。
-    **默认取值**：不涉及。
   --credential.agency_name
     optional    string    body    **参数解释**：Endpoint级别用户委托名称，用于Endpoint的存储等配置权限认证，以及作为作业运行时的默认委托。
     **约束限制**：不涉及。
@@ -100,24 +76,9 @@
   --description
     optional    string    body    **参数解释**：资源描述信息。
     **取值范围**：不允许输入感叹号、小于号、大于号、等号、与号、双引号、单引号、艾特符、井号、百分号、分号、左括号、右括号、竖线、星号、反斜杠。长度为0~512个字符。
-  --description
-    optional    string    body    **参数解释**：引擎端点描述信息。
-    **约束限制**：不涉及。
-    **取值范围**：长度为0~1000个字符，支持中文字符、英文字母、数字及特殊字符。
-    **默认取值**：不涉及。
   --display_name
     optional    string    body    **参数解释**：端点显示名称。
     **取值范围**：长度为1~63个字符，支持字母、数字、中划线、汉字。
-  --display_name
-    optional    string    body    **参数解释**：端点显示名称。
-    **约束限制**：不涉及。
-    **取值范围**：长度为1~63个字符，支持字母、数字、中划线、汉字。
-    **默认取值**：不涉及。
-  --engine.image
-    optional    string    body    **参数解释**：镜像配置。
-    **约束限制**：不涉及。
-    **取值范围**：不涉及。
-    **默认取值**：不涉及。
   --engine.image.id
     optional    string    body    **参数解释**：镜像版本ID。可通过[查询自定义镜像版本列表](ListV2TenantImageVersions.xml)获取镜像版本ID。
     **约束限制**：不涉及。
@@ -127,11 +88,6 @@
     optional    string    body    **参数解释**：镜像版本ID。可通过[查询自定义镜像版本列表](ListV2TenantImageVersions.xml)获取镜像版本ID。
     **约束限制**：不涉及。
     **取值范围**：长度为32~36的英文、数字、中划线的组合。
-    **默认取值**：不涉及。
-  --engine.scheduling_config
-    optional    string    body    **参数解释**：SparkJob调度配置。
-    **约束限制**：不涉及。
-    **取值范围**：不涉及。
     **默认取值**：不涉及。
   --engine.scheduling_config.fifo_tolerance_seconds
     optional    integer    body    **参数解释**：FIFO允许并发时间（秒）。
@@ -170,11 +126,6 @@
     **约束限制**：不涉及。
     **取值范围**：SparkJob。
     **默认取值**：不涉及。
-  --lts_config
-    optional    string    body    **参数解释**：LTS（云日志服务）配置。
-    **约束限制**：不涉及。
-    **取值范围**：不涉及。
-    **默认取值**：不涉及。
   --lts_config.enable
     optional    boolean    body    **参数解释**：是否开启LTS日志。
     **约束限制**：不涉及。
@@ -191,11 +142,6 @@
     optional    string    body    **参数解释**：LTS日志流ID，可在云日志服务LTS控制台日志管理页面的日志组列表展开查看对应的日志流。
     **约束限制**：enable为true的时候需要配置。
     **取值范围**：长度为1~36个字符，支持英文字符、数字和中划线的组合。
-    **默认取值**：不涉及。
-  --prometheus_config
-    optional    string    body    **参数解释**：AOM接入配置。
-    **约束限制**：不涉及。
-    **取值范围**：不涉及。
     **默认取值**：不涉及。
   --prometheus_config.aom_prometheus_id
     optional    string    body    **参数解释**：AOM Prometheus实例ID，可通过AOM管理控制台或查询AOM Prometheus实例列表接口获取。

@@ -48,6 +48,7 @@
     - important：重要资产
     - common：一般资产
     - test：测试资产
+    
     **默认取值**：
     无
   --charging_mode

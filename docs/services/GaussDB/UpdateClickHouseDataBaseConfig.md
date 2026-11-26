@@ -55,10 +55,10 @@ hcloud GaussDB UpdateClickHouseDataBaseConfig --skeleton
 ```json
 {
   "body": {
-    "database": "string",
-    "source_instance_id": "string",
-    "source_node_id": "string",
-    "value": "string"
+    "database": "value",
+    "source_instance_id": "value",
+    "source_node_id": "value",
+    "value": "value"
   },
   "path": {
     "instance_id": "value",
@@ -79,12 +79,6 @@ hcloud GaussDB UpdateClickHouseDataBaseConfig --cli-profile=profileName --cli-js
 
 ## 响应结构
 
-成功响应（HTTP 200）字段：
-
-```text
-  job_id
-    string    创建的任务ID。
-```
 
 ## 输出示例
 

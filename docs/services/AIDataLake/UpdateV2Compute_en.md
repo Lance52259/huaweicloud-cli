@@ -48,25 +48,10 @@ See the [global parameters section in README.md](../../README.md#全局参数) f
     **Constraints**: N/A.
     **Value Range**: Does not allow exclamation marks, less-than signs, greater-than signs, equals signs, ampersand signs, double quotes, or single quote characters. Length is 0-512 characters.
     **Default Value**: N/A.
-  --description
-    optional    string    body    **Parameter Description**: Resource description information.
-    **Constraints**: N/A.
-    **Value Range**: Does not allow exclamation marks, less-than signs, greater-than signs, equals signs, ampersand signs, double quotes, or single quote characters. Length is 0-512 characters.
-    **Default Value**: N/A.
   --name
     optional    string    body    **Parameter Description**: Compute resource name.
     **Constraints**: N/A.
     **Value Range**: Length is 1-63 characters, following RFC 1035 specification, supports lowercase letters, numbers, hyphens, must start with a letter and end with a letter or number.
-    **Default Value**: N/A.
-  --name
-    optional    string    body    **Parameter Description**: Compute resource name.
-    **Constraints**: N/A.
-    **Value Range**: Length is 1-63 characters, following RFC 1035 specification, supports lowercase letters, numbers, hyphens, must start with a letter and end with a letter or number.
-    **Default Value**: N/A.
-  --prometheus_config
-    optional    string    body    **Parameter Description**: Prometheus monitoring configuration。
-    **Constraints**: N/A.
-    **Value Range**: N/A.
     **Default Value**: N/A.
   --prometheus_config.aom_prometheus_id
     optional    string    body    **Parameter Description**: AOM Prometheus instance ID.

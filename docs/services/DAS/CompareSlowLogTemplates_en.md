@@ -85,8 +85,6 @@ Successful response (HTTP 200) fields:
     string    SQL template ID
   contrasts.[N].template_of_pre_day.[N].sql_sample
     string    SQL sample
-  contrasts.[N].template_of_pre_day.[N].sql_sample_user
-    string    SQL sample execute user
   contrasts.[N].template_of_pre_day.[N].db_names.[N]
     array<string>    Database name
   contrasts.[N].template_of_pre_day.[N].execute_count
@@ -113,8 +111,6 @@ Successful response (HTTP 200) fields:
     string    SQL template ID
   contrasts.[N].template_of_cur_day.[N].sql_sample
     string    SQL sample
-  contrasts.[N].template_of_cur_day.[N].sql_sample_user
-    string    SQL sample execute user
   contrasts.[N].template_of_cur_day.[N].db_names.[N]
     array<string>    Database name
   contrasts.[N].template_of_cur_day.[N].execute_count
@@ -169,7 +165,6 @@ Successful response (HTTP 200) fields:
           "max_rows_examined": 0,
           "max_rows_sent": 0,
           "sql_sample": "string",
-          "sql_sample_user": "string",
           "sql_template": "string",
           "sql_template_id": "string"
         }
@@ -189,7 +184,6 @@ Successful response (HTTP 200) fields:
           "max_rows_examined": 0,
           "max_rows_sent": 0,
           "sql_sample": "string",
-          "sql_sample_user": "string",
           "sql_template": "string",
           "sql_template_id": "string"
         }

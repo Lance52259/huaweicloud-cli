@@ -29,14 +29,8 @@
     可用区指在同一地域下，电力、网络隔离的物理区域，可用区之内内网互通，不同可用区之间物理隔离。选择多个AZ部署可以有效提升可靠性。
     
     获取方法：通过文档中实例管理的可用区列表接口查询。
-  --instance_info.available_zone_ids.[N]
-    optional    array<string>    body    可用区列表
   --instance_info.bandwidth_charging_mode
     optional    string    body    带宽收费模式：
-    - bandwidth：按带宽计费
-    - [traffic：按流量计费](tag:hws_test)
-  --instance_info.bandwidth_charging_mode
-    optional    string    body    出公网带宽计费类型，实例需要开启出公网功能时需要填写：
     - bandwidth：按带宽计费
     - [traffic：按流量计费](tag:hws_test)
   --instance_info.bandwidth_size
@@ -61,16 +55,8 @@
     optional    string    body    入口带宽收费模式：
     - bandwidth：按带宽计费
     - [traffic：按流量计费](tag:hws_test)
-  --instance_info.ingress_bandwidth_charging_mode
-    optional    string    body    入公网带宽计费类型，实例需要开启入公网功能，且loadbalancer_provider为elb时需要填写：
-    - bandwidth：按带宽计费
-    - [traffic：按流量计费](tag:hws_test)
   --instance_info.ingress_bandwidth_size
     optional    integer    body    入口带宽大小
-  --instance_info.ingress_bandwidth_size
-    optional    integer    body    入公网带宽
-    
-    实例需要开启入公网功能，且loadbalancer_provider为elb时需要填写，绑定后使用者可以通过该入口从公网访问APIG实例中的API等资源
   --instance_info.instance_id
     optional    string    body    实例编号，不填写自动生成
   --instance_info.instance_name
@@ -87,11 +73,6 @@
     optional    string    body    负载均衡器类型：
     - lvs
     - elb
-  --instance_info.loadbalancer_provider
-    optional    string    body    实例使用的负载均衡器类型
-    - 该字段废弃，由Region支持的负载均衡模式决定使用elb还是lvs，详情参考产品介绍下的约束与限制。
-    - lvs Linux虚拟服务器
-    - elb 弹性负载均衡，elb仅部分region支持
   --instance_info.maintain_begin
     optional    string    body    维护时间窗开始时间。时间格式为 xx:00:00，xx取值为02,06,10,14,18,22。
     
@@ -210,7 +191,7 @@ hcloud APIG CreateOrder/v2 --skeleton
       "instance_id": "string",
       "instance_name": "string",
       "ipv6_enable": true,
-      "loadbalancer_provider": "elb",
+      "loadbalancer_provider": "lvs",
       "maintain_begin": "string",
       "maintain_end": "string",
       "security_group_id": "4b95a790-5cfc-463d-8de5-42199e55371c",

@@ -4,7 +4,7 @@ This API is used to add DLI dump tasks.
 
 - Service: DIS (DIS)
 - API Version: v2
-- Request: `POST 03 /v2/{{project_id}}/streams/{{stream_name}}/transfer-tasks`
+- Request: `POST /v2/{{project_id}}/streams/{{stream_name}}/transfer-tasks`
 
 ## Options
 

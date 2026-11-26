@@ -30,6 +30,7 @@ See the [global parameters section in README.md](../../README.md#全局参数) f
     - **isp_detail**: carrier data
     - **top_path_detail**: top path data
     - **uv**: UV data
+    
     **Default Value**
     N/A
   --country
@@ -39,9 +40,11 @@ See the [global parameters section in README.md](../../README.md#全局参数) f
     - Do not pass this parameter when carrier statistics are queried.
     - Do not pass this parameter when top URL (top_url) statistics are queried.
     - Set this parameter to **cn** (China) when regional statistics are queried.
+    
     **Range**
-    - Separate multiple values with commas (,).
-    - Use **all** to represent all options. For details, see the appendix.
+    - Multiple values must be separated with commas (,).
+    - **all** indicates all options. For details, see the appendix.
+    
     **Default Value**
     N/A
   --domain_name
@@ -52,8 +55,9 @@ See the [global parameters section in README.md](../../README.md#全局参数) f
     **Constraints**
     N/A
     **Range**
-    - Separate multiple domain names with commas (,).
-    - Set this parameter to **all** to cover the operations reports for all domain names under the account.
+    - Multiple domain names must be separated with commas (,).
+    - If this parameter is set to **all**, operations reports are subscribed for all domain names under the account.
+    
     **Default Value**
     N/A
   --end_time
@@ -82,6 +86,7 @@ See the [global parameters section in README.md](../../README.md#全局参数) f
     **Range**
     - **300**: 5-minute sampling interval, in seconds
     - **3600**: 1-hour sampling interval, in seconds
+    
     **Default Value**
     N/A
   --isp
@@ -103,6 +108,7 @@ See the [global parameters section in README.md](../../README.md#全局参数) f
     **Range**
     - **zh**: Chinese
     - **en**: English
+    
     **Default Value**
     zh
   --province
@@ -112,6 +118,7 @@ See the [global parameters section in README.md](../../README.md#全局参数) f
     This parameter is valid only when **country** is set to **cn** (China).
     **Range**
     - Use **all** to represent all options. For details, see the appendix.
+    
     **Default Value**
     N/A
   --service_area
@@ -123,8 +130,9 @@ See the [global parameters section in README.md](../../README.md#全局参数) f
     - **mainland_china**: Chinese mainland
     - **outside_mainland_china**: outside the Chinese mainland
     - **global**: global
+    
     **Default Value**
-    **mainland_china**: Chinese mainland
+    - **mainland_china**: Chinese mainland
   --start_time
     optional    integer    body    **Definition**
     Export start time.
@@ -136,12 +144,13 @@ See the [global parameters section in README.md](../../README.md#全局参数) f
     N/A
   --stat_type
     optional    string    body    **Definition**
-    - Metric type.
+    Metric type.
     **Constraints**
     N/A
     **Range**
     - **flux**: traffic
     - **req_num**: number of requests
+    
     **Default Value**
     N/A
 ```

@@ -1,6 +1,6 @@
 # ExportDataServiceExcel
 
-Export an Excel file that contains API information.
+This API is used to export an Excel file that contains APIs.
 
 - Service: DataArtsStudio (DataArtsStudio)
 - API Version: v1

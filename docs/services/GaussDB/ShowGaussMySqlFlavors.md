@@ -69,34 +69,6 @@ hcloud GaussDB ShowGaussMySqlFlavors --cli-profile=profileName --cli-jsonInput=r
 
 ## 响应结构
 
-成功响应（HTTP 200）字段：
-
-```text
-  flavors.[N].vcpus
-    string    CPU大小。例如：1表示1U。
-  flavors.[N].ram
-    string    内存大小，单位为GB。
-  flavors.[N].type
-    string    规格类型，取值为arm、x86和generalX86。
-    
-    - arm：独享型arm规格。
-    - x86：独享型x86规格。
-    - generalX86：通用型X86规格。
-  flavors.[N].id
-    string    规格ID，该字段唯一
-  flavors.[N].spec_code
-    string    资源规格编码，同创建指定的flavor_ref。例如：gaussdb.mysql.xlarge.x86.4。
-  flavors.[N].version_name
-    string    数据库版本号。
-  flavors.[N].instance_mode
-    string    实例类型。目前仅支持Cluster。
-  flavors.[N].az_status.{*}
-    string    规格所在az的状态，包含以下状态：
-    
-    - normal，在售
-    - unsupported，暂不支持该规格
-    - sellout，售罄。
-```
 
 ## 输出示例
 
@@ -119,6 +91,22 @@ hcloud GaussDB ShowGaussMySqlFlavors --cli-profile=profileName --cli-jsonInput=r
       "version_name": "8.0"
     }
   ]
+}
+```
+### 错误响应示例（HTTP 400）
+
+```json
+{
+  "error_code": "DBS.200022",
+  "error_msg": "实例不存在"
+}
+```
+### 错误响应示例（HTTP 500）
+
+```json
+{
+  "error_code": "DBS.200022",
+  "error_msg": "实例不存在"
 }
 ```
 

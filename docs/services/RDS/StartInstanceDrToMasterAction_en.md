@@ -5,7 +5,7 @@ This API is used to promote a DR instance to the primary DB instance when the cr
 
 - Service: RDS (RDS)
 - API Version: v3
-- Request: `POST 07 /v3/{{project_id}}/instances/{{instance_id}}/action`
+- Request: `POST /v3/{{project_id}}/instances/{{instance_id}}/action`
 
 ## Options
 

@@ -11,7 +11,7 @@ token是系统颁发给用户的访问令牌，承载用户的身份、权限等
 
 - 云服务：IAM（IAM）
 - 接口版本：v3
-- 请求方式：`POST 01 /v3/auth/tokens`
+- 请求方式：`POST /v3/auth/tokens`
 - 全局服务
 
 ## 参数说明

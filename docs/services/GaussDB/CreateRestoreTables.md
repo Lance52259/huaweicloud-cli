@@ -55,19 +55,19 @@ hcloud GaussDB CreateRestoreTables --skeleton
 ```json
 {
   "body": {
-    "last_table_info": "string",
+    "last_table_info": "value",
     "restore_tables": [
       {
-        "database": "string",
+        "database": "value",
         "tables": [
           {
-            "new_name": "string",
-            "old_name": "string"
+            "new_name": "value",
+            "old_name": "value"
           }
         ]
       }
     ],
-    "restore_time": "string"
+    "restore_time": "value"
   },
   "path": {
     "instance_id": "value",
@@ -88,12 +88,6 @@ hcloud GaussDB CreateRestoreTables --cli-profile=profileName --cli-jsonInput=req
 
 ## 响应结构
 
-成功响应（HTTP 200）字段：
-
-```text
-  job_id
-    string    任务ID。
-```
 
 ## 输出示例
 
@@ -102,6 +96,22 @@ hcloud GaussDB CreateRestoreTables --cli-profile=profileName --cli-jsonInput=req
 ```json
 {
   "job_id": "9c77973c-9332-4fbe-bb4d-b76760dbc9b2"
+}
+```
+### 错误响应示例（HTTP 400）
+
+```json
+{
+  "error_code": "DBS.200022",
+  "error_msg": "实例不存在"
+}
+```
+### 错误响应示例（HTTP 500）
+
+```json
+{
+  "error_code": "DBS.200022",
+  "error_msg": "实例不存在"
 }
 ```
 

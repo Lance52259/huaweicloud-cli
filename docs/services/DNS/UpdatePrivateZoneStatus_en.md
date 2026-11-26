@@ -4,7 +4,7 @@ This API is used to set the status of a private zone, such as disabling and enab
 
 - Service: DNS (DNS)
 - API Version: v2
-- Request: `PUT 02 /v2/zones/{{zone_id}}/statuses`
+- Request: `PUT /v2/zones/{{zone_id}}/statuses`
 
 ## Options
 

@@ -19,7 +19,7 @@
     required    string    path    项目ID。若命令中未输入，将根据认证信息获取指定区域的父级项目ID，或使用当前配置项中的cli-project-id
   --keyspace_id
     required    string    body    **参数解释：**
-    密钥策略归属的可信密钥空间ID
+    密钥策略归属的密钥空间ID
     **约束限制：**
     满足正则表达式^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$
     **取值范围：**

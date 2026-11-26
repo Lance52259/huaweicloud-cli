@@ -4,7 +4,7 @@ This API is used to create a PTR record for an EIP.
 
 - Service: DNS (DNS)
 - API Version: v2
-- Request: `PATCH 01 /v2/reverse/floatingips/{{region}}:{{floatingip_id}}`
+- Request: `PATCH /v2/reverse/floatingips/{{region}}:{{floatingip_id}}`
 
 ## Options
 

@@ -51,8 +51,8 @@ hcloud GaussDB ExpandGaussMySqlInstanceVolume --skeleton
 ```json
 {
   "body": {
-    "is_auto_pay": "string",
-    "size": 0
+    "is_auto_pay": "value",
+    "size": 1
   },
   "path": {
     "instance_id": "value",
@@ -73,14 +73,6 @@ hcloud GaussDB ExpandGaussMySqlInstanceVolume --cli-profile=profileName --cli-js
 
 ## 响应结构
 
-成功响应（HTTP 201）字段：
-
-```text
-  size
-    integer    扩容后容量。
-  order_id
-    string    订单号。
-```
 
 ## 输出示例
 
@@ -90,6 +82,22 @@ hcloud GaussDB ExpandGaussMySqlInstanceVolume --cli-profile=profileName --cli-js
 {
   "order_id": "CS2001221129LVGUU",
   "size": 50
+}
+```
+### 错误响应示例（HTTP 400）
+
+```json
+{
+  "error_code": "DBS.200022",
+  "error_msg": "实例不存在"
+}
+```
+### 错误响应示例（HTTP 500）
+
+```json
+{
+  "error_code": "DBS.200022",
+  "error_msg": "实例不存在"
 }
 ```
 

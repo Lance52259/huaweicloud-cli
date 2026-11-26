@@ -6,7 +6,7 @@
 
 - 云服务：IAM（IAM）
 - 接口版本：v3
-- 请求方式：`PATCH 01 /v3.0/OS-ROLE/roles/{{role_id}}`
+- 请求方式：`PATCH /v3.0/OS-ROLE/roles/{{role_id}}`
 - 全局服务
 
 ## 参数说明

@@ -33,12 +33,6 @@ hcloud GaussDB DescribeBackupEncryptStatus --cli-profile=profileName --project_i
 
 ## 响应结构
 
-成功响应（HTTP 200）字段：
-
-```text
-  encryption_status
-    string    备份加密状态。
-```
 
 ## 输出示例
 
@@ -47,6 +41,22 @@ hcloud GaussDB DescribeBackupEncryptStatus --cli-profile=profileName --project_i
 ```json
 {
   "encryption_status": "on"
+}
+```
+### 错误响应示例（HTTP 400）
+
+```json
+{
+  "error_code": "DBS.200022",
+  "error_msg": "实例不存在"
+}
+```
+### 错误响应示例（HTTP 500）
+
+```json
+{
+  "error_code": "DBS.200022",
+  "error_msg": "实例不存在"
 }
 ```
 

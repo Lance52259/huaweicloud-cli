@@ -41,8 +41,6 @@
     optional    string    body    描述信息
   --name
     optional    string    body    一个App Instance的名称，只能包含中文、字母、数字、下划线、中划线、点、空格
-  --source
-    optional    string    body    App信息
   --source.id
     optional    string    body    一种资源ID，32~36位的英文、数字、短横组合
   --source.version_id

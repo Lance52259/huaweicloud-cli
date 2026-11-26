@@ -4,7 +4,7 @@
 
 - 云服务：IEC（IEC）
 - 接口版本：v1
-- 请求方式：`POST 03 /v1/cloudservers/action`
+- 请求方式：`POST /v1/cloudservers/action`
 - 全局服务
 
 ## 参数说明

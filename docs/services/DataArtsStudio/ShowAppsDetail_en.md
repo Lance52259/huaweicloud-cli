@@ -1,6 +1,6 @@
 # ShowAppsDetail
 
-This API is used to query app statistics details.
+This API is used to query the statistics of an app.
 
 - Service: DataArtsStudio (DataArtsStudio)
 - API Version: v1

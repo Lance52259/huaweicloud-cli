@@ -4,7 +4,7 @@ This API is used to delete a record set when it is no longer used.
 
 - Service: DNS (DNS)
 - API Version: v2
-- Request: `DELETE 01 /v2/zones/{{zone_id}}/recordsets/{{recordset_id}}`
+- Request: `DELETE /v2/zones/{{zone_id}}/recordsets/{{recordset_id}}`
 
 ## Options
 

@@ -4,7 +4,7 @@ This API is used to query details about database users.
 
 - Service: RDS (RDS)
 - API Version: v3
-- Request: `GET 01 /v3/{{project_id}}/instances/{{instance_id}}/db_user/detail`
+- Request: `GET /v3/{{project_id}}/instances/{{instance_id}}/db_user/detail`
 
 ## Options
 

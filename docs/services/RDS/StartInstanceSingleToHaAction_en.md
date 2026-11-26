@@ -4,7 +4,7 @@ This API is used to change a single DB instance to primary/standby DB instances.
 
 - Service: RDS (RDS)
 - API Version: v3
-- Request: `POST 04 /v3/{{project_id}}/instances/{{instance_id}}/action`
+- Request: `POST /v3/{{project_id}}/instances/{{instance_id}}/action`
 
 ## Options
 

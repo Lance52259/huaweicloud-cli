@@ -39,6 +39,7 @@ Successful response (HTTP 200) fields:
     **Range**
     - **1**: The tenant can query the total request duration.
     - **0**: The tenant cannot query the total request duration.
+    
     **Default Value**
     N/A
   metric
@@ -61,12 +62,13 @@ Successful response (HTTP 200) fields:
     N/A
   cy
     integer    **Definition**
-    Whether the country/region statistics interface is enabled for the tenant.
+    Whether the country/region statistics interface is enabled for a tenant.
     **Constraints**
     N/A
     **Range**
     - **1**: The tenant can view country/region statistics interface.
     - **0**: The tenant cannot view country/region statistics interface.
+    
     **Default Value**
     N/A
   h6
@@ -77,6 +79,7 @@ Successful response (HTTP 200) fields:
     **Range**
     - **1**: The tenant can query IPv6 traffic and HTTPS traffic.
     - **0**: The tenant cannot query IPv6 traffic and HTTPS traffic.
+    
     **Default Value**
     N/A
   c
@@ -87,6 +90,7 @@ Successful response (HTTP 200) fields:
     **Range**
     - **1**: The tenant can query details about a specific status code.
     - **0**: The tenant cannot query details about a specific status code.
+    
     **Default Value**
     N/A
   sc
@@ -97,6 +101,7 @@ Successful response (HTTP 200) fields:
     **Range**
     - **1**: HTTP status codes are returned when the tenant queries top URLs.
     - **0**: HTTP status codes are not returned when the tenant queries top URLs.
+    
     **Default Value**
     N/A
   bhc
@@ -107,6 +112,7 @@ Successful response (HTTP 200) fields:
     **Range**
     - **1**: The tenant can query origin status codes.
     - **0**: The tenant cannot query origin status codes.
+    
     **Default Value**
     N/A
   pi
@@ -117,26 +123,29 @@ Successful response (HTTP 200) fields:
     **Range**
     - **1**: The tenant can query statistics broken down by protocol and IP version.
     - **0**: The tenant cannot query statistics broken down by protocol and IP version.
+    
     **Default Value**
     N/A
   exp5
     integer    **Definition**
-    Whether a tenant can export 5-minute granularity data on the tenant portal.
+    Whether a tenant can export 5-minute granularity data.
     **Constraints**
     N/A
     **Range**
-    - **1**: The tenant can export 5-minute granularity data on the tenant portal.
-    - **0**: The tenant cannot export 5-minute granularity data on the tenant portal.
+    - **1**: The tenant can export 5-minute granularity data.
+    - **0**: The tenant cannot export 5-minute granularity data.
+    
     **Default Value**
     N/A
   m1
     integer    **Definition**
-    Whether a tenant can query 1-minute granularity data on the tenant portal.
+    Whether a tenant can query 1-minute granularity data.
     **Constraints**
     N/A
     **Range**
-    - **1**: The tenant can query 1-minute granularity data on the tenant portal.
-    - **0**: The tenant cannot query 1-minute granularity data on the tenant portal.
+    - **1**: The tenant can query 1-minute granularity data.
+    - **0**: The tenant cannot query 1-minute granularity data.
+    
     **Default Value**
     N/A
   is_month_m5
@@ -147,6 +156,7 @@ Successful response (HTTP 200) fields:
     **Range**
     - **1**: The tenant can query 5-minute granularity statistics for one month.
     - **0**: The tenant cannot query 5-minute granularity statistics for one month.
+    
     **Default Value**
     N/A
   exp_agy
@@ -157,6 +167,7 @@ Successful response (HTTP 200) fields:
     **Range**
     - **1**: The tenant can specify the availability scope of download links on the tenant portal.
     - **0**: The tenant cannot specify the availability scope of download links on the tenant portal.
+    
     **Default Value**
     N/A
   ces_report_site
@@ -167,16 +178,18 @@ Successful response (HTTP 200) fields:
     **Range**
     - **1**: The tenant can report data to Cloud Eye on the International website.
     - **0**: The tenant cannot report data to Cloud Eye on the International website.
+    
     **Default Value**
     N/A
   float
     integer    **Definition**
-    Whether the tenant's data is displayed with an applied upward floating coefficient.
+    Whether the tenant's data is displayed with a scaling factor applied.
     **Constraints**
     N/A
     **Range**
-    - **1**: The tenant's data is displayed with an applied upward floating coefficient.
-    - **0**: The tenant's data is not displayed with an applied upward floating coefficient.
+    - **1**: The tenant's data is displayed with a scaling factor applied.
+    - **0**: The tenant's data is not displayed with a scaling factor applied.
+    
     **Default Value**
     N/A
   is_show_up_bw
@@ -187,6 +200,7 @@ Successful response (HTTP 200) fields:
     **Range**
     - **1**: The tenant is allowed to query the network inbound bandwidth.
     - **0**: The tenant is not allowed to query the network inbound bandwidth.
+    
     **Default Value**
     N/A
 ```

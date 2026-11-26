@@ -444,6 +444,7 @@ hcloud HSS ListVulHosts --cli-profile=profileName --cli-jsonInput=request.json
     - SHUTOFF：关机。
     - BUILDING：创建中。
     - ERROR：故障。
+    
     **默认取值**:
     不涉及
   data_list.[N].first_scan_time

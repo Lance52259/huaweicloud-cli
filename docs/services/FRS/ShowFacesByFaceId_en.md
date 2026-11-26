@@ -4,7 +4,7 @@ This API is used to query the face information in a specified facial image libra
 
 - Service: FRS (FRS)
 - API Version: v2
-- Request: `GET 04 /v2/{{project_id}}/face-sets/{{face_set_name}}/faces`
+- Request: `GET /v2/{{project_id}}/face-sets/{{face_set_name}}/faces`
 
 ## Options
 

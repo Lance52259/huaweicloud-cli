@@ -66,12 +66,12 @@ hcloud GaussDB ListLtsErrorLogDetails --skeleton
 ```json
 {
   "body": {
-    "end_time": "string",
-    "level": "string",
-    "limit": 0,
-    "line_num": "string",
-    "node_id": "string",
-    "start_time": "string"
+    "end_time": "value",
+    "level": "value",
+    "limit": 1,
+    "line_num": "value",
+    "node_id": "value",
+    "start_time": "value"
   },
   "path": {
     "instance_id": "value",
@@ -92,20 +92,6 @@ hcloud GaussDB ListLtsErrorLogDetails --cli-profile=profileName --cli-jsonInput=
 
 ## 响应结构
 
-成功响应（HTTP 200）字段：
-
-```text
-  error_log_list.[N].node_id
-    string    节点ID。
-  error_log_list.[N].time
-    string    执行时间。
-  error_log_list.[N].level
-    string    日志级别。
-  error_log_list.[N].content
-    string    错误日志内容。
-  error_log_list.[N].line_num
-    string    日志单行序列号。
-```
 
 ## 输出示例
 
@@ -122,6 +108,22 @@ hcloud GaussDB ListLtsErrorLogDetails --cli-profile=profileName --cli-jsonInput=
       "time": "2022-11-25T10:55:16.000"
     }
   ]
+}
+```
+### 错误响应示例（HTTP 400）
+
+```json
+{
+  "error_code": "DBS.200022",
+  "error_msg": "实例不存在"
+}
+```
+### 错误响应示例（HTTP 500）
+
+```json
+{
+  "error_code": "DBS.200022",
+  "error_msg": "实例不存在"
 }
 ```
 

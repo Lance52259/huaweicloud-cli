@@ -1,6 +1,6 @@
 # ShowAppsDashboard
 
-This API is used to query app dashboard data details.
+This API is used to query App dashboard data details.
 
 - Service: DataArtsStudio (DataArtsStudio)
 - API Version: v1

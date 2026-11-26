@@ -105,10 +105,10 @@ hcloud GaussDB ModifyAutoExpandPolicy --skeleton
 ```json
 {
   "body": {
-    "limit_size": 0,
-    "step_percent": 0,
+    "limit_size": 1,
+    "step_percent": 1,
     "switch_option": true,
-    "trigger_available_percent": 10
+    "trigger_available_percent": 1
   },
   "path": {
     "instance_id": "value",
@@ -132,6 +132,22 @@ hcloud GaussDB ModifyAutoExpandPolicy --cli-profile=profileName --cli-jsonInput=
 
 ## 输出示例
 
+### 错误响应示例（HTTP 400）
+
+```json
+{
+  "error_code": "DBS.200022",
+  "error_msg": "实例不存在"
+}
+```
+### 错误响应示例（HTTP 500）
+
+```json
+{
+  "error_code": "DBS.200022",
+  "error_msg": "实例不存在"
+}
+```
 
 ## 常见错误码
 

@@ -34,6 +34,7 @@
     **取值范围**:
     - host：主机资产
     - container：容器资产
+    - serverless：Serverless安全场景
     
     **默认取值**:
     host

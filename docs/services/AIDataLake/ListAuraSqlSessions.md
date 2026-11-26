@@ -136,6 +136,30 @@ hcloud AIDataLake ListAuraSqlSessions --cli-profile=profileName --cli-jsonInput=
   sessions.[N].create_time
     string    **参数解释**：session创建时间。
     **取值范围**：不涉及。
+  sessions.[N].error.error_code
+    string    **参数解释**：错误码。
+    **取值范围**：长度为8~36个字符。
+  sessions.[N].error.error_msg
+    string    **参数解释**：错误描述。
+    **取值范围**：长度为2~512个字符。
+  sessions.[N].error.solution_msg
+    string    **参数解释**：解决方案。
+    **取值范围**：长度为0~4096个字符。
+  sessions.[N].start_time
+    string    **参数解释**：开始时间。
+    **取值范围**：不涉及。
+  sessions.[N].end_time
+    string    **参数解释**：结束时间。
+    **取值范围**：不涉及。
+  sessions.[N].wait_timeout
+    integer    **参数解释**：会话排队超时时间（秒）。
+    **取值范围**：不涉及。
+  sessions.[N].max_retry_times
+    integer    **参数解释**：异步创建会话最大重试次数。
+    **取值范围**：不涉及。
+  sessions.[N].priority
+    integer    **参数解释**：会话优先级。
+    **取值范围**：不涉及。
   sessions.[N].endpoint_info.id
     string    **参数解释**：端点ID。
     **取值范围**：长度为1~64个字符，支持大小写英文字母、数字、连字符。

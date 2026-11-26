@@ -59,6 +59,7 @@
     - hss.version.premium ：旗舰版。
     - hss.version.wtp ：网页防篡改版。
     - hss.version.container.enterprise：容器版。
+    
     **默认取值**:
     不涉及
   --charging_mode
@@ -69,6 +70,7 @@
     **取值范围**：
     - packet_cycle ：包年/包月。
     - on_demand ：按需计费。
+    
     **默认取值**:
     不涉及
   --resource_id

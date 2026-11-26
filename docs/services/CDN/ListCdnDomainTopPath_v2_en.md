@@ -25,7 +25,8 @@ See the [global parameters section in README.md](../../README.md#全局参数) f
     You can query only domain names that have been added to CDN.
     **Range**
     - **all** indicates that all domain names are queried.
-    - Use commas (,) to separate multiple domain names, for example, **www.test1.com,www.test2.com**.
+    - Multiple domain names must be separated by commas (,). For example, **www.test1.com,www.test2.com**.
+    
     **Default Value**
     N/A
   --end_time
@@ -48,12 +49,13 @@ See the [global parameters section in README.md](../../README.md#全局参数) f
     N/A
   --stat_type
     required    string    query    **Definition**
-    - Metric type.
+    Metric type.
     **Constraints**
     N/A
     **Range**
     - **flux**: traffic
     - **req_num**: number of requests
+    
     **Default Value**
     N/A
   --service_area
@@ -65,6 +67,7 @@ See the [global parameters section in README.md](../../README.md#全局参数) f
     - **mainland_china**: Chinese mainland
     - **outside_mainland_china**: outside the Chinese mainland
     - **global**: global
+    
     **Default Value**
     **global**: global
   --user_domain_id

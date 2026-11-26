@@ -75,36 +75,6 @@ hcloud GaussDB ShowClickHouseLtsConfig --cli-profile=profileName --cli-jsonInput
 
 ## 响应结构
 
-成功响应（HTTP 200）字段：
-
-```text
-  instance_lts_configs.[N].lts_configs.[N].log_type
-    string    日志类型。
-  instance_lts_configs.[N].lts_configs.[N].lts_group_id
-    string    LTS日志组id。
-  instance_lts_configs.[N].lts_configs.[N].lts_stream_id
-    string    LTS日志流id。
-  instance_lts_configs.[N].lts_configs.[N].enabled
-    boolean    LTS配置开关状态。
-  instance_lts_configs.[N].instance.id
-    string    ClickHouse实例ID。
-  instance_lts_configs.[N].instance.name
-    string    实例名。
-  instance_lts_configs.[N].instance.mode
-    string    实例主备状态。
-  instance_lts_configs.[N].instance.engine_name
-    string    引擎类型。
-  instance_lts_configs.[N].instance.engine_version
-    string    引擎版本。
-  instance_lts_configs.[N].instance.status
-    string    实例状态。
-  instance_lts_configs.[N].instance.enterprise_project_id
-    string    企业project id。
-  instance_lts_configs.[N].instance.enterprise_project_name
-    string    企业project名。
-  total_count
-    integer    实例总数。
-```
 
 ## 输出示例
 

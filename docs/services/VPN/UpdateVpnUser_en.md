@@ -21,8 +21,6 @@ See the [global parameters section in README.md](../../README.md#全局参数) f
     required    string    path    Specifies a user ID.
   --vpn_server_id
     required    string    path    Specifies the ID of a VPN server.
-  --user
-    required    string    body    Specifies the vpn user.
   --user.description
     optional    string    body    Specifies the user description.
   --user.static_ip

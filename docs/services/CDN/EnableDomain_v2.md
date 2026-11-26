@@ -38,13 +38,28 @@ hcloud CDN EnableDomain/v2 --cli-profile=profileName --domain_id=value
 
 ```text
   domain.id
-    string    加速域名ID。
+    string    **参数解释：**
+    加速域名ID。
+    **约束限制：**
+    不涉及
+    **取值范围：**
+    不涉及
   domain.domain_name
-    string    加速域名。
+    string    **参数解释：**
+    加速域名。
+    **约束限制：**
+    不涉及
+    **取值范围：**
+    不涉及
   domain.business_type
     string    域名业务类型，若为web，则表示类型为网站加速；若为download，则表示业务类型为文件下载加速；若为video，则表示业务类型为点播加速；若为wholeSite，则表示类型为全站加速。
   domain.user_domain_id
-    string    域名所属用户的domain_id。
+    string    **参数解释：**
+    域名所属用户的domain_id。
+    **约束限制：**
+    不涉及
+    **取值范围：**
+    不涉及
   domain.domain_status
     string    加速域名状态。取值意义：
     - online表示“已开启”
@@ -55,11 +70,26 @@ hcloud CDN EnableDomain/v2 --cli-profile=profileName --domain_id=value
     - check_failed表示“审核未通过”
     - deleting表示“删除中”。
   domain.cname
-    string    加速域名对应的CNAME。
+    string    **参数解释：**
+    加速域名对应的CNAME。
+    **约束限制：**
+    不涉及
+    **取值范围：**
+    不涉及
   domain.sources.[N].domain_id
-    string    加速域名id。
+    string    **参数解释：**
+    加速域名id。
+    **约束限制：**
+    不涉及
+    **取值范围：**
+    不涉及
   domain.sources.[N].ip_or_domain
-    string    源站IP（非内网IP）或者域名。
+    string    **参数解释：**
+    源站IP（非内网IP）或者域名。
+    **约束限制：**
+    不涉及
+    **取值范围：**
+    不涉及
   domain.sources.[N].origin_type
     string    源站类型，ipaddr：源站IP、 domain：源站域名、obs_bucket：OBS桶域名。
   domain.sources.[N].obs_bucket_type
@@ -69,11 +99,42 @@ hcloud CDN EnableDomain/v2 --cli-profile=profileName --domain_id=value
   domain.sources.[N].active_standby
     integer    主备状态（1代表主源站；0代表备源站）。
   domain.sources.[N].enable_obs_web_hosting
-    integer    是否开OBS托管(0表示关闭,1表示则为开启)，源站类型为obs_bucket时传递。
+    integer    **参数解释：**
+    是否开启静态网站托管功能，如果您的源站是OBS桶域名且配置了静态网站托管，开启该功能后，客户端即可访问静态网站托管页面
+    > 开启该功能后将自动给桶源站地址加上website字段，如果地址中已有website字段，该参数不生效
+    **约束限制：**
+    - 源站类型为obs_bucket时需要传该参数
+    - 只有当源站OBS桶已经开启静态网站托管时，才可开启，否则将导致业务异常
+    
+    **取值范围：**
+    - 0: 关闭
+    - 1: 开启
+    
+    **默认取值：**
+    0: 关闭
   domain.sources.[N].http_port
-    integer    HTTP端口，默认80
+    integer    **参数解释：**
+    HTTP端口，默认80
+    **约束限制：**
+    不涉及
+    **取值范围：**
+    不涉及
   domain.sources.[N].https_port
-    integer    HTTPS端口，默认443
+    integer    **参数解释：**
+    HTTPS端口，默认443
+    **约束限制：**
+    不涉及
+    **取值范围：**
+    不涉及
+  domain.sources.[N].weight
+    integer    **参数解释：**
+    权重，值越大回源到该源站的次数越多。多个优先级相同的源站，由权重决定回源到各个源站的比例
+    **约束限制：**
+    不涉及
+    **取值范围：**
+    1-100
+    **默认取值：**
+    50
   domain.domain_origin_host.domain_id
     string    域名ID。
   domain.domain_origin_host.origin_host_type
@@ -87,9 +148,19 @@ hcloud CDN EnableDomain/v2 --cli-profile=profileName --domain_id=value
     2：代表开启HTTPS加速，且回源方式为HTTP；
     3：代表开启HTTPS加速，且回源方式为HTTPS。
   domain.create_time
-    integer    域名创建时间，相对于UTC 1970-01-01到当前时间相隔的毫秒数。
+    integer    **参数解释：**
+    域名创建时间，相对于UTC 1970-01-01到当前时间相隔的毫秒数。
+    **约束限制：**
+    不涉及
+    **取值范围：**
+    不涉及
   domain.modify_time
-    integer    域名修改时间，相对于UTC 1970-01-01到当前时间相隔的毫秒数。
+    integer    **参数解释：**
+    域名修改时间，相对于UTC 1970-01-01到当前时间相隔的毫秒数。
+    **约束限制：**
+    不涉及
+    **取值范围：**
+    不涉及
   domain.disabled
     integer    封禁状态（0代表未禁用；1代表禁用）。
   domain.locked
@@ -114,11 +185,31 @@ hcloud CDN EnableDomain/v2 --cli-profile=profileName --domain_id=value
     152：该域名涉嫌违规内容涉暴已被禁用；
     153：该域名涉嫌违规内容涉赌已被禁用。
   domain.locked_reason
-    string    域名锁定原因（Changing the config, please wait）。
+    string    **参数解释：**
+    域名锁定原因（Changing the config, please wait）。
+    **约束限制：**
+    不涉及
+    **取值范围：**
+    不涉及
   domain.enterprise_project_id
-    string    当用户开启企业项目功能时，该参数生效，表示查询资源所属项目，不传表示查询默认项目。注意：当使用子帐号调用接口时，该参数必传。
-    
+    string    **参数解释：**
+    企业项目ID。
     您可以通过调用企业项目管理服务（EPS）的查询企业项目列表接口（ListEnterpriseProject）查询企业项目id。
+    **约束限制：**
+    不涉及
+    **取值范围：**
+    不涉及
+  domain.cnames
+    string    **参数解释：**
+    加速域名对应的CNAME，多个CNAME以英文逗号分隔
+    **约束限制：**
+    不涉及
+    **取值范围：**
+    不涉及
+  domain.tags.[N].key
+    string    资源标签key。
+  domain.tags.[N].value
+    string    资源标签value值。
 ```
 
 ## 输出示例

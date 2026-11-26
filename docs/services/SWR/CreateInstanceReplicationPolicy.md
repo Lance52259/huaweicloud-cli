@@ -35,6 +35,13 @@
     optional    string    body    策略描述
   --dest_namespace
     optional    string    body    目标命名空间名，默认值为空值
+  --dest_namespace_replace_count
+    optional    integer    body    在镜像复制过程中，针对多路径镜像名称，可通过设置替换层级来优化仓库目录结构。支持的值为-1,0,1,2,3。dest_namespace_replace_count不传值，则默认为-1。假设原始镜像路径为 a/b/c/d/img，其中a为原始镜像的命名空间名称，目标命名空间为 ns，不同替换级别的效果如下：
+    -1：替换所有级：'a/b/c/d/img' -> 'ns/img'
+    0：无替换：'a/b/c/d/img' -> 'ns/a/b/c/d/img'
+    1：替换1级：'a/b/c/d/img' -> 'ns/b/c/d/img'
+    2：替换2级：'a/b/c/d/img' -> 'ns/c/d/img'
+    3：替换3级：'a/b/c/d/img' -> 'ns/d/img'
   --dest_registry.id
     optional    integer    body    The registry ID.
   --override
@@ -64,6 +71,7 @@ hcloud SWR CreateInstanceReplicationPolicy --skeleton
   "body": {
     "description": "string",
     "dest_namespace": "string",
+    "dest_namespace_replace_count": 0,
     "dest_registry": {
       "id": 0
     },

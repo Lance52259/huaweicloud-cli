@@ -41,16 +41,6 @@ hcloud GaussDB ListHtapStorageType --cli-profile=profileName --project_id=value 
 
 ## 响应结构
 
-成功响应（HTTP 200）字段：
-
-```text
-  storage_type.[N].name
-    string    存储介质名。
-  storage_type.[N].az_status.{*}
-    string    可支持可用区信息。
-  storage_type.[N].min_volume_size
-    integer    最小可提供磁盘大小。
-```
 
 ## 输出示例
 

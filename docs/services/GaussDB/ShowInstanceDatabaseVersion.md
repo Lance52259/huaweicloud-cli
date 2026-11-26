@@ -36,22 +36,6 @@ hcloud GaussDB ShowInstanceDatabaseVersion --cli-profile=profileName --project_i
 
 ## 响应结构
 
-成功响应（HTTP 200）字段：
-
-```text
-  datastore.current_version
-    string    当前数据库版本。
-  datastore.current_kernel_version
-    string    当前数据库内核版本。
-  datastore.latest_version
-    string    最新数据库版本。
-  datastore.latest_kernel_version
-    string    最新数据库内核版本。
-  upgrade_flag
-    boolean    是否可升级。
-    - true：是。
-    - false：否。
-```
 
 ## 输出示例
 
@@ -66,6 +50,22 @@ hcloud GaussDB ShowInstanceDatabaseVersion --cli-profile=profileName --project_i
     "latest_version": "8.0.22"
   },
   "upgrade_flag": true
+}
+```
+### 错误响应示例（HTTP 400）
+
+```json
+{
+  "error_code": "DBS.200022",
+  "error_msg": "实例不存在"
+}
+```
+### 错误响应示例（HTTP 500）
+
+```json
+{
+  "error_code": "DBS.200022",
+  "error_msg": "实例不存在"
 }
 ```
 

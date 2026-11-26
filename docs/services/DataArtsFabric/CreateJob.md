@@ -102,8 +102,6 @@
     optional    string    body    metastore catalog id，即lakeformation catalog id
   --version.config.spark_job_config.metastore_id
     optional    string    body    metastore的id，即lakeformation实例id
-  --version.config.spark_job_config.metastore_id
-    optional    string    body    Metastore信息，LakeFormation服务的实例Id，即MetaStoreId。
   --version.config.spark_job_config.min_num_executors
     optional    integer    body    executor最少个数
   --version.config.spark_job_config.num_executors

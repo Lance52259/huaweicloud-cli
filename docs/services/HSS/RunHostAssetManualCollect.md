@@ -23,6 +23,7 @@
     **约束限制**：
     不涉及
     **取值范围**：
+    包含如下11种：
     - web-app：web应用
     - web-service：web服务
     - web-framework：web框架
@@ -30,6 +31,10 @@
     - midware：中间件
     - database：数据库
     - kernel-module：内核模块
+    - software：软件
+    - account：账户
+    - ai-app：AI应用
+    - ai-tool：AI工具
     
     **默认取值**：
     不涉及

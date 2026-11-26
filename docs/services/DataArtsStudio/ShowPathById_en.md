@@ -1,6 +1,6 @@
 # ShowPathById
 
-Obtains the path based on the ID.
+This API is used to obtain the path of a catalog through its ID.
 
 - Service: DataArtsStudio (DataArtsStudio)
 - API Version: v1

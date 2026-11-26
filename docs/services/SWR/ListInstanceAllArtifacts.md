@@ -72,6 +72,24 @@ hcloud SWR ListInstanceAllArtifacts --cli-profile=profileName --project_id=value
     string    tag的上传时间
   artifacts.[N].tags.[N].pull_time
     string    tag的下载时间
+  artifacts.[N].extra_attrs.{*}
+    object    制品的一些额外属性，比如制品的构建时间(created)、支持的操作系统(os)、支持CPU架构(architecture)等信息。
+  artifacts.[N].references.[N].parent_id
+    integer    父制品的ID。
+  artifacts.[N].references.[N].child_id
+    integer    子制品的ID。
+  artifacts.[N].references.[N].child_digest
+    string    子制品的digest。
+  artifacts.[N].references.[N].platform.architecture
+    string    制品适用的CPU架构。
+  artifacts.[N].references.[N].platform.os
+    string    制品适用的操作系统。
+  artifacts.[N].references.[N].platform.os.version
+    string    制品适用的操作系统版本。
+  artifacts.[N].references.[N].platform.os.features.[N]
+    array<string>    制品适用的操作系统特性。
+  artifacts.[N].references.[N].platform.variant
+    string    同一系列 CPU 下的细分型号，例如 Intel i5-13400、i5-13600 属于同代不同 variant。
   next_marker
     integer    下一次分页查询的起始ID。如果未返回该值，则表示数据已查询完毕
 ```

@@ -89,6 +89,7 @@
     **取值范围**:
     - packet_cycle ：包年/包月。
     - on_demand ：按需。
+    
     **默认取值**:
     不涉及
   --cluster_id
@@ -111,6 +112,7 @@
       - clean ：无风险。
       - risk ：有风险。
       - scanning ：检测中。
+    
     **默认取值**:
     不涉及
   --enterprise_project_id
@@ -221,6 +223,7 @@
     - SHUTOFF ：关机。
     - BUILDING ：创建中。
     - ERROR ：故障。
+    
     **默认取值**:
     不涉及
   --incluster
@@ -286,6 +289,7 @@
     包含如下2种。
     - Linux ：Linux。
     - Windows ：Windows。
+    
     **默认取值**:
     不涉及
   --outside_host
@@ -363,6 +367,7 @@
     - closed ：关闭。
     - opened ：开启。
     - protection_exception ：防护异常。
+    
     **默认取值**:
     不涉及
   --public_ip
@@ -411,6 +416,7 @@
     **取值范围**:
     - asc: 正序
     - desc: 倒序
+    
     **默认取值**:
     不涉及
   --sort_key
@@ -436,6 +442,8 @@
     - hss.version.premium ：旗舰版。
     - hss.version.wtp ：网页防篡改版。
     - hss.version.container.enterprise：容器版。
+    - hss.version.container.wtp：容器网页防篡改增值项。
+    
     **默认取值**:
     不涉及
   --vpc_id

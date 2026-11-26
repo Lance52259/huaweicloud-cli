@@ -47,6 +47,7 @@ See the [global parameters section in README.md](../../README.md#全局参数) f
     **Constraints**
     - This parameter is valid only when the enterprise project function is enabled. It specifies the enterprise project to which the resource belongs.
     - This parameter is mandatory when you use an IAM user to call this API.
+    
     **Range**
     **all**: all projects
     **Default Value**
@@ -68,6 +69,7 @@ See the [global parameters section in README.md](../../README.md#全局参数) f
     **Range**
     - **mainland_china**: Chinese mainland
     - **outside_mainland_china**: outside the Chinese mainland
+    
     **Default Value**
     - mainland_china
 ```

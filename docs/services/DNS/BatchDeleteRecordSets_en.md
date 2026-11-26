@@ -6,7 +6,7 @@ You can delete record sets in public and private zones in batches.
 
 - Service: DNS (DNS)
 - API Version: v2
-- Request: `DELETE 02 /v2.1/recordsets`
+- Request: `DELETE /v2.1/recordsets`
 
 ## Options
 

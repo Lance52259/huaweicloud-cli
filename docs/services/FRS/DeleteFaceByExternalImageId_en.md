@@ -4,7 +4,7 @@ This API is used to delete a face from a facial image library based on external_
 
 - Service: FRS (FRS)
 - API Version: v2
-- Request: `DELETE 05 /v2/{{project_id}}/face-sets/{{face_set_name}}/faces`
+- Request: `DELETE /v2/{{project_id}}/face-sets/{{face_set_name}}/faces`
 
 ## Options
 

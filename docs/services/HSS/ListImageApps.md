@@ -38,6 +38,7 @@
       - instance_image : 企业镜像
       - cicd : cicd镜像
       - harbor ：Harbor仓库镜像
+    
     **默认取值**:
     不涉及
   --app_name

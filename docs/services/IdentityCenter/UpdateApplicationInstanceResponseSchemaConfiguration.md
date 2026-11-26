@@ -22,10 +22,6 @@
     required    string    path    应用程序实例ID，以app-ins-为前缀
   --instance_id
     required    string    path    IAM Identity Center实例的全局唯一标识符（ID）
-  --response_schema_config
-    required    string    body    应用程序Schema属性映射配置
-  --response_schema_config.subject
-    required    string    body    Subject属性映射Schema配置
   --response_schema_config.subject.include
     required    string    body    是否包含NameID
   --response_schema_config.subject.name_id_format

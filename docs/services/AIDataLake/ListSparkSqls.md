@@ -270,6 +270,14 @@ hcloud AIDataLake ListSparkSqls --cli-profile=profileName --cli-jsonInput=reques
   statements.[N].create_user.user_name
     string    **参数解释**：创建作业的用户名称，用于标识作业创建者。
     **取值范围**：长度为1~256个字符，不涉及字符类型限制。
+  statements.[N].spark_config.{*}
+    string    **参数解释**：用户自定义Spark参数配置。Map中的key为Spark配置项名称（如spark.executor.memory），value为对应的配置值，key和value均为字符串，单个长度不超过10240个字符。
+  statements.[N].labels.[N].key
+    string    **参数解释**：标签的键，用于标识标签的类型或类别。
+    **取值范围**：长度为1~128个字符。
+  statements.[N].labels.[N].value
+    string    **参数解释**：标签的值，用于标识标签的具体内容或属性。
+    **取值范围**：长度为1~128个字符。
 ```
 
 ## 输出示例

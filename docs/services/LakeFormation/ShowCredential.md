@@ -21,6 +21,8 @@
     required    string    path    LakeFormation实例ID。创建实例时自动生成。例如：2180518f-42b8-4947-b20b-adfc53981a25。
   --groups.[N]
     optional    array<string>    body    用户组
+  --location
+    optional    string    body    OBS路径（可选），用于指定获取临时AKSK访问的对象路径，仅支持并行文件系统（PFS）桶，不支持对象桶。格式：obs://桶名/对象键
   --roles.[N]
     optional    array<string>    body    角色
   --user_names.[N]
@@ -47,6 +49,7 @@ hcloud LakeFormation ShowCredential --skeleton
     "groups": [
       {}
     ],
+    "location": "string",
     "roles": [
       {}
     ],

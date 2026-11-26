@@ -4,7 +4,7 @@ This API is used to disassociate subnets from a route table.
 
 - Service: VPC (VPC)
 - API Version: v2
-- Request: `POST 01 /v1/{{project_id}}/routetables/{{routetable_id}}/action`
+- Request: `POST /v1/{{project_id}}/routetables/{{routetable_id}}/action`
 
 ## Options
 

@@ -66,6 +66,10 @@ hcloud SWR ShowInstanceNamespace --cli-profile=profileName --project_id=value --
     string    漏洞白名单的创建时间
   cve_allowlist.update_time
     string    漏洞白名单的更新时间
+  tags.[N].key
+    string    标签键，最大长度128个unicode字符。
+  tags.[N].value
+    string    标签值，每个值最大长度255个unicode字符。
 ```
 
 ## 输出示例

@@ -100,6 +100,7 @@
       - do_not_ignore：取消忽略
       - remove_from_alarm_whitelist：删除告警白名单
       - do_not_isolate_or_kill：取消隔离文件
+    
     **默认取值**:
     不涉及
   --host_name
@@ -155,6 +156,7 @@
       - Medium：中危
       - High：高危
       - Critical：致命
+    
     **默认取值**:
     不涉及
   --sort_dir

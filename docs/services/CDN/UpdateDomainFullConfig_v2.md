@@ -41,22 +41,70 @@
     optional    string    body    规则类型，黑、白名单二选一。
       - black: 黑名单，如果匹配到黑名单规则，则黑名单所选区域内的用户将无法访问当前资源，返回403状态码。
       - white: 白名单，白名单所选区域以外的用户均无法访问当前资源，返回403状态码。
+  --configs.bandwidth_alarm_strategy.status
+    optional    string    body    **参数解释：**
+    带宽告警开关
+    **约束限制：**
+    不涉及
+    **取值范围：**
+    - on: 开启
+    - off: 关闭
+    
+    **默认取值：**
+    off: 关闭
+  --configs.bandwidth_alarm_strategy.value
+    optional    integer    body    **参数解释：**
+    带宽告警阈值，单位：bit/s
+    **约束限制：**
+    - status为on时必填
+    
+    **取值范围：**
+    1000000-10000000000000
+    **默认取值：**
+    不涉及
   --configs.browser_cache_rules.[N].cache_type
     optional    string    body    缓存生效类型：
       - follow_origin：遵循源站的缓存策略，即Cache-Control头部的设置，
       - ttl：浏览器缓存遵循当前规则设置的过期时间，
       - never：浏览器不缓存资源。
   --configs.browser_cache_rules.[N].condition.match_type
-    optional    string    body    匹配类型:
-      - all：匹配所有文件，
-      - file_extension：按文件后缀匹配，
-      - catalog：按目录匹配，
-      - full_path：全路径匹配，
-      - home_page：按首页匹配。
+    optional    string    body    **参数解释：**
+    匹配类型
+    **约束限制：**
+    不涉及
+    **取值范围：**
+    - all: 匹配所有文件
+    - file_extension: 按文件后缀匹配
+    - catalog: 按目录匹配
+    - full_path: 全路径匹配
+    - home_page: 按首页匹配
+    
+    **默认取值：**
+    不涉及
   --configs.browser_cache_rules.[N].condition.match_value
-    optional    string    body    缓存匹配设置，当match_type为all时，为空。当match_type为file_extension时，为文件后缀，输入首字符为“.”，以“,”进行分隔， 如.jpg,.zip,.exe，并且输入的文 件名后缀总数不超过20个。 当match_type为catalog时，为目录，输入要求以“/”作为首字符， 以“,”进行分隔，如/test/folder01,/test/folder02，并且输入的目录路径总数不超过20个。  当match_type为full_path时，为全路径，输入要求以“/”作为首字符，支持匹配指定目录下的具体文件，或者带通配符“\*”的文件，单条全路径缓存规则里仅支持配置一个全路径，如/test/index.html或/test/\*.jpg。  当match_type为home_page时，为空。
+    optional    string    body    **参数解释：**
+    缓存匹配设置
+    **约束限制：**
+    - 当match_type为all时，置空
+    - 当match_type为file_extension时，为文件后缀，输入首字符为“.”，以“,”进行分隔， 如.jpg,.zip,.exe，并且输入的文 件名后缀总数不超过20个
+    - 当match_type为catalog时，为目录，输入要求以“/”作为首字符， 以“,”进行分隔，如/test/folder01,/test/folder02，并且输入的目录路径总数不超过20个
+    - 当match_type为full_path时，为全路径，输入要求以“/”作为首字符，支持匹配指定目录下的具体文件，或者带通配符“\*”的文件， “\*”的位置必须在最后一个“/”的后一位，且不能以“*”结尾，单条全路径缓存规则里仅支持配置一个全路径，如/test/index.html或/test/\*.jpg
+    - 当match_type为home_page时，置空
+    
+    **取值范围：**
+    不涉及
+    **默认取值：**
+    不涉及
   --configs.browser_cache_rules.[N].condition.priority
-    optional    integer    body    浏览器缓存的优先级，取值为1-100之间的整数，数值越大优先级越高。优先级设置具有唯一性，不支持多条规则设置同一优先级，且优先级不能为空。
+    optional    integer    body    **参数解释：**
+    浏览器缓存的优先级, 数值越大优先级越高
+    **约束限制：**
+    不支持多条规则设置同一优先级
+    **取值范围：**
+    - 1-1000
+    
+    **默认取值：**
+    不涉及
   --configs.browser_cache_rules.[N].ttl
     optional    integer    body    缓存过期时间，最大支持365天。
       > 当缓存生效类型为ttl时必填。
@@ -64,44 +112,135 @@
     optional    string    body    缓存过期时间单位，s：秒；m：分种；h：小时；d：天。
       > 当缓存生效类型为ttl时必填。
   --configs.business_type
-    optional    string    body    业务类型：
-    - web：网站加速；
-    - download：文件下载加速；
-    - video：点播加速。
-     > 暂不支持“全站加速”变更为其它业务类型。
+    optional    string    body    **参数解释：**
+    业务类型
+    **约束限制：**
+    暂不支持“全站加速”变更为其它业务类型
+    **取值范围：**
+    - web: 网站加速
+    - download: 文件下载加速
+    - video: 点播加速
+    
+    **默认取值：**
+    不涉及
   --configs.cache_rules.[N].follow_origin
-    optional    string    body    缓存遵循源站开关，on：打开，off：关闭。
-     > 默认值为off。
+    optional    string    body    **参数解释：**
+    缓存过期时间来源，设置CDN节点的缓存遵循源站还是CDN侧的配置
+    **约束限制：**
+    不涉及
+    **取值范围：**
+    - on: CDN节点的缓存过期时间遵循源站的设置
+    - off: CDN节点的缓存过期时间遵循“缓存规则”中的“缓存过期时间”
+    - min_ttl: CDN节点的缓存过期时间取缓存规则和源站二者的最小值
+    
+    **默认取值：**
+    off: CDN节点的缓存过期时间遵循“缓存规则”中的“缓存过期时间”
   --configs.cache_rules.[N].force_cache
-    optional    string    body    强制缓存：CDN节点缓存过期时间是否忽略源站响应头Cache-Control中的no-cache、private、no-store字段，默认关闭强制缓存功能。强制缓存与缓存过期时间来源功能配合使用，具体使用限制及配置效果请参考CDN用户指南的配置节点缓存规则章节。on：打开强制缓存，off：关闭强制缓存
+    optional    string    body    **参数解释：**
+    强制缓存：CDN节点缓存过期时间是否忽略源站响应头Cache-Control中的no-cache、private、no-store字段
+    **约束限制：**
+    强制缓存与缓存过期时间来源功能配合使用，具体使用限制及配置效果请参考CDN用户指南的配置节点缓存规则章节
+    **取值范围：**
+    - on: 打开强制缓存
+    - off: 关闭强制缓存
+    
+    **默认取值：**
+    off: 关闭强制缓存
   --configs.cache_rules.[N].match_type
-    optional    string    body    匹配类型:
-    - all：匹配所有文件，
-    - file_extension：按文件后缀匹配，
-    - catalog：按目录匹配，
-    - full_path：全路径匹配，
-    - home_page：按首页匹配。
-      > 配置单条缓存规则时，可不传，默认为all。
-      > 配置多条缓存规则时，此参数必传。
+    optional    string    body    **参数解释：**
+    匹配类型
+    **约束限制：**
+    不涉及
+    **取值范围：**
+    - all: 匹配所有文件
+    - file_extension: 按文件后缀匹配
+    - catalog: 按目录匹配
+    - full_path: 全路径匹配
+    - home_page: 按首页匹配
+    
+    **默认取值：**
+    不涉及
   --configs.cache_rules.[N].match_value
-    optional    string    body    缓存匹配设置， 当match_type为all时，为空。当match_type为file_extension时，为文件后缀，输入首字符为“.”，以“,”进行分隔， 如.jpg,.zip,.exe，并且输入的文 件名后缀总数不超过20个。 当match_type为catalog时，为目录，输入要求以“/”作为首字符， 以“,”进行分隔，如/test/folder01,/test/folder02，并且输入的目录路径总数不超过20个。  当match_type为full_path时，为全路径，输入要求以“/”作为首字符，支持匹配指定目录下的具体文件，或者带通配符“\*”的文件， 如/test/index.html,/test/\*.jpg。 当match_type为home_page时，为空。
+    optional    string    body    **参数解释：**
+    缓存规则匹配内容
+    **约束限制：**
+    - 当match_type为all时，置空
+    - 当match_type为file_extension时，为文件后缀，输入首字符为“.”，以“,”或“;”分隔，如.jpg,.zip,.exe，并且输入的文件名后缀总数不超过100个，总字符不超过1000
+    - 当match_type为catalog时，为目录路径，输入要求以“/”作为首字符， 以“,”或“;”分隔，如/test/folder01,/test/folder02，并且输入的目录路径总数不超过20个，总字符不超过255
+    - 当match_type为full_path时，为全路径，输入要求以“/”作为首字符，支持匹配指定目录下的具体文件，或者带通配符“\*”的文件，单条全路径缓存规则里仅支持配置一个全路径，如/test/index.html或/test/\*.jpg，不可配置/*
+    - 当match_type为home_page时，置空
+    
+    **取值范围：**
+    不涉及
+    **默认取值：**
+    不涉及
   --configs.cache_rules.[N].priority
-    optional    integer    body    此条缓存规则的优先级, 默认值1，数值越大，优先级越高，取值范围为1-100，优先级不能相同。
+    optional    integer    body    **参数解释：**
+    缓存规则的优先级，数值越大，优先级越高
+    **约束限制：**
+    优先级不能相同
+    **取值范围：**
+    1-1000
+    **默认取值：**
+    不涉及
+  --configs.cache_rules.[N].stale_while_revalidate
+    optional    string    body    **参数解释：**
+    如果您的源站的Cache-Control头部设置了stale-while-revalidate=***（***为时间），可以在CDN侧开启SWR开关，当CDN节点缓存的资源过期后，如果客户端请求该资源时过期时间没有超过stale-while-revalidate设置的时间，浏览器仍然返回已缓存的资源，同时cdn节点会回源请求最新的资源并缓存，用户再次请求时就会得到最新的资源。
+    **约束限制：**
+    不涉及
+    **取值范围：**
+    - on: 开启
+    - off: 关闭
+    
+    **默认取值：**
+    off: 关闭
   --configs.cache_rules.[N].ttl
-    optional    integer    body    缓存过期时间，最大支持365天。
-     > 默认值为0。
+    optional    integer    body    **参数解释：**
+    资源在CDN节点的缓存过期时间，单位由ttl_unit参数指定
+    **约束限制：**
+    最大支持365天
+    **取值范围：**
+    不涉及
+    **默认取值：**
+    0
   --configs.cache_rules.[N].ttl_unit
-    optional    string    body    缓存过期时间单位，s：秒；m：分；h：小时；d：天。
+    optional    string    body    **参数解释：**
+    缓存过期时间单位
+    **约束限制：**
+    不涉及
+    **取值范围：**
+    - s: 秒
+    - m: 分
+    - h: 小时
+    - d: 天
+    
+    **默认取值：**
+    不涉及
   --configs.cache_rules.[N].url_parameter_type
-    optional    string    body    URL参数：
-    - del_params：忽略指定URL参数，
-    - reserve_params：保留指定URL参数，
-    - ignore_url_params：忽略全部URL参数，
-    - full_url：使用完整URL参数。
-      > 不传此参数时，默认为full_url。
+    optional    string    body    **参数解释：**
+    URL参数
+    **约束限制：**
+    不涉及
+    **取值范围：**
+    - del_params: 忽略指定URL参数
+    - reserve_params: 保留指定URL参数
+    - ignore_url_params: 忽略全部URL参数
+    - full_url: 使用完整URL参数
+    
+    **默认取值：**
+    full_url: 使用完整URL参数
   --configs.cache_rules.[N].url_parameter_value
-    optional    string    body    URL参数值，最多设置10条，以","分隔。
-     > 当url_parameter_type为del_params或reserve_params时必填。
+    optional    string    body    **参数解释：**
+    URL参数值
+    **约束限制：**
+    - 最多配置30条参数值
+    - 以“,”或“;”分隔
+    - 当url_parameter_type为del_params或reserve_params时必填
+    
+    **取值范围：**
+    不涉及
+    **默认取值：**
+    不涉及
   --configs.cache_url_parameter_filter.type
     optional    string    body    缓存URL参数操作类型：
     - full_url：缓存所有参数；
@@ -114,13 +253,63 @@
   --configs.cache_url_parameter_filter.value
     optional    string    body    参数值，多个参数使用分号分隔。
   --configs.client_cert.hosts
-    optional    string    body    客户端CA证书指定的域名。
-      > 1. 如果不配置域名，则CDN会放行所有持有该CA证书的客户端请求。
-      > 2. 最多可配置100个域名，多个域名用“,”或“|”分隔。
+    optional    string    body    **参数解释：**
+    客户端CA证书指定的域名
+    **约束限制：**
+    - 如果不配置域名，则CDN会放行所有持有该CA证书的客户端请求
+    - 最多可配置100个域名
+    - 多个域名用“,”或“|”分隔
+    
+    **取值范围：**
+    不涉及
+    **默认取值：**
+    不涉及
+  --configs.client_cert.sm_cert_hosts
+    optional    string    body    **参数解释：**
+    国密证书指定访问的客户端域名
+    **约束限制：**
+    - 开启国密证书后配置
+    - 最多可配置100个域名
+    - 多个域名用“|”分隔
+    
+    **取值范围：**
+    不涉及
+    **默认取值：**
+    不涉及
+  --configs.client_cert.sm_trusted_certs.[N].trusted_cert
+    optional    string    body    **参数解释：**
+    客户端CA证书的内容
+    **约束限制：**
+    仅支持PEM格式
+    **取值范围：**
+    不涉及
   --configs.client_cert.status
-    optional    string    body    客户端证书配置开关，on：打开；off：关闭。
+    optional    string    body    **参数解释：**
+    客户端证书配置开关
+    **约束限制：**
+    不涉及
+    **取值范围：**
+    - on: 开启
+    - off: 关闭
+    
+    **默认取值：**
+    不涉及
   --configs.client_cert.trusted_cert
-    optional    string    body    客户端CA证书的内容，仅支持PEM格式。
+    optional    string    body    **参数解释：**
+    客户端CA证书的内容
+    **约束限制：**
+    仅支持PEM格式
+    **取值范围：**
+    不涉及
+    **默认取值：**
+    不涉及
+  --configs.client_cert.trusted_certs.[N].trusted_cert
+    optional    string    body    **参数解释：**
+    客户端CA证书的内容
+    **约束限制：**
+    仅支持PEM格式
+    **取值范围：**
+    不涉及
   --configs.compress.compress_max_length
     optional    integer    body    压缩区间最大范围
   --configs.compress.compress_min_length
@@ -134,9 +323,28 @@
   --configs.compress.type
     optional    string    body    智能压缩类型（gzip：gzip压缩，br：brotli压缩）。
   --configs.error_code_cache.[N].code
-    optional    integer    body    允许配置的错误码: 400, 403, 404, 405, 414, 500, 501, 502, 503, 504
+    optional    integer    body    **参数解释：**
+    需要缓存的错误码
+    **约束限制：**
+    不涉及
+    **取值范围：**
+    - 3xx: 301, 302
+    - 4xx: 400, 401, 403, 404, 405, 407, 414, 416, 424, 451
+    - 5xx: 500, 501, 502, 503, 504, 509, 514
+    
+    **默认取值：**
+    不涉及
   --configs.error_code_cache.[N].ttl
-    optional    integer    body    错误码缓存时间，单位为秒，范围0-31,536,000(一年默认为365天)。
+    optional    integer    body    **参数解释：**
+    错误码缓存时间
+    **约束限制：**
+    不涉及
+    **取值范围：**
+    0-31536000，单位：秒
+    > 3XX及416状态码缓存时间范围为0-20s
+    
+    **默认取值：**
+    不涉及
   --configs.error_code_redirect_rules.[N].error_code
     optional    integer    body    **参数解释：**
     重定向的错误码
@@ -180,29 +388,122 @@
     不涉及
     **默认取值：**
     不涉及
+  --configs.flexible_origin.[N].back_sources.[N].host_name
+    optional    string    body    **参数解释：**
+    回源HOST
+    **约束限制：**
+    不涉及
+    **取值范围：**
+    不涉及
+    **默认取值：**
+    加速域名
   --configs.flexible_origin.[N].back_sources.[N].http_port
-    optional    integer    body    HTTP端口，取值范围：1-65535。
+    optional    integer    body    **参数解释：**
+    HTTP端口
+    **约束限制：**
+    不涉及
+    **取值范围：**
+    1-65535
+    **默认取值：**
+    80
   --configs.flexible_origin.[N].back_sources.[N].https_port
-    optional    integer    body    HTTPS端口，取值范围：1-65535。
+    optional    integer    body    **参数解释：**
+    HTTPS端口
+    **约束限制：**
+    不涉及
+    **取值范围：**
+    1-65535
+    **默认取值：**
+    443
   --configs.flexible_origin.[N].back_sources.[N].ip_or_domain
-    optional    string    body    源站IP或者域名。
+    optional    string    body    **参数解释：**
+    源站IP或者域名
+    **约束限制：**
+    不涉及
+    **取值范围：**
+    不涉及
+    **默认取值：**
+    不涉及
   --configs.flexible_origin.[N].back_sources.[N].obs_bucket_type
-    optional    string    body    OBS桶类型：
-    - “private”， 私有桶：
-    - “public”，公有桶。
+    optional    string    body    **参数解释：**
+    OBS桶类型
+    **约束限制：**
+    不涉及
+    **取值范围：**
+    - private: 私有桶
+    - public: 公有桶
+    
+    **默认取值：**
+    public: 公有桶
+  --configs.flexible_origin.[N].back_sources.[N].origin_protocol
+    optional    string    body    **参数解释：**
+    指定CDN回源时的请求协议
+    **约束限制：**
+    不涉及
+    **取值范围：**
+    - follow: 协议跟随
+    - http: http协议
+    - https: https协议
+    
+    **默认取值：**
+    http: http协议
   --configs.flexible_origin.[N].back_sources.[N].sources_type
-    optional    string    body    源站类型,
-    ipaddr：源站IP，domain：源站域名，obs_bucket：OBS桶域名。
+    optional    string    body    **参数解释：**
+    源站类型
+    **约束限制：**
+    不涉及
+    **取值范围：**
+    - ipaddr: 源站IP
+    - domain: 源站域名
+    - obs_bucket: OBS桶域名
+    
+    **默认取值：**
+    不涉及
   --configs.flexible_origin.[N].match_pattern
-    optional    string    body    file_extension（文件后缀）：
-    支持所有格式的文件类型。
-    输入首字符为“.”，以“;”进行分隔。
-    输入的文件后缀名总数不能超过20个。
-    file_path（目录路径）：输入要求以“/”作为首字符，以“;”进行分隔，输入的目录路径总数不能超过20个。
+    optional    string    body    **参数解释：**
+    URI的匹配规则
+    **约束限制：**
+    match_type为file_extension时：
+      - 支持所有格式的文件类型
+      - 输入首字符为“.”，以“;”进行分隔
+      - 输入的文件后缀名总数不能超过20个
+    
+    match_type为file_path时：
+      - 要求以“/”作为首字符
+      - 以“;”进行分隔
+      - 输入的目录路径总数不能超过20个
+    
+    match_type为all时：置空
+    
+    > 文件名后缀英文字符大、小写代表不同资源
+    
+    **取值范围：**
+    1-512个字符
+    **默认取值：**
+    不涉及
   --configs.flexible_origin.[N].match_type
-    optional    string    body    URI的匹配方式，支持文件后缀（file_extension）和路径前缀（file_path）。
+    optional    string    body    **参数解释：**
+    URI的匹配方式
+    **约束限制：**
+    不涉及
+    **取值范围：**
+    - file_extension: 文件后缀匹配
+    - file_path: 目录路径
+    - all: 匹配所有文件
+    
+    **默认取值：**
+    不涉及
   --configs.flexible_origin.[N].priority
-    optional    integer    body    优先级取值范围为1-100，数值越大优先级越高。
+    optional    integer    body    **参数解释：**
+    优先级
+    > 数值越大优先级越高
+    
+    **约束限制：**
+    不涉及
+    **取值范围：**
+    1-1000
+    **默认取值：**
+    不涉及
   --configs.flow_limit_strategy.[N].alarm_percent_threshold
     optional    integer    body    **参数解释：**
     用量告警阈值，域名用量达到该阈值后，将会发送告警
@@ -243,7 +544,7 @@
     **约束限制：**
     不涉及
     **取值范围：**
-    必须为正整数
+    1000000-10000000000000
     **默认取值：**
     不涉及
   --configs.flow_limit_strategy.[N].strategy_type
@@ -409,16 +710,59 @@
   --configs.ip_frequency_limit.status
     optional    string    body    状态，on：打开，off：关闭。
   --configs.ipv6_accelerate
-    optional    integer    body    ipv6设置，1：打开；0：关闭。
+    optional    integer    body    **参数解释：**
+    配置客户端用IPv6协议访问CDN节点
+    **约束限制：**
+    不涉及
+    **取值范围：**
+    - 1: 开启
+    - 0: 关闭
+    
+    **默认取值：**
+    不涉及
   --configs.origin_follow302_status
-    optional    string    body    回源跟随，on：开启，off：关闭。
+    optional    string    body    **参数解释：**
+    开启回源跟随，当源站地址因业务需求做了301/302 重定向，CDN节点会先跳转到301/302对应地址获取资源，缓存后再返回给用户
+    **约束限制：**
+    不涉及
+    **取值范围：**
+    - on: 开启
+    - off: 关闭
+    
+    **默认取值：**
+    不涉及
   --configs.origin_protocol
-    optional    string    body    回源协议，follow：协议跟随回源，http：HTTP回源(默认)，https：https回源。
+    optional    string    body    **参数解释：**
+    指定CDN回源时的请求协议
+    **约束限制：**
+    不涉及
+    **取值范围：**
+    - follow: 协议跟随
+    - http: http协议
+    - https: https协议
+    
+    **默认取值：**
+    http: http协议
   --configs.origin_range_status
-    optional    string    body    Range回源，即分片回源，开启: on，关闭: off。
-     > 开启Range回源的前提是您的源站支持Range请求，即HTTP请求头中包含Range字段，否则可能导致回源失败。
+    optional    string    body    **参数解释：**
+    Range回源，开启后，源站在收到CDN节点回源请求时，根据HTTP请求头中的Range信息返回指定范围的数据给CDN节点
+    **约束限制：**
+    开启Range回源的前提是您的源站支持Range请求，即HTTP请求头中包含Range字段，否则可能导致回源失败
+    **取值范围：**
+    - on: 开启
+    - off: 关闭
+    
+    **默认取值：**
+    不涉及
   --configs.origin_receive_timeout
-    optional    integer    body    回源超时时间，范围:5-60，单位：秒。
+    optional    integer    body    **参数解释：**
+    自定义设置CDN节点回源时的超时时间，请求超时即表示此次回源失败
+    **约束限制：**
+    不涉及
+    **取值范围：**
+    5-300，单位：秒
+    **默认取值：**
+    不涉及
   --configs.origin_request_header.[N].action
     optional    string    body    回源请求头设置类型。delete：删除，set：设置。同一个请求头字段只允许删除或者设置。设置：若原始回源请求中不存在该字段，先执行新增再执行设置。
   --configs.origin_request_header.[N].name
@@ -426,26 +770,55 @@
   --configs.origin_request_header.[N].value
     optional    string    body    设置回源请求头参数的值。当为删除动作时，可不填。格式要求：长度1-512。不支持中文，不支持变量配置，如：$client_ip,$remote_port等。
   --configs.origin_request_url_rewrite.[N].match_type
-    optional    string    body    匹配类型，
-    all：所有文件，
-    file_path：URL路径，
-    wildcard：通配符，
-    full_path: 全路径。
+    optional    string    body    **参数解释：**
+    匹配类型
+    **约束限制：**
+    不涉及
+    **取值范围：**
+    - all: 所有文件
+    - file_path: URI路径
+    - wildcard: 通配符
+    - full_path: 全路径
+    
+    **默认取值：**
+    不涉及
   --configs.origin_request_url_rewrite.[N].priority
-    optional    integer    body    回源URL改写规则的优先级。
-    优先级设置具有唯一性，不支持多条回源URL改写规则设置同一优先级，且优先级不能输入为空。
-    多条规则下，不同规则中的相同资源内容，CDN按照优先级高的规则执行URL改写。
-    取值为1-100之间的整数，数值越大优先级越高。
+    optional    integer    body    **参数解释：**
+    回源URL改写规则的优先级
+    > 数值越大优先级越高，CDN按照优先级高的规则执行URL改写
+    
+    **约束限制：**
+    - 不支持多条回源URL改写规则设置同一优先级
+    - 优先级不能输入为空
+    
+    **取值范围：**
+    1-1000
+    **默认取值：**
+    不涉及
   --configs.origin_request_url_rewrite.[N].source_url
-    optional    string    body    需要替换的URI。
-    改写后的URI以正斜线（/）开头的URI，不含http(s)://头及域名。
-    长度不超过512个字符。
-    支持通配符\*匹配，如：/test/\*/\*.mp4。
-    匹配方式为“所有文件”时，不支持配置参数。
+    optional    string    body    **参数解释：**
+    需要替换的URI
+    **约束限制：**
+    匹配方式为“所有文件”时，不支持配置参数
+    **取值范围：**
+    - 1-512个字符
+    - 支持通配符\*匹配，如：/test/\*/\*.mp4
+    - 以正斜线（/）开头的URI，不含http(s)://头及域名
+    
+    **默认取值：**
+    不涉及
   --configs.origin_request_url_rewrite.[N].target_url
-    optional    string    body    以正斜线（/）开头的URI，不含http(s)://头及域名。
-    长度不超过256个字符。
-    通配符 * 可通过$n捕获（n=1,2,3...，例如：/newtest/$1/$2.jpg）。
+    optional    string    body    **参数解释：**
+    替换后的URI
+    **约束限制：**
+    **取值范围：**
+    - 1-256个字符
+    - 以正斜线（/）开头的URI，不含http(s)://头及域名
+    
+    > 通配符 * 可通过$n捕获（n=1,2,3...，例如：/newtest/$1/$2.jpg）
+    
+    **默认取值：**
+    不涉及
   --configs.quic.status
     optional    string    body    状态，on：打开，off：关闭。
   --configs.referer.include_empty
@@ -455,7 +828,14 @@
   --configs.referer.value
     optional    string    body    域名或IP地址，以“,”进行分割，域名、IP地址可以混合输入，支持泛域名和带端口的域名。域名、IP地址总数不超过500个，端口取值范围1-65535。
   --configs.remark
-    optional    string    body    给域名添加备注，字符长度范围0-200。
+    optional    string    body    **参数解释：**
+    域名备注信息
+    **约束限制：**
+    不涉及
+    **取值范围：**
+    0-10000个字符
+    **默认取值：**
+    不涉及
   --configs.remote_auth.remote_auth_rules.add_custom_args_rules.[N].key
     optional    string    body    参数,长度支持1-256，由数字0-9、字符a-z、A-Z，及特殊字符._-*#%|+^@?=组成。
   --configs.remote_auth.remote_auth_rules.add_custom_args_rules.[N].type
@@ -504,27 +884,93 @@
   --configs.remote_auth.remote_authentication
     optional    string    body    是否开启远程鉴权(on：开启，off：关闭)。
   --configs.request_limit_rules.[N].limit_rate_after
-    optional    integer    body    限速条件,type=size,limit_rate_after=50表示从传输表示传输50个字节后开始限速且限速值为limit_rate_value，
-    单位byte，取值范围：0-1073741824。
+    optional    integer    body    **参数解释：**
+    限速条件
+    > 例如：type=size，limit_rate_after=50表示从传输50个字节后开始限速且限速值为limit_rate_value
+    
+    **约束限制：**
+    不涉及
+    **取值范围：**
+    0-1073741824，单位：byte
+    **默认取值：**
+    不涉及
   --configs.request_limit_rules.[N].limit_rate_value
-    optional    integer    body    限速值,单位Bps，取值范围 0-104857600。
+    optional    integer    body    **参数解释：**
+    限速值，即达到限速条件后的最大访问速度
+    **约束限制：**
+    不涉及
+    **取值范围：**
+    0-104857600，单位：Bps
+    **默认取值：**
+    不涉及
   --configs.request_limit_rules.[N].limit_time
-    optional    string    body    指明限速的时段，按照每天24小时设置限速时段，格式为：HHMM-HHMM（HH为时，MM为分，时区为UTC+8），多个时段限速时用“,”分隔，最多可配置10个时段，例如：0100-0200,2200-2300。不传或传空时默认值为0000-2400，代表限速对所有时段生效。
+    optional    string    body    **参数解释：**
+    指明限速的时段
+    **约束限制：**
+    - 按照每天24小时设置限速时段，格式为：HHMM-HHMM（HH为时，MM为分，时区为UTC+8）
+    - 多个时段限速时用“,”分隔，例如：0100-0200,2200-2300
+    - 最多可配置10个时段
+    
+    **取值范围：**
+    不涉及
+    **默认取值：**
+    0000-2400
   --configs.request_limit_rules.[N].match_type
-    optional    string    body    匹配类型，all：所有文件，catalog：目录。
+    optional    string    body    **参数解释：**
+    匹配类型
+    **约束限制：**
+    不涉及
+    **取值范围：**
+    - all：所有文件
+    - catalog：目录
+    
+    **默认取值：**
+    不涉及
   --configs.request_limit_rules.[N].match_value
-    optional    string    body    匹配类型值。
-    当match_type为all时传空值，例如：""；
-    当match_type为catalog时传目录地址，以“/”作为首字符,例如："/test"。
-     > 值为catalog的时候必填
+    optional    string    body    **参数解释：**
+    匹配类型值
+    **约束限制：**
+    - 当match_type为all时传空值，例如：""
+    - 当match_type为catalog时传目录地址，以“/”作为首字符,例如："/test"
+    - 值为catalog的时候必填
+    
+    **取值范围：**
+    不涉及
+    **默认取值：**
+    不涉及
   --configs.request_limit_rules.[N].priority
-    optional    integer    body    优先级，值越大，优先级越高,取值范围：1-100。
+    optional    integer    body    **参数解释：**
+    优先级
+    > 数值越大优先级越高
+    
+    **约束限制：**
+    优先级不能相同
+    **取值范围：**
+    1-1000
+    **默认取值：**
+    不涉及
   --configs.request_limit_rules.[N].status
-    optional    string    body    status只支持on，off无效。
-     > request_limit_rules字段置空时代表关闭请求限速功能。
-     > 旧接口中的参数，后续将下线。
+    optional    string    body    **参数解释：**
+    是否开启请求限速
+    - 此为旧接口中的参数，后续将下线
+    
+    **约束限制：**
+    - request_limit_rules字段置空时代表关闭请求限速功能
+    - 只支持on，off无效
+    
+    **取值范围：**
+    on
+    **默认取值：**
+    不涉及
   --configs.request_limit_rules.[N].type
-    optional    string    body    限速方式，当前仅支持按流量大小限速，取值为size。
+    optional    string    body    **参数解释：**
+    限速方式
+    **约束限制：**
+    当前仅支持按流量大小限速，取值为size
+    **取值范围：**
+    不涉及
+    **默认取值：**
+    不涉及
   --configs.request_url_rewrite.[N].condition.match_type
     optional    string    body    **参数解释：**
     匹配类型
@@ -539,9 +985,27 @@
     **默认取值：**
     不涉及
   --configs.request_url_rewrite.[N].condition.match_value
-    optional    string    body    匹配内容。当match_type为catalog时，为目录路径，输入要求以“/”作为首字符，以“,”进行分隔，如/test/folder01,/test/folder02，并且输入的目录路径总数不超过20个。 当match_type为full_path时，为全路径，输入要求以“/”作为首字符，支持匹配指定目录下的具体文件，或者带通配符“\*”的文件，单条全路径缓存规则里仅支持配置一个全路径，如/test/index.html或/test/\*.jpg。
+    optional    string    body    **参数解释：**
+    匹配内容
+    **约束限制：**
+    - 当match_type为catalog时，为目录路径，输入要求以“/”作为首字符，以“,”进行分隔，如/test/folder01,/test/folder02，并且输入的目录路径总数不超过20个
+    - 当match_type为full_path时，为全路径，输入要求以“/”作为首字符，支持匹配指定目录下的具体文件，或者带通配符“\*”的文件，单条全路径缓存规则里仅支持配置一个全路径，如/test/index.html或/test/\*.jpg
+    
+    **取值范围：**
+    不涉及
+    **默认取值：**
+    不涉及
   --configs.request_url_rewrite.[N].condition.priority
-    optional    integer    body    访问URL重写规则的优先级。取值为1-100之间的整数，数值越大优先级越高。优先级设置具有唯一性，不支持多条规则设置同一优先级，且优先级不能为空。
+    optional    integer    body    **参数解释：**
+    访问URL重写规则的优先级
+    > 数值越大优先级越高
+    
+    **约束限制：**
+    不支持多条规则设置同一优先级
+    **取值范围：**
+    1-1000
+    **默认取值：**
+    不涉及
   --configs.request_url_rewrite.[N].execution_mode
     optional    string    body    执行规则：
       - redirect：如果请求的URL匹配了当前规则，该请求将被重定向到目标Path。执行完当前规则后，当存在其他配置规则时，会继续匹配剩余规则。
@@ -556,13 +1020,30 @@
     optional    string    body    重定向URL。重定向后的URL，以正斜线（/）开头，不含http://头及域名，如：/test/index.html。
       - 当匹配类型为全路径时，"\*"可以用“$1”捕获，例如：匹配内容为/test/\*.jpg，重定向URL配置为/newtest/$1.jpg，则用户请求/test/11.jpg时，$1捕获11，重定向后请求的URL为/newtest/11.jpg。
   --configs.service_area
-    optional    string    body    服务区域：
-    - mainland_china：中国大陆；
-    - global：全球；
-    - outside_mainland_china：中国大陆境外。
-     > 暂不支持“中国大陆”与“中国大陆境外”互相直接切换。
+    optional    string    body    **参数解释：**
+    加速域名的服务范围，客户端访问将会调度到服务范围内的CDN节点，可根据用户聚集区域选择合适的范围
+    **约束限制：**
+    - 暂不支持“中国大陆”与“中国大陆境外”互相直接切换
+    - 服务范围修改为中国大陆或全球时，加速域名需要到工信部备案
+    
+    **取值范围：**
+    - mainland_china：中国大陆
+    - global：全球
+    - outside_mainland_china：中国大陆境外
+    
+    **默认取值：**
+    不涉及
   --configs.slice_etag_status
-    optional    string    body    回源是否校验ETag，on：开启，off：关闭。
+    optional    string    body    **参数解释：**
+    回源是否校验ETag，开启此项配置后，当用户再次请求节点已缓存资源时，会将ETag的值加入到判断资源是否过期的逻辑
+    **约束限制：**
+    不涉及
+    **取值范围：**
+    - on: 开启
+    - off: 关闭
+    
+    **默认取值：**
+    不涉及
   --configs.sni.server_name
     optional    string    body    CDN节点回源需要访问的源站域名。如test.example.com。
       > 1. 开启回源SNI时必填。
@@ -570,41 +1051,133 @@
   --configs.sni.status
     optional    string    body    是否开启回源SNI，on：打开，off：关闭。
   --configs.sources.[N].bucket_access_key
-    optional    string    body    第三方对象存储访问密钥。
-     > 源站类型为第三方桶时必填
+    optional    string    body    **参数解释：**
+    第三方对象存储访问密钥ID，即AK
+    **约束限制：**
+    源站类型为第三方桶时必填
+    **取值范围：**
+    不涉及
+    **默认取值：**
+    不涉及
   --configs.sources.[N].bucket_name
-    optional    string    body    第三方对象存储名称。
-     > 源站类型为第三方桶时必填
+    optional    string    body    **参数解释：**
+    第三方对象存储名称
+    **约束限制：**
+    源站类型为第三方桶时必填
+    **取值范围：**
+    不涉及
+    **默认取值：**
+    不涉及
   --configs.sources.[N].bucket_region
-    optional    string    body    第三方对象存储区域。
-     > 源站类型为第三方桶时必填
+    optional    string    body    **参数解释：**
+    第三方对象存储区域
+    **约束限制：**
+    源站类型为第三方桶时必填
+    **取值范围：**
+    不涉及
+    **默认取值：**
+    不涉及
   --configs.sources.[N].bucket_secret_key
-    optional    string    body    第三方对象存储密钥。
-     > 源站类型为第三方桶时必填
+    optional    string    body    **参数解释：**
+    第三方对象存储私密访问密钥，即SK
+    **约束限制：**
+    源站类型为第三方桶时必填
+    **取值范围：**
+    不涉及
+    **默认取值：**
+    不涉及
   --configs.sources.[N].host_name
-    optional    string    body    回源HOST，默认加速域名。
+    optional    string    body    **参数解释：**
+    回源HOST
+    **约束限制：**
+    不涉及
+    **取值范围：**
+    不涉及
+    **默认取值：**
+    加速域名
   --configs.sources.[N].http_port
-    optional    integer    body    HTTP端口，默认80,端口取值取值范围1-65535。
+    optional    integer    body    **参数解释：**
+    HTTP端口
+    **约束限制：**
+    不涉及
+    **取值范围：**
+    1-65535
+    **默认取值：**
+    80
   --configs.sources.[N].https_port
-    optional    integer    body    HTTPS端口，默认443,端口取值取值范围1-65535。
+    optional    integer    body    **参数解释：**
+    HTTPS端口
+    **约束限制：**
+    不涉及
+    **取值范围：**
+    1-65535
+    **默认取值：**
+    443
   --configs.sources.[N].obs_bucket_type
-    optional    string    body    OBS桶类型，源站类型是“OBS桶域名”时需要传该参数，不传默认为“public”。
-      - private: 私有桶（除桶ACL授权外的其他用户无桶的访问权限）。
-      - public: 公有桶（任何用户都可以对桶内对象进行读操作）。
+    optional    string    body    **参数解释：**
+    OBS回源鉴权开关，适用于OBS桶源站场景，如果桶需要带鉴权访问，则需要打开OBS回源鉴权开关。如此，CDN节点回源时会携带鉴权信息，鉴权信息与OBS桶不匹配时，回源失败，避免非授权的请求盗刷流量
+    **约束限制：**
+    源站类型是“OBS桶域名”时需要传该参数
+    **取值范围：**
+    - private: 开启回源鉴权开关
+    - public: 关闭回源鉴权开关
+    
+    **默认取值：**
+    public: 关闭回源鉴权开关
   --configs.sources.[N].obs_web_hosting_status
-    optional    string    body    是否开启OBS静态网站托管，源站类型为obs_bucket时传递，off：关闭，on：开启。
+    optional    string    body    **参数解释：**
+    是否开启静态网站托管功能，如果您的源站是OBS桶域名且配置了静态网站托管，开启该功能后，客户端即可访问静态网站托管页面
+    > 开启该功能后将自动给桶源站地址加上website字段，如果地址中已有website字段，该参数不生效
+    **约束限制：**
+    - 源站类型为obs_bucket时需要传该参数
+    - 只有当源站OBS桶已经开启静态网站托管时，才可开启，否则将导致业务异常
+    
+    **取值范围：**
+    - on: 开启
+    - off: 关闭
+    
+    **默认取值：**
+    不涉及
   --configs.sources.[N].origin_addr
-    optional    string    body    源站IP或者域名。
+    optional    string    body    **参数解释：**
+    源站IP或者域名
+    **约束限制：**
+    不涉及
+    **取值范围：**
+    不涉及
+    **默认取值：**
+    不涉及
   --configs.sources.[N].origin_type
-    optional    string    body    源站类型，
-    - ipaddr：源站IP；
-    - domain：源站域名；
-    - obs_bucket：OBS桶域名；
-    - third_bucket：第三方桶。
+    optional    string    body    **参数解释：**
+    源站类型
+    **约束限制：**
+    不涉及
+    **取值范围：**
+    - ipaddr: 源站IP
+    - domain: 源站域名
+    - obs_bucket: OBS桶域名
+    - third_bucket: 第三方桶，使用该源站类型需要提交工单申请
+    
+    **默认取值：**
+    不涉及
   --configs.sources.[N].priority
-    optional    integer    body    源站优先级，70：主，30：备。
+    optional    integer    body    **参数解释：**
+    源站优先级
+    **约束限制：**
+    不涉及
+    **取值范围：**
+    1-1000
+    **默认取值：**
+    不涉及
   --configs.sources.[N].weight
-    optional    integer    body    权重，取值范围1-100。
+    optional    integer    body    **参数解释：**
+    权重
+    **约束限制：**
+    不涉及
+    **取值范围：**
+    1-100
+    **默认取值：**
+    不涉及
   --configs.url_auth.backup_key
     optional    string    body    鉴权KEY（备）
     由6-32位大小写字母、数字构成。
@@ -620,6 +1193,7 @@
     **约束限制：**
     - 输入多个参数时用“,”分隔，例如“m3u8,mpd”
     - 开启鉴权继承时，该参数必填
+    
     **取值范围：**
     - m3u8
     - mpd
@@ -717,6 +1291,10 @@ hcloud CDN UpdateDomainFullConfig/v2 --skeleton
           "type": "black"
         }
       ],
+      "bandwidth_alarm_strategy": {
+        "status": "string",
+        "value": 0
+      },
       "browser_cache_rules": [
         {
           "cache_type": "ttl",
@@ -737,6 +1315,7 @@ hcloud CDN UpdateDomainFullConfig/v2 --skeleton
           "match_type": "string",
           "match_value": "string",
           "priority": 0,
+          "stale_while_revalidate": "string",
           "ttl": 0,
           "ttl_unit": "string",
           "url_parameter_type": "string",
@@ -749,8 +1328,19 @@ hcloud CDN UpdateDomainFullConfig/v2 --skeleton
       },
       "client_cert": {
         "hosts": "string",
+        "sm_cert_hosts": "string",
+        "sm_trusted_certs": [
+          {
+            "trusted_cert": "string"
+          }
+        ],
         "status": "string",
-        "trusted_cert": "string"
+        "trusted_cert": "string",
+        "trusted_certs": [
+          {
+            "trusted_cert": "string"
+          }
+        ]
       },
       "compress": {
         "compress_max_length": 0,
@@ -777,10 +1367,12 @@ hcloud CDN UpdateDomainFullConfig/v2 --skeleton
         {
           "back_sources": [
             {
+              "host_name": "string",
               "http_port": 0,
               "https_port": 0,
               "ip_or_domain": "string",
               "obs_bucket_type": "string",
+              "origin_protocol": "string",
               "sources_type": "string"
             }
           ],
@@ -868,7 +1460,7 @@ hcloud CDN UpdateDomainFullConfig/v2 --skeleton
       ],
       "origin_request_url_rewrite": [
         {
-          "match_type": "string",
+          "match_type": "all",
           "priority": 1,
           "source_url": "string",
           "target_url": "string"
@@ -923,7 +1515,7 @@ hcloud CDN UpdateDomainFullConfig/v2 --skeleton
           "match_type": "all",
           "match_value": "/test",
           "priority": 50,
-          "status": "on",
+          "status": "string",
           "type": "size"
         }
       ],

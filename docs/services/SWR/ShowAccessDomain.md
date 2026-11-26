@@ -16,7 +16,7 @@
 
 ```text
   --access_domain
-    required    string    path    共享帐号
+    required    string    path    共享账号
   --namespace
     required    string    path    组织名称。小写字母开头，后面跟小写字母、数字、小数点、下划线或中划线（其中下划线最多允许连续两个，小数点、下划线、中划线不能直接相连），小写字母或数字结尾，1-64个字符。
   --repository
@@ -43,7 +43,7 @@ hcloud SWR ShowAccessDomain --cli-profile=profileName --access_domain=value --na
   repository
     string    镜像仓库名称
   access_domain
-    string    共享帐号名
+    string    共享账号名
   permit
     string    权限
   deadline

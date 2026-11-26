@@ -21,8 +21,6 @@
     required    string    path    VPN网关证书ID
   --vgw_id
     required    string    path    VPN网关实例ID
-  --certificate
-    required    string    body    证书
   --certificate.certificate
     optional    string    body    证书内容，国密证书时为签名证书内容
   --certificate.certificate_chain

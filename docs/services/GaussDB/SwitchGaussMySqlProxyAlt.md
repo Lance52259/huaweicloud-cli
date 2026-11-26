@@ -148,12 +148,6 @@ hcloud GaussDB SwitchGaussMySqlProxyAlt --cli-profile=profileName --cli-jsonInpu
 
 ## 响应结构
 
-成功响应（HTTP 200）字段：
-
-```text
-  job_id
-    string    任务ID。
-```
 
 ## 输出示例
 
@@ -162,6 +156,22 @@ hcloud GaussDB SwitchGaussMySqlProxyAlt --cli-profile=profileName --cli-jsonInpu
 ```json
 {
   "job_id": "a4217ac4-12cd-4fb3-acfc-db4a4a1896ea"
+}
+```
+### 错误响应示例（HTTP 400）
+
+```json
+{
+  "error_code": "DBS.200022",
+  "error_msg": "实例不存在"
+}
+```
+### 错误响应示例（HTTP 500）
+
+```json
+{
+  "error_code": "DBS.200022",
+  "error_msg": "实例不存在"
 }
 ```
 

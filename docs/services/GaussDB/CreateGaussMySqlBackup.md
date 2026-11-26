@@ -46,9 +46,9 @@ hcloud GaussDB CreateGaussMySqlBackup --skeleton
 ```json
 {
   "body": {
-    "description": "string",
-    "instance_id": "string",
-    "name": "string"
+    "description": "value",
+    "instance_id": "value",
+    "name": "value"
   },
   "path": {
     "project_id": "value"
@@ -68,31 +68,6 @@ hcloud GaussDB CreateGaussMySqlBackup --cli-profile=profileName --cli-jsonInput=
 
 ## 响应结构
 
-成功响应（HTTP 201）字段：
-
-```text
-  backup.id
-    string    备份ID
-  backup.name
-    string    备份名称。
-  backup.description
-    string    备份描述。
-  backup.begin_time
-    string    备份开始时间，格式为“yyyy-mm-ddThh:mm:ssZ”，其中T指时间字段的开始；Z指时区偏移量。
-  backup.status
-    string    备份状态，取值：
-    - BUILDING：备份中。
-    - COMPLETED：备份完成。
-    - FAILED：备份失败。
-    - AVAILABLE：备份可用。
-  backup.type
-    string    备份类型，取值：
-    - manual：手动全量备份。
-  backup.instance_id
-    string    实例ID。
-  job_id
-    string    任务ID。
-```
 
 ## 输出示例
 
@@ -110,6 +85,22 @@ hcloud GaussDB CreateGaussMySqlBackup --cli-profile=profileName --cli-jsonInput=
     "type": "manual"
   },
   "job_id": "e0fbbfc8-1ac4-4721-b9e9-7dd685c5bdd7"
+}
+```
+### 错误响应示例（HTTP 400）
+
+```json
+{
+  "error_code": "DBS.200022",
+  "error_msg": "实例不存在"
+}
+```
+### 错误响应示例（HTTP 500）
+
+```json
+{
+  "error_code": "DBS.200022",
+  "error_msg": "实例不存在"
 }
 ```
 

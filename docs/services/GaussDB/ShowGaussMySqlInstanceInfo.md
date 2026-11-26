@@ -33,153 +33,6 @@ hcloud GaussDB ShowGaussMySqlInstanceInfo --cli-profile=profileName --project_id
 
 ## 响应结构
 
-成功响应（HTTP 200）字段：
-
-```text
-  instance.id
-    string    实例ID。
-  instance.name
-    string    创建的实例名称。
-  instance.project_id
-    string    租户在某一region下的project ID。
-  instance.status
-    string    实例状态。
-    
-    取值：
-    - 值为“BUILD”，表示实例正在创建。
-    - 值为“ACTIVE”，表示实例正常。
-    - 值为“FAILED”，表示实例创建失败。
-    - 值为“FROZEN”，表示实例冻结。
-    - 值为“MODIFYING”，表示实例正在扩容。
-    - 值为“REBOOTING”，表示实例正在重启。
-    - 值为“RESTORING”，表示实例正在恢复。
-    - 值为“SWITCHOVER”，表示实例正在主备切换。
-    - 值为“MIGRATING”，表示实例正在迁移。
-    - 值为“BACKING UP”，表示实例正在进行备份。
-    - 值为“MODIFYING DATABASE PORT”，表示实例正在修改数据库端口。
-    - 值为“STORAGE FULL”，表示实例磁盘空间满。
-  instance.port
-    string    数据库端口号。
-  instance.alias
-    string    实例备注
-  instance.type
-    string    实例类型，取值为“Cluster”。
-  instance.charge_info.charge_mode
-    string    计费模式。
-  instance.charge_info.order_id
-    string    订单号。
-  instance.node_count
-    integer    节点个数。
-  instance.datastore.type
-    string    数据库引擎，现在只支持gaussdb-mysql。
-  instance.datastore.version
-    string    兼容的开源数据库版本号，返回三位开源版本号。
-  instance.datastore.kernel_version
-    string    数据库内核版本
-  instance.backup_used_space
-    number    备份空间使用大小，单位为GB。
-  instance.created
-    string    创建时间，格式为"yyyy-mm-ddThh:mm:ssZ"。
-    
-    其中，T指某个时间的开始；Z指时区偏移量，例如偏移1个小时显示为+0100。
-    
-    说明：创建时返回值为空，数据库实例创建成功后该值不为空。
-  instance.updated
-    string    更新时间，格式与"created"字段对应格式完全相同。说明：创建时返回值为空，数据库实例创建成功后该值不为空。
-  instance.private_write_ips.[N]
-    array<string>    实例的写内网IP。
-  instance.private_dns_names.[N]
-    array<string>    实例内网域名列表。实例创建成功后，需要手动申请内网域名，否则查询内网域名为空。
-  instance.public_ips
-    string    实例的公网IP。
-  instance.db_user_name
-    string    默认用户名。
-  instance.vpc_id
-    string    虚拟私有云ID。
-  instance.subnet_id
-    string    子网的网络ID信息。
-  instance.security_group_id
-    string    安全组ID。
-  instance.configuration_id
-    string    实例创建的模板ID，或者应用到实例的最新参数组模板ID。
-  instance.backup_strategy.start_time
-    string    自动备份开始时间段。自动备份将在该时间一个小时内触发。
-    
-    取值范围：非空，格式必须为hh:mm-HH:MM且有效，当前时间指UTC时间。
-    
-    1. HH取值必须比hh大1。
-    2. mm和MM取值必须相同，且取值必须为00。
-  instance.backup_strategy.keep_days
-    string    自动备份保留天数，取值范围：1-732
-  instance.nodes.[N].id
-    string    实例ID。
-  instance.nodes.[N].name
-    string    节点名称。
-  instance.nodes.[N].type
-    string    节点类型，master或slave。
-  instance.nodes.[N].status
-    string    节点状态。
-  instance.nodes.[N].port
-    integer    数据库端口号。
-  instance.nodes.[N].private_read_ips.[N]
-    array<string>    节点的读内网地址。
-  instance.nodes.[N].volume.type
-    string    磁盘类型。
-  instance.nodes.[N].volume.used
-    string    已使用磁盘大小，单位GB。
-  instance.nodes.[N].volume.size
-    integer    包周期购买的存储空间大小，单位GB。
-  instance.nodes.[N].az_code
-    string    可用区。
-  instance.nodes.[N].region_code
-    string    实例所在的区域。
-  instance.nodes.[N].created
-    string    创建时间，格式为"yyyy-mm-ddThh:mm:ssZ"。
-    
-    其中，T指某个时间的开始；Z指时区偏移量，例如偏移1个小时显示为+0100。说明：创建时返回值为空，数据库实例创建成功后该值不为空。
-  instance.nodes.[N].updated
-    string    更新时间，格式与"created"字段对应格式完全相同。说明：创建时返回值为空，数据库实例创建成功后该值不为空。
-  instance.nodes.[N].flavor_id
-    string    规格ID。
-  instance.nodes.[N].flavor_ref
-    string    规格码。
-  instance.nodes.[N].max_connections
-    string    允许的最大连接数。
-  instance.nodes.[N].vcpus
-    string    CPU核数。
-  instance.nodes.[N].ram
-    string    内存大小，单位为GB。
-  instance.nodes.[N].need_restart
-    boolean    是否需要重启使修改的参数生效。
-  instance.nodes.[N].priority
-    integer    主备倒换优先级。
-  instance.enterprise_project_id
-    string    企业项目ID。
-  instance.time_zone
-    string    时区。
-  instance.az_mode
-    string    可用区模式，单可用区single或多可用区multi。
-  instance.master_az_code
-    string    主可用区。
-  instance.maintenance_window
-    string    可维护时间窗，为UTC时间。
-  instance.tags.[N].key
-    string    标签键。最大长度36个unicode字符。key不能为空或者空字符串，不能为空格。
-    
-    字符集：A-Z，a-z ，0-9，‘-’，‘_’，UNICODE字符（\u4E00-\u9FFF）。
-  instance.tags.[N].value
-    string    标签值。最大长度43个unicode字符。可以为空字符串。
-    
-    字符集：A-Z，a-z ，0-9，‘.’，‘-’，‘_’，UNICODE字符（\u4E00-\u9FFF）。
-  instance.dedicated_resource_id
-    string    专属资源池ID，只有数据库实例属于专属资源池才会返回该参数。
-  instance.proxies.[N].pool_id
-    string    Proxy实例ID。
-  instance.proxies.[N].name
-    string    Proxy实例名称。
-  instance.proxies.[N].address
-    string    Proxy读写分离地址。
-```
 
 ## 输出示例
 
@@ -291,6 +144,22 @@ hcloud GaussDB ShowGaussMySqlInstanceInfo --cli-profile=profileName --project_id
     "updated": "2022-07-18T14:20:33+0800",
     "vpc_id": "3cedfc54-b105-4652-a4e0-847b11576b58"
   }
+}
+```
+### 错误响应示例（HTTP 400）
+
+```json
+{
+  "error_code": "DBS.200022",
+  "error_msg": "实例不存在"
+}
+```
+### 错误响应示例（HTTP 500）
+
+```json
+{
+  "error_code": "DBS.200022",
+  "error_msg": "实例不存在"
 }
 ```
 

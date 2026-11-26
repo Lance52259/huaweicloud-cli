@@ -60,9 +60,9 @@ hcloud GaussDB CreateClickHouseDatabaseUser --skeleton
     "databases": [
       {}
     ],
-    "dml": 0,
-    "password": "string",
-    "user_name": "string"
+    "dml": 1,
+    "password": "value",
+    "user_name": "value"
   },
   "path": {
     "instance_id": "value",
@@ -83,12 +83,6 @@ hcloud GaussDB CreateClickHouseDatabaseUser --cli-profile=profileName --cli-json
 
 ## 响应结构
 
-成功响应（HTTP 200）字段：
-
-```text
-  result
-    string    请求结果。
-```
 
 ## 输出示例
 

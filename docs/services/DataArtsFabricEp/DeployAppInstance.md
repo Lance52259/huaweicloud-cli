@@ -21,8 +21,6 @@
     required    string    body    endpoint空间id
   --name
     required    string    body    一个App Instance的名称，只能包含中文、字母、数字、下划线、中划线、点、空格
-  --source
-    required    string    body    App信息
   --source.id
     required    string    body    一种资源ID，32~36位的英文、数字、短横组合
   --config.model_instance_config.resource.max

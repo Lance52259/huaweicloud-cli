@@ -4,7 +4,7 @@ This API is used to revoke permissions of a database account.
 
 - Service: RDS (RDS)
 - API Version: v3
-- Request: `DELETE 01 /v3/{{project_id}}/instances/{{instance_id}}/db_privilege`
+- Request: `DELETE /v3/{{project_id}}/instances/{{instance_id}}/db_privilege`
 
 ## Options
 

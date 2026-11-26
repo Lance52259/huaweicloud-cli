@@ -82,72 +82,6 @@ hcloud GaussDB ShowIntelligentKillSessionStatistic --cli-profile=profileName --p
 
 ## 响应结构
 
-成功响应（HTTP 200）字段：
-
-```text
-  statistics.[N].keyword
-    string    **参数解释**：
-    
-    预览智能Kill会话SQL模板关键字。
-    
-    **取值范围**：
-    
-    不涉及。
-  statistics.[N].example_sql_text
-    string    **参数解释**：
-    
-    预览智能Kill会话中的SQL模板命中的首个会话正在执行的SQL语句。
-    
-    **取值范围**：
-    
-    不涉及。
-  statistics.[N].ids.[N]
-    array<integer>    **参数解释**：
-    
-    预览智能Kill会话中的SQL模板命中的会话线程ID列表。
-  statistics.[N].count
-    integer    **参数解释**：
-    
-    预览智能Kill会话中的SQL模板命中的会话个数。
-    
-    **取值范围**：
-    
-    >=0。
-  statistics.[N].total_time
-    number    **参数解释**：
-    
-    预览智能Kill会话中的SQL模板命中的会话总执行时间，单位为秒。
-    
-    **取值范围**：
-    
-    >=0。
-  statistics.[N].avg_time
-    number    **参数解释**：
-    
-    预览智能Kill会话中的SQL模板命中的会话平均执行时间，单位为秒。
-    
-    **取值范围**：
-    
-    >=0。
-  statistics.[N].max_time
-    number    **参数解释**：
-    
-    预览智能Kill会话中的SQL模板命中的会话中最长会话执行时间，单位为秒。
-    
-    **取值范围**：
-    
-    >=0。
-  statistics.[N].strategy
-    string    **参数解释**：
-    
-    预览智能Kill会话中的SQL模板命中Kill会话策略。
-    
-    **取值范围**：
-    
-    - top3_time: 以每组内会话最长的执行时长排序，选择排名前三的组内会话进行Kill。
-    - top3_count: 以每组内会话数量排序，选择排名前三的组内会话进行Kill。
-    - top3_avg_time: 以每组内会话平均执行时长排序，选择排名前三的组内会话进行Kill。
-```
 
 ## 输出示例
 
@@ -187,6 +121,22 @@ hcloud GaussDB ShowIntelligentKillSessionStatistic --cli-profile=profileName --p
       "total_time": 8
     }
   ]
+}
+```
+### 错误响应示例（HTTP 400）
+
+```json
+{
+  "error_code": "DBS.200022",
+  "error_msg": "实例不存在"
+}
+```
+### 错误响应示例（HTTP 500）
+
+```json
+{
+  "error_code": "DBS.200022",
+  "error_msg": "实例不存在"
 }
 ```
 

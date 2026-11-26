@@ -4,7 +4,7 @@ This API is used to roll back ECS specifications modification.
 
 - Service: ECS (ECS)
 - API Version: v2
-- Request: `POST 09 /v2.1/{{project_id}}/servers/{{server_id}}/action`
+- Request: `POST /v2.1/{{project_id}}/servers/{{server_id}}/action`
 
 ## Options
 

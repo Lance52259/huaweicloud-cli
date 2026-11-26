@@ -15,6 +15,8 @@
 ### 操作参数
 
 ```text
+  --X-Sdk-Date
+    required    string    header    AK/SK认证必选，时间格式为：20191115T033655Z
   --extend
     optional    string    body    扩展参数
   --from

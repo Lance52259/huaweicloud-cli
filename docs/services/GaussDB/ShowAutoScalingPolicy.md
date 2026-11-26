@@ -39,29 +39,27 @@ hcloud GaussDB ShowAutoScalingPolicy --cli-profile=profileName --project_id=valu
 成功响应（HTTP 200）字段：
 
 ```text
+  enlarge_threshold
+    integer    扩容阈值（百分比数值），指CPU平均使用率。
   id
     string    自动变配策略ID。
   instance_id
     string    实例ID。
   instance_name
     string    实例名称。
-  status
-    string    自动变配开关状态。
-    
-    取值：
-    
-    - ON：已开启
-    - OFF：已关闭
+  max_flavor
+    string    扩容规格上限。
+  max_read_only_count
+    integer    只读节点数量上限。
+  min_flavor
+    string    缩容规格下限。
+  min_read_only_count
+    integer    只读节点数量下限。
   monitor_cycle
     integer    监测周期（单位：秒）。
     在整个观测窗口期内，若CPU平均使用率大于等于设定值，则在观测窗口结束后，进行扩容。
-  silence_cycle
-    integer    静默周期（单位：秒）。
-    两次自动扩容或自动回缩的最小间隔时间。
-  enlarge_threshold
-    integer    扩容阈值（百分比数值），指CPU平均使用率。
-  max_flavor
-    string    扩容规格上限。
+  read_only_weight
+    integer    只读节点读写分离权重。
   reduce_enabled
     boolean    自动回缩开关状态。
     
@@ -77,12 +75,8 @@ hcloud GaussDB ShowAutoScalingPolicy --cli-profile=profileName --project_id=valu
     **取值范围**：
     
     10-30。
-  min_flavor
-    string    缩容规格下限。
-  silence_start_at
-    string    静默期开始时间（上一次变更结束时间）。
-    
-    格式为"yyyy-mm-ddThh:mm:ssZ"。 其中，T指某个时间的开始；Z指时区偏移量，例如北京时间偏移显示为+0800。
+  scaling_strategy
+    string    -
   scaling_strategy.flavor_switch
     string    扩缩规格开关。
     - ON：开启。
@@ -91,12 +85,20 @@ hcloud GaussDB ShowAutoScalingPolicy --cli-profile=profileName --project_id=valu
     string    增删只读节点开关。
     - ON：开启。
     - OFF：关闭。
-  max_read_only_count
-    integer    只读节点数量上限。
-  min_read_only_count
-    integer    只读节点数量下限。
-  read_only_weight
-    integer    只读节点读写分离权重。
+  silence_cycle
+    integer    静默周期（单位：秒）。
+    两次自动扩容或自动回缩的最小间隔时间。
+  silence_start_at
+    string    静默期开始时间（上一次变更结束时间）。
+    
+    格式为"yyyy-mm-ddThh:mm:ssZ"。 其中，T指某个时间的开始；Z指时区偏移量，例如北京时间偏移显示为+0800。
+  status
+    string    自动变配开关状态。
+    
+    取值：
+    
+    - ON：已开启
+    - OFF：已关闭
 ```
 
 ## 输出示例
@@ -104,7 +106,43 @@ hcloud GaussDB ShowAutoScalingPolicy --cli-profile=profileName --project_id=valu
 ### 成功响应示例（HTTP 200）
 
 ```json
-"string"
+{
+  "enlarge_threshold": 0,
+  "id": "string",
+  "instance_id": "string",
+  "instance_name": "string",
+  "max_flavor": "string",
+  "max_read_only_count": 0,
+  "min_flavor": "string",
+  "min_read_only_count": 0,
+  "monitor_cycle": 0,
+  "read_only_weight": 0,
+  "reduce_enabled": true,
+  "reduce_threshold": 0,
+  "scaling_strategy": {
+    "flavor_switch": "string",
+    "read_only_switch": "string"
+  },
+  "silence_cycle": 0,
+  "silence_start_at": "string",
+  "status": "ON"
+}
+```
+### 错误响应示例（HTTP 400）
+
+```json
+{
+  "error_code": "DBS.200022",
+  "error_msg": "实例不存在"
+}
+```
+### 错误响应示例（HTTP 500）
+
+```json
+{
+  "error_code": "DBS.200022",
+  "error_msg": "实例不存在"
+}
 ```
 
 ## 常见错误码

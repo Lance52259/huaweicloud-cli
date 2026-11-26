@@ -4,7 +4,7 @@
 
 - 云服务：DNS（DNS）
 - 接口版本：v2
-- 请求方式：`GET 02 /v2/{{project_id}}/{{resource_type}}/{{resource_id}}/tags`
+- 请求方式：`GET /v2/{{project_id}}/{{resource_type}}/{{resource_id}}/tags`
 
 ## 参数说明
 

@@ -12,7 +12,7 @@ To view application examples about ECS specifications modification,see [Modifyin
 
 - Service: ECS (ECS)
 - API Version: v2
-- Request: `POST 07 /v2.1/{{project_id}}/servers/{{server_id}}/action`
+- Request: `POST /v2.1/{{project_id}}/servers/{{server_id}}/action`
 
 ## Options
 

@@ -72,6 +72,8 @@ hcloud CSS ShowClusterDetail/v1 --cli-profile=profileName --project_id=value --c
     array<string>    该实例拥有的磁盘对应的资源Id。
   instances.[N].subnetId
     string    当前节点所属子网ID。
+  instances.[N].created
+    string    -
   publicKibanaResp.eipSize
     integer    带宽大小。单位：Mbit/s
   publicKibanaResp.elbWhiteListResp.enableWhiteList

@@ -5,7 +5,7 @@
 
 - 云服务：GES（GES）
 - 接口版本：v1
-- 请求方式：`POST 01 /v1.0/{{project_id}}/graphs/{{graph_id}}/action`
+- 请求方式：`POST /v1.0/{{project_id}}/graphs/{{graph_id}}/action`
 
 ## 参数说明
 

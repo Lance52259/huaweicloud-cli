@@ -5,7 +5,7 @@ This API is used to create a database schema in a specified DB instance.
 
 - Service: RDS (RDS)
 - API Version: v3
-- Request: `POST 02 /v3/{{project_id}}/instances/{{instance_id}}/schema`
+- Request: `POST /v3/{{project_id}}/instances/{{instance_id}}/schema`
 
 ## Options
 

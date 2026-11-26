@@ -128,21 +128,6 @@ hcloud GaussDB ShowRealtimeSessionTaskStatus --cli-profile=profileName --cli-jso
 
 ## 响应结构
 
-成功响应（HTTP 200）字段：
-
-```text
-  status
-    string    **参数解释**：
-    
-    收集全部实时会话信息任务状态。
-    
-    **取值范围**：
-    
-    - running: 运行中。
-    - finished：已完成。
-    - error: 发生错误。
-    - unrecognized：未识别状态。
-```
 
 ## 输出示例
 
@@ -150,6 +135,14 @@ hcloud GaussDB ShowRealtimeSessionTaskStatus --cli-profile=profileName --cli-jso
 
 ```json
 "{\n    \"status\": \"finished\"\n}"
+```
+### 错误响应示例（HTTP 400）
+
+```json
+{
+  "error_code": "DBS.00114000",
+  "error_msg": "系统内部错误"
+}
 ```
 
 ## 常见错误码

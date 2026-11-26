@@ -22,8 +22,6 @@
     required    string    path    IAM Identity Center实例的全局唯一标识符（ID）
   --configuration_type
     required    string    body    配置类型
-  --sso_configuration
-    required    string    body    实例配置信息
   --sso_configuration.allowed_mfa_types.[N]
     optional    array<string>    body    允许的MFA类型
   --sso_configuration.mfa_mode
@@ -32,8 +30,6 @@
     optional    string    body    未注册MFA情况下，可选择的登录行为
   --sso_configuration.no_password_signin_behavior
     optional    string    body    没有密码情况下登录的行为
-  --sso_configuration.session_configuration
-    optional    string    body    会话生效配置
   --sso_configuration.session_configuration.max_authentication_age
     optional    string    body    会话生效时间
 ```

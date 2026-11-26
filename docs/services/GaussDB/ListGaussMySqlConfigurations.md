@@ -35,35 +35,6 @@ hcloud GaussDB ListGaussMySqlConfigurations --cli-profile=profileName --project_
 
 ## 响应结构
 
-成功响应（HTTP 200）字段：
-
-```text
-  configurations.[N].id
-    string    参数组ID。
-  configurations.[N].name
-    string    参数组名称。
-  configurations.[N].description
-    string    参数组描述。
-  configurations.[N].datastore_version_name
-    string    引擎版本。
-  configurations.[N].datastore_name
-    string    引擎名。
-  configurations.[N].created
-    string    创建时间，格式为"yyyy-MM-ddTHH:mm:ssZ"。
-    
-    其中，T指某个时间的开始；Z指时区偏移量，例如偏移1个小时显示为+0100。
-  configurations.[N].updated
-    string    更新时间，格式为"yyyy-MM-ddTHH:mm:ssZ"。
-    
-    其中，T指某个时间的开始；Z指时区偏移量，例如偏移1个小时显示为+0100。
-  configurations.[N].user_defined
-    boolean    是否是用户自定义参数模板：
-    
-    - false，表示为系统默认参数模板。
-    - true，表示为用户自定义参数模板。
-  total_count
-    integer    参数模板的总数。
-```
 
 ## 输出示例
 
@@ -94,6 +65,22 @@ hcloud GaussDB ListGaussMySqlConfigurations --cli-profile=profileName --project_
     }
   ],
   "total_count": 1
+}
+```
+### 错误响应示例（HTTP 400）
+
+```json
+{
+  "error_code": "DBS.200022",
+  "error_msg": "实例不存在"
+}
+```
+### 错误响应示例（HTTP 500）
+
+```json
+{
+  "error_code": "DBS.200022",
+  "error_msg": "实例不存在"
 }
 ```
 

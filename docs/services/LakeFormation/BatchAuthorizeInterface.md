@@ -46,8 +46,12 @@
     optional    string    body    行过滤
   --data_mask
     optional    string    body    列掩码
+  --data_mask_type
+    optional    string    body    data mask type：REDACT修订， HASH哈希加密，PARTIAL_MASK部分掩码，NULLIFY用NULL值替换原值，UNMASKED原样显示，DATA_ONLY_SHOW_YEAR仅显示日期字符串的年份部分，CUSTOM自定义脱敏规则。
   --grant_able_permissions.[N]
     optional    array<string>    body    可传递的权限列表
+  --parameters.{*}
+    optional    string    body    参数。
   --resource.catalogs.[N].databases.[N].datasets.[N].name
     optional    string    body    数据集名称。只能包含中文、字母、数字和_*-特殊字符，且长度为1~256。
   --resource.catalogs.[N].databases.[N].functions.[N].name
@@ -60,6 +64,8 @@
     optional    string    body    是否排除：Include包含,Exclude排除
   --resource.catalogs.[N].databases.[N].tables.[N].name
     optional    string    body    table name
+  --resource.catalogs.[N].models.[N].name
+    optional    string    body    模型名称。只能包含字母、数字、下划线、中划线，且长度为1~256个字符。
   --resource.catalogs.[N].name
     optional    string    body    catalog名
   --resource.uris.[N]
@@ -86,10 +92,14 @@ hcloud LakeFormation BatchAuthorizeInterface --skeleton
     "conditions": "ip=127.0.0.1",
     "data_filter": "c1 \u003c 0",
     "data_mask": "Include:c1,c2:mask",
+    "data_mask_type": "PARTIAL_MASK",
     "effect": true,
     "grant_able_permissions": [
       {}
     ],
+    "parameters": {
+      "{*}": "value"
+    },
     "permissions": [
       {}
     ],
@@ -127,6 +137,11 @@ hcloud LakeFormation BatchAuthorizeInterface --skeleton
                   "name": "tb1"
                 }
               ]
+            }
+          ],
+          "models": [
+            {
+              "name": "model1"
             }
           ],
           "name": "catalog1"
@@ -184,6 +199,8 @@ hcloud LakeFormation BatchAuthorizeInterface --cli-profile=profileName --cli-jso
     string    数据集名称。只能包含中文、字母、数字和_*-特殊字符，且长度为1~256。
   policies.[N].resource.catalogs.[N].name
     string    catalog名
+  policies.[N].resource.catalogs.[N].models.[N].name
+    string    模型名称。只能包含字母、数字、下划线、中划线，且长度为1~256个字符。
   policies.[N].resource.uris.[N]
     array<string>    路径地址
   policies.[N].resource.type
@@ -202,6 +219,12 @@ hcloud LakeFormation BatchAuthorizeInterface --cli-profile=profileName --cli-jso
     string    obligation，义务，当前包含data filter和data mask
   policies.[N].authorization_paths.[N]
     array<string>    路径地址
+  policies.[N].access_policy_type
+    string    权限策略类型：DEFAULT-普通策略、ROW_FILTER-行过滤权限策略、DATA_MASK-列掩码权限策略。
+  policies.[N].obs_access_label
+    string    OBS Access Label, 描述了该条LakeFormation权限
+  policies.[N].parameters.{*}
+    string    参数。
   page_info.current_count
     integer    本次返回的对象个数
   page_info.next_marker

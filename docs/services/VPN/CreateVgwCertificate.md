@@ -19,8 +19,6 @@
     required    string    path    项目ID。若命令中未输入，将根据认证信息获取指定区域的父级项目ID，或使用当前配置项中的cli-project-id
   --vgw_id
     required    string    path    VPN网关实例ID
-  --certificate
-    required    string    body    证书
   --certificate.certificate
     required    string    body    证书内容，国密证书时为签名证书内容
   --certificate.certificate_chain

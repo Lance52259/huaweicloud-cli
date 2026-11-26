@@ -1,6 +1,6 @@
 # ListDataServiceInstanceAccesslogs
 
-This API is used to query the access log list of a data service cluster.
+This API is used to query the access logs of a DataArts DataService cluster.
 
 - Service: DataArtsStudio (DataArtsStudio)
 - API Version: v1

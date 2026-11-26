@@ -19,8 +19,6 @@ See the [global parameters section in README.md](../../README.md#全局参数) f
     required    string    path    Project ID. If not specified, the parent project ID of the specified region will be obtained based on the authentication info, or the cli-project-id in the current profile will be used.
   --test_suite_id
     required    integer    path    Test project ID.
-  --[N]
-    required    object    body    -
   --[N].id
     required    integer    body    id
   --[N].is_quoted

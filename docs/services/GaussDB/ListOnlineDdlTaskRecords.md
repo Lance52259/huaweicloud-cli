@@ -160,110 +160,6 @@ hcloud GaussDB ListOnlineDdlTaskRecords --cli-profile=profileName --cli-jsonInpu
 
 ## 响应结构
 
-成功响应（HTTP 200）字段：
-
-```text
-  records.[N].task_id
-    string    **参数解释**：
-    
-    无锁变更任务记录标识。
-    
-    **取值范围**：
-    
-    不涉及。
-  records.[N].task_content.[N].schema
-    string    **参数解释**：
-    
-    无锁变更的目标数据库。
-    
-    **取值范围**：
-    不涉及。
-  records.[N].task_content.[N].ddl_info.[N].table
-    string    **参数解释**：
-    
-     无锁变更的目标表。
-    
-    **取值范围**：
-     不涉及。
-  records.[N].task_content.[N].ddl_info.[N].sql
-    string    **参数解释**：
-    
-    无锁变更的具体执行SQL。
-    
-    **取值范围**：
-      不涉及。
-  records.[N].created_at
-    integer    **参数解释**：
-    
-    无锁变更任务创建时间，13位毫秒时间戳。
-    
-    **取值范围**：
-    不涉及。
-  records.[N].ended_at
-    integer    **参数解释**：
-    
-    无锁变更任务结束时间，13位毫秒时间戳。
-    
-    **取值范围**：
-    不涉及。
-  records.[N].task_status
-    string    **参数解释**：
-    
-    无锁变更任务执行状态。
-    
-    **取值范围**：
-      - checking：表示正在执行预检查步骤。
-      - check successful： 表示预检查步骤执行成功。
-      - check failed： 表示预检查步骤执行失败。
-      - altering： 表示正在任务正在执行变更步骤。
-      - alter successful： 表示变更步骤执行成功。
-      - alter failed： 表示变更步骤执行失败。
-      - stopping：表示正在执行停止任务步骤。
-      - stop successful： 表示执行停止步骤成功。
-      - stop failed： 表示执行停止步骤失败。
-      - cleaning： 表示正在执行清理临时表步骤。
-      - clean successful： 表示清理临时表步骤执行成功。
-      - clean failed： 表示清理临时表步骤执行失败。
-  records.[N].alter_stage
-    integer    **参数解释**：
-    
-    表示数据库内核层面无锁变更任务运行阶段。
-    
-    **取值范围**：
-    
-     - 0：表示无锁变更任务未开始。
-     - 1：表示无锁变更任务已完成资源初始化。
-     - 2：表示无锁变更任务正在运行。
-     - 3：表示无锁变更任务已完成。
-  records.[N].percentage
-    number    **参数解释**：
-    
-    无锁变更任务百分比进度，1位小数精度。
-    
-    **取值范围**：
-    
-    0.0-100.0。
-  records.[N].error_reason
-    string    **参数解释**：
-    
-    无锁变更任务失败原因，任务执行失败时有返回值。
-    
-    **取值范围**：
-    不涉及。
-  records.[N].temp_table_name
-    string    **参数解释**：
-    
-    无锁变更任务临时表名称，关闭临时表自动清理时有返回值。
-    
-    **取值范围**：
-    不涉及。
-  total_count
-    integer    **参数解释**：
-      无锁变更任务记录总数，整数。
-    
-    **取值范围**：
-      ≥0。
-```
 
 ## 输出示例
 
@@ -295,6 +191,22 @@ hcloud GaussDB ListOnlineDdlTaskRecords --cli-profile=profileName --cli-jsonInpu
     }
   ],
   "total_count": 1
+}
+```
+### 错误响应示例（HTTP 400）
+
+```json
+{
+  "error_code": "DBS.200022",
+  "error_msg": "实例不存在"
+}
+```
+### 错误响应示例（HTTP 500）
+
+```json
+{
+  "error_code": "DBS.200022",
+  "error_msg": "实例不存在"
 }
 ```
 

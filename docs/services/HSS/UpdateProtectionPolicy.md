@@ -45,6 +45,7 @@
     包含两种：
       - Windows : Windows系统
       - Linux : Linux系统
+    
     **默认取值**:
     不涉及
   --policy_id
@@ -83,6 +84,7 @@
     包含两种：
       - alarm_and_isolation ：告警并自动隔离。
       - alarm_only ：仅告警。
+    
     **默认取值**:
     不涉及
   --protection_type
@@ -112,6 +114,7 @@
     包含两种：
       - opened ：开启。
       - closed ：关闭。
+    
     **默认取值**:
     不涉及
   --bait_protection_status
@@ -121,6 +124,7 @@
     不涉及
     **取值范围**:
       - opened ：开启。
+    
     **默认取值**:
     不涉及
   --deploy_mode
@@ -132,6 +136,7 @@
     包含两种：
       - opened ：开启。
       - closed ：关闭。
+    
     **默认取值**:
     closed
   --exclude_directory
@@ -170,6 +175,7 @@
     包含如下2种，暂时只有关闭一种状态，为保留字段。
       - opened ：开启。
       - closed ：关闭。
+    
     **默认取值**:
     不涉及
 ```

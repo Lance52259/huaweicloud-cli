@@ -168,10 +168,10 @@ hcloud GaussDB UpdateServerlessComputeAbilityPolicy --skeleton
 ```json
 {
   "body": {
-    "max_readonly_node_count": 0,
-    "max_vcpus": "string",
-    "min_readonly_node_count": 0,
-    "min_vcpus": "string",
+    "max_readonly_node_count": 1,
+    "max_vcpus": "value",
+    "min_readonly_node_count": 1,
+    "min_vcpus": "value",
     "need_update_nodes_compute_ability": true,
     "scale_out_switch": true
   },
@@ -197,6 +197,22 @@ hcloud GaussDB UpdateServerlessComputeAbilityPolicy --cli-profile=profileName --
 
 ## 输出示例
 
+### 错误响应示例（HTTP 400）
+
+```json
+{
+  "error_code": "DBS.200022",
+  "error_msg": "实例不存在"
+}
+```
+### 错误响应示例（HTTP 500）
+
+```json
+{
+  "error_code": "DBS.200022",
+  "error_msg": "实例不存在"
+}
+```
 
 ## 常见错误码
 

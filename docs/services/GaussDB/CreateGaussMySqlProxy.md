@@ -101,24 +101,24 @@ hcloud GaussDB CreateGaussMySqlProxy --skeleton
 ```json
 {
   "body": {
-    "flavor_ref": "string",
-    "new_node_auto_add_status": "string",
-    "new_node_weight": 0,
-    "node_num": 0,
+    "flavor_ref": "value",
+    "new_node_auto_add_status": "value",
+    "new_node_weight": 1,
+    "node_num": 1,
     "nodes_read_weight": [
       {
-        "id": "string",
-        "weight": 0
+        "id": "value",
+        "weight": 1
       }
     ],
-    "proxy_ip": "string",
-    "proxy_mode": "readwrite",
-    "proxy_name": "string",
+    "proxy_ip": "value",
+    "proxy_mode": "value",
+    "proxy_name": "value",
     "proxy_nodes_az_list": [
       {}
     ],
-    "route_mode": 0,
-    "subnet_id": "string"
+    "route_mode": 1,
+    "subnet_id": "value"
   },
   "path": {
     "instance_id": "value",
@@ -139,12 +139,6 @@ hcloud GaussDB CreateGaussMySqlProxy --cli-profile=profileName --cli-jsonInput=r
 
 ## 响应结构
 
-成功响应（HTTP 201）字段：
-
-```text
-  job_id
-    string    任务ID。
-```
 
 ## 输出示例
 
@@ -153,6 +147,22 @@ hcloud GaussDB CreateGaussMySqlProxy --cli-profile=profileName --cli-jsonInput=r
 ```json
 {
   "job_id": "04efe8e2-9255-44ae-a98b-d87cae411890"
+}
+```
+### 错误响应示例（HTTP 400）
+
+```json
+{
+  "error_code": "DBS.200022",
+  "error_msg": "实例不存在"
+}
+```
+### 错误响应示例（HTTP 500）
+
+```json
+{
+  "error_code": "DBS.200022",
+  "error_msg": "实例不存在"
 }
 ```
 

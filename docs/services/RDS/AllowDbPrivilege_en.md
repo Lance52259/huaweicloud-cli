@@ -5,7 +5,7 @@ This API is used to set permissions of a database account in a specified DB inst
 
 - Service: RDS (RDS)
 - API Version: v3
-- Request: `POST 02 /v3/{{project_id}}/instances/{{instance_id}}/db_privilege`
+- Request: `POST /v3/{{project_id}}/instances/{{instance_id}}/db_privilege`
 
 ## Options
 

@@ -214,33 +214,33 @@ hcloud GaussDB ModifyDataSync --skeleton
 ```json
 {
   "body": {
-    "database_repl_scope": "string",
+    "database_repl_scope": "value",
     "db_configs": [
       {
-        "param_name": "string",
-        "value": "string"
+        "param_name": "value",
+        "value": "value"
       }
     ],
-    "is_instance_level_sync": "string",
-    "is_support_reg_exp": "string",
-    "source_database_name": "string",
-    "source_instance_id": "string",
-    "source_node_id": "string",
+    "is_instance_level_sync": "value",
+    "is_support_reg_exp": "value",
+    "source_database_name": "value",
+    "source_instance_id": "value",
+    "source_node_id": "value",
     "table_repl_config": {
-      "repl_scope": "all",
-      "repl_type": "include_tables",
+      "repl_scope": "value",
+      "repl_type": "value",
       "tables": [
         {}
       ]
     },
     "tables_configs": [
       {
-        "table_config": "string",
-        "table_name": "string"
+        "table_config": "value",
+        "table_name": "value"
       }
     ],
-    "target_database_name": "string",
-    "task_name": "string"
+    "target_database_name": "value",
+    "task_name": "value"
   },
   "path": {
     "instance_id": "value",
@@ -261,54 +261,6 @@ hcloud GaussDB ModifyDataSync --cli-profile=profileName --cli-jsonInput=request.
 
 ## 响应结构
 
-成功响应（HTTP 200）字段：
-
-```text
-  source_database_name
-    string    **参数解释**：
-    
-    TaurusDB数据库名。
-    
-    **取值范围**：
-    
-    长度限制3~1024位，仅支持英文大小写字母、数字以及下划线。
-  target_database_name
-    string    **参数解释**：
-    
-    目标数据库名。
-    
-    **取值范围**：
-    
-    长度限制3~1024位，仅支持英文大小写字母、数字以及下划线。
-  source_db_config_check_results.[N].param_name
-    string    参数名。
-  source_db_config_check_results.[N].value
-    string    参数值。
-  source_db_config_check_results.[N].check_result
-    string    校验结果。
-  tbl_config_check_results.[N].table_name
-    string    表名。
-  tbl_config_check_results.[N].table_config
-    string    表配置项。
-  tbl_config_check_results.[N].check_result
-    string    校验结果。
-  task_name
-    string    **参数解释**：
-    
-    同步任务名称。
-    
-    **取值范围**：
-    
-    长度限制3~128位，仅支持英文大小写字母、数字以及下划线。
-  job_id
-    string    **参数解释**：
-    
-    修改同步配置工作流ID。
-    
-    **取值范围**：
-    
-    不涉及。
-```
 
 ## 输出示例
 

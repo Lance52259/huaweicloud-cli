@@ -140,50 +140,6 @@ hcloud GaussDB ListTaurusDbNodeProcesses --cli-profile=profileName --cli-jsonInp
 
 ## 响应结构
 
-成功响应（HTTP 200）字段：
-
-```text
-  processes.[N].id
-    integer    **参数解释**：
-    
-    用户会话线程ID。
-  processes.[N].user
-    string    **参数解释**：
-    
-    启动用户会话线程的用户。
-  processes.[N].host
-    string    **参数解释**：
-    
-    发送请求的主机和端口。
-  processes.[N].db
-    string    **参数解释**：
-    
-    当前访问的数据库名。
-  processes.[N].command
-    string    **参数解释**：
-    
-    当前执行的命令。
-  processes.[N].time
-    integer    **参数解释**：
-    
-    用户会话线程处于当前状态的持续时间，单位为秒。
-  processes.[N].state
-    string    **参数解释**：
-    
-    正在执行的SQL语句的当前状态。
-  processes.[N].info
-    string    **参数解释**：
-    
-    额外信息，通常是正在执行的语句。
-  total_count
-    integer    **参数解释**：
-    
-    节点中的用户会话线程总数。
-    
-    **取值范围**：
-    
-    ≥0
-```
 
 ## 输出示例
 
@@ -214,6 +170,22 @@ hcloud GaussDB ListTaurusDbNodeProcesses --cli-profile=profileName --cli-jsonInp
     }
   ],
   "total_count": 2
+}
+```
+### 错误响应示例（HTTP 400）
+
+```json
+{
+  "error_code": "DBS.200022",
+  "error_msg": "实例不存在"
+}
+```
+### 错误响应示例（HTTP 500）
+
+```json
+{
+  "error_code": "DBS.200022",
+  "error_msg": "实例不存在"
 }
 ```
 

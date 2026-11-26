@@ -78,46 +78,6 @@ hcloud GaussDB ListStarRocksDataReplicationConfigByDataBase --cli-profile=profil
 
 ## 响应结构
 
-成功响应（HTTP 200）字段：
-
-```text
-  source_instance_id
-    string    TaurusDB实例ID。
-  source_node_id
-    string    TaurusDB节点ID。
-  database_info.database_name
-    string    数据库名称。
-  database_info.db_config_check_results.[N].param_name
-    string    参数名。
-  database_info.db_config_check_results.[N].value
-    string    参数值。
-  database_info.db_config_check_results.[N].check_result
-    string    校验结果。
-  table_infos.[N].table_name
-    string    表名。
-  table_infos.[N].table_config
-    string    表配置项。
-  table_infos.[N].check_result
-    string    校验结果。
-  table_repl_config.repl_type
-    string    表同步类型。include_tables:白名单,exclude_tables:黑名单。
-  table_repl_config.repl_scope
-    string    表同步范围。all:全量同步，part:部分同步。
-  table_repl_config.tables.[N]
-    array<string>    白名单或黑名单的表范围。
-  new_table_repl_config.repl_type
-    string    表同步类型。include_tables:白名单,exclude_tables:黑名单。
-  new_table_repl_config.repl_scope
-    string    表同步范围。all:全量同步，part:部分同步。
-  new_table_repl_config.tables.[N]
-    array<string>    白名单或黑名单的表范围。
-  target_database_name
-    string    目标数据库名。
-  is_tables_change
-    boolean    同步任务表是否变化。
-  last_error_of_alter_table
-    string    最近一次alter table的异常信息。
-```
 
 ## 输出示例
 

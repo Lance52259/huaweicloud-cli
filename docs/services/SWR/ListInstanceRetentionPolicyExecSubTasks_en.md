@@ -85,7 +85,7 @@ Successful response (HTTP 200) fields:
   sub_tasks.[N].id
     integer    Subtask ID
   sub_tasks.[N].job_id
-    integer    Internal task ID
+    string    Internal task ID
   sub_tasks.[N].namespace
     string    Namespace name
   sub_tasks.[N].repository
@@ -112,7 +112,7 @@ Successful response (HTTP 200) fields:
 
 ```json
 {
-  "subtasks": [
+  "sub_tasks": [
     {
       "digest": "sha256:ad6600f44974db05ec31e84d765923bc34ccc654d62dd915ba208b961fe83425",
       "id": 694,
@@ -125,7 +125,7 @@ Successful response (HTTP 200) fields:
       "tag": "with-tools"
     }
   ],
-  "total": 2
+  "total": 1
 }
 ```
 ### Error response example (HTTP 400)

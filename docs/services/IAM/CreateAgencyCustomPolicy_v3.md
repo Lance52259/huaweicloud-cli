@@ -6,7 +6,7 @@
 
 - 云服务：IAM（IAM）
 - 接口版本：v3
-- 请求方式：`POST 01 /v3.0/OS-ROLE/roles`
+- 请求方式：`POST /v3.0/OS-ROLE/roles`
 - 全局服务
 
 ## 参数说明

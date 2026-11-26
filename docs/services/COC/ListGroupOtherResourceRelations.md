@@ -4,7 +4,7 @@
 
 - 云服务：COC（COC）
 - 接口版本：v1
-- 请求方式：`GET 02 /v1/group-resource-relations`
+- 请求方式：`GET /v1/group-resource-relations`
 - 全局服务
 
 ## 参数说明

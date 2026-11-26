@@ -308,6 +308,15 @@ Successful response (HTTP 200) fields:
     alias_prefix: internal alias of the accelerator graphics card
   flavors.[N].os_extra_specs.info:features
     string    Specifications
+  flavors.[N].os_extra_specs.hw:cpu_policy
+    string    Specifies the CPU resource binding policy of the flavor. The ECS specifications determine whether to return the parameter value.
+    
+    dedicated: The value dedicated indicates that CPU resources are exclusively bound.
+  flavors.[N].os_extra_specs.hw:cpu_threads
+    string    Specifies the CPU hyper-threads (threads per core) of the flavor. The ECS specifications determine whether to return the parameter value.
+    
+    1: one thread per core, hyper-threading disabled.
+    2: two threads per core, hyper-threading enabled.
   flavors.[N].attachableQuantity.free_scsi
     integer    Specifies the number of SCSI disks that can be attached.
   flavors.[N].attachableQuantity.free_blk

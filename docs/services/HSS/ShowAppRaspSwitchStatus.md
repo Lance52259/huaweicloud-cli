@@ -61,6 +61,7 @@ hcloud HSS ShowAppRaspSwitchStatus --cli-profile=profileName --project_id=value 
     - app_partially_protected：部分防护。
     - app_all_failed：防护失败。
     - app_uninstall_processing：卸载中。
+    
     **默认取值**:
     不涉及
 ```

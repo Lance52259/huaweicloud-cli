@@ -46,7 +46,7 @@ hcloud GaussDB UpdateProxyPort --skeleton
 ```json
 {
   "body": {
-    "port": 0
+    "port": 1
   },
   "path": {
     "instance_id": "value",
@@ -68,12 +68,6 @@ hcloud GaussDB UpdateProxyPort --cli-profile=profileName --cli-jsonInput=request
 
 ## 响应结构
 
-成功响应（HTTP 200）字段：
-
-```text
-  job_id
-    string    修改proxy端口号的任务ID。
-```
 
 ## 输出示例
 
@@ -82,6 +76,22 @@ hcloud GaussDB UpdateProxyPort --cli-profile=profileName --cli-jsonInput=request
 ```json
 {
   "job_id": "********"
+}
+```
+### 错误响应示例（HTTP 400）
+
+```json
+{
+  "error_code": "DBS.200022",
+  "error_msg": "实例不存在"
+}
+```
+### 错误响应示例（HTTP 500）
+
+```json
+{
+  "error_code": "DBS.200022",
+  "error_msg": "实例不存在"
 }
 ```
 

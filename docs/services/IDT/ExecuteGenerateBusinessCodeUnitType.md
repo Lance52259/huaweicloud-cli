@@ -15,12 +15,14 @@ generateBusinessCode
 ### 操作参数
 
 ```text
+  --appName
+    required    string    path    appName
 ```
 
 ## 请求示例
 
 ```bash
-hcloud IDT ExecuteGenerateBusinessCodeUnitType --cli-profile=profileName
+hcloud IDT ExecuteGenerateBusinessCodeUnitType --cli-profile=profileName --appName=value
 ```
 
 > **Note**：需要通过 `configure set --cli-profile=profileName` 配置好认证、区域等参数；`profileName` 为 `default` 时可省略。

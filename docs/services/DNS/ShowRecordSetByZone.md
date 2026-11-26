@@ -4,7 +4,7 @@
 
 - 云服务：DNS（DNS）
 - 接口版本：v2
-- 请求方式：`GET 03 /v2.1/zones/{{zone_id}}/recordsets`
+- 请求方式：`GET /v2.1/zones/{{zone_id}}/recordsets`
 
 ## 参数说明
 

@@ -25,6 +25,10 @@
     required    string    body    角色名称。只能包含字母、数字和下划线，且长度为1~255个字符。
   --description
     optional    string    body    描述信息。最大长度为4000个字符。
+  --external_role_id
+    optional    string    body    用户端角色id，创建时指定，不可修改。
+  --parameters.{*}
+    optional    string    body    参数。
 ```
 
 ## 请求示例
@@ -45,6 +49,10 @@ hcloud LakeFormation UpdateRole --skeleton
 {
   "body": {
     "description": "string",
+    "external_role_id": "string",
+    "parameters": {
+      "{*}": "value"
+    },
     "role_name": "string"
   },
   "path": {
@@ -82,6 +90,10 @@ hcloud LakeFormation UpdateRole --cli-profile=profileName --cli-jsonInput=reques
     LOCAL 本地用户
     AGENTTENANT 委托
     OTHER 其它
+  external_role_id
+    string    用户端角色id，创建时指定，不可修改。
+  parameters.{*}
+    string    参数。
 ```
 
 ## 输出示例

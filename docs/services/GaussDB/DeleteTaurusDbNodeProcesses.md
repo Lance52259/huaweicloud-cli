@@ -115,18 +115,6 @@ hcloud GaussDB DeleteTaurusDbNodeProcesses --cli-profile=profileName --cli-jsonI
 
 ## 响应结构
 
-成功响应（HTTP 200）字段：
-
-```text
-  processes_killed.[N]
-    array<integer>    **参数解释**：
-    
-    已终止的用户会话线程ID列表。
-  processes_not_found.[N]
-    array<integer>    **参数解释**：
-    
-    不存在的用户会话线程ID列表。
-```
 
 ## 输出示例
 
@@ -139,6 +127,22 @@ hcloud GaussDB DeleteTaurusDbNodeProcesses --cli-profile=profileName --cli-jsonI
     2075426
   ],
   "processes_not_found": []
+}
+```
+### 错误响应示例（HTTP 400）
+
+```json
+{
+  "error_code": "DBS.200022",
+  "error_msg": "实例不存在"
+}
+```
+### 错误响应示例（HTTP 500）
+
+```json
+{
+  "error_code": "DBS.200022",
+  "error_msg": "实例不存在"
 }
 ```
 

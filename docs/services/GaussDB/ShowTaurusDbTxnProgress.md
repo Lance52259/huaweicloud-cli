@@ -141,8 +141,8 @@ hcloud GaussDB ShowTaurusDbTxnProgress --skeleton
 {
   "body": {
     "action": "rollback",
-    "limit": 0,
-    "offset": 0,
+    "limit": 1,
+    "offset": 1,
     "transaction_ids": [
       {}
     ]
@@ -167,45 +167,6 @@ hcloud GaussDB ShowTaurusDbTxnProgress --cli-profile=profileName --cli-jsonInput
 
 ## 响应结构
 
-成功响应（HTTP 200）字段：
-
-```text
-  transactions.[N].trx_id
-    string    **参数解释**：
-    事务的唯一标识。
-    **取值范围**：
-    不涉及。
-  transactions.[N].estimated_remaining_time
-    integer    **参数解释**：
-    预计剩余完成时间（秒）。
-    **取值范围**：
-    ＞0。
-  transactions.[N].trx_mysql_thread_id
-    integer    **参数解释**：
-    用户会话线程ID。
-    **取值范围**：
-    不涉及。
-  transactions.[N].trx_query
-    string    **参数解释**：
-    额外信息，通常是正在执行的语句。
-    **取值范围**：
-    不涉及。
-  transactions.[N].trx_started
-    string    **参数解释**：
-    事务开始时间。
-    **取值范围**：
-    不涉及。
-  transactions.[N].trx_rows_modified
-    integer    **参数解释**：
-    事务修改的行数。
-    **取值范围**：
-    ≥0。
-  total_count
-    integer    **参数解释**：
-    满足查询条件的事务记录总数。
-    **取值范围**：
-    0~100。
-```
 
 ## 输出示例
 
@@ -232,6 +193,22 @@ hcloud GaussDB ShowTaurusDbTxnProgress --cli-profile=profileName --cli-jsonInput
       "trx_started": "2026-04-30T18:05:00Z"
     }
   ]
+}
+```
+### 错误响应示例（HTTP 400）
+
+```json
+{
+  "error_code": "DBS.200022",
+  "error_msg": "实例不存在"
+}
+```
+### 错误响应示例（HTTP 500）
+
+```json
+{
+  "error_code": "DBS.200022",
+  "error_msg": "实例不存在"
 }
 ```
 

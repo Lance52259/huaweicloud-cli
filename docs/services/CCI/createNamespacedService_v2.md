@@ -15,6 +15,8 @@
 ### 操作参数
 
 ```text
+  --namespace
+    required    string    path    object name and auth scope, such as for teams and projects
   --spec.type
     required    string    body    type determines how the Service is exposed. Valid option is LoadBalancer. "LoadBalancer" builds on NodePort and creates an external load-balancer (if supported in the current cloud) which routes to the same endpoints as the clusterIP. - `"LoadBalancer"` means a service will be exposed via an external load balancer (if the cloud provider supports it).
   --apiVersion
@@ -112,6 +114,9 @@ hcloud CCI createNamespacedService/v2 --skeleton
       },
       "type": "LoadBalancer"
     }
+  },
+  "path": {
+    "namespace": "value"
   }
 }
 ```

@@ -33,8 +33,9 @@ See the [global parameters section in README.md](../../README.md#全局参数) f
     **Constraints**
     N/A
     **Range**
-    - Separate multiple domain names with commas (,).
-    - Set this parameter to **all** to cover the operations reports for all domain names under the account.
+    - Multiple domain names must be separated with commas (,).
+    - If this parameter is set to **all**, operations reports are subscribed for all domain names under the account.
+    
     **Default Value**
     N/A
   --emails
@@ -66,6 +67,7 @@ See the [global parameters section in README.md](../../README.md#全局参数) f
     - **0**: daily report
     - **1**: weekly report
     - **2**: monthly report
+    
     **Default Value**
     N/A
   --report_type
@@ -89,6 +91,7 @@ See the [global parameters section in README.md](../../README.md#全局参数) f
     - **11**: popular origin URLs (by the number of requests)
     - **13**: popular user agents (by traffic)
     - **14**: popular user agents (by the number of requests)
+    
     **Default Value**
     N/A
 ```

@@ -22,21 +22,21 @@
   --Dlm-Type
     optional    string    header    数据服务的版本类型，指定SHARED共享版或EXCLUSIVE专享版。
   --api_id
-    required    string    path    api编号。
+    required    string    path    API编号。
   --action
-    required    string    query    api操作。
+    required    string    query    API操作。
   --app_id
-    optional    string    query    app编号(用于判断授权操作app可选的实例)。
+    optional    string    query    APP编号（用于判断授权操作APP可选的实例）。
   --check_debug
-    optional    boolean    query    校验api调试状态。
+    optional    boolean    query    校验API调试状态。
   --check_status
-    optional    boolean    query    校验api状态。
+    optional    boolean    query    校验API状态。
   --limit
     optional    integer    query    limit。
   --offset
     optional    integer    query    offset。
   --show_all
-    optional    boolean    query    全部展示(包括不可执行当前操作的实例)。
+    optional    boolean    query    全部展示（包括不可执行当前操作的实例）。
 ```
 
 ## 请求示例

@@ -15,12 +15,32 @@ See the [global parameters section in README.md](../../README.md#全局参数) f
 ### Operation Parameters
 
 ```text
+  --cluster_id
+    required    string    path    Cluster ID. For details about how to obtain the value, see [How to Obtain Parameters in the API URI](cce_02_0271.xml).
+  --name
+    required    string    path    **Definition** 
+    Release name 
+    **Constraints** 
+    N/A 
+    **Range** 
+    N/A 
+    **Default Value** 
+    N/A
+  --namespace
+    required    string    path    **Definition** 
+    Namespace to which a chart release belongs 
+    **Constraints** 
+    N/A 
+    **Range** 
+    N/A 
+    **Default Value** 
+    N/A
 ```
 
 ## Examples
 
 ```bash
-hcloud CCE ShowReleaseHistory/v3 --cli-profile=profileName
+hcloud CCE ShowReleaseHistory/v3 --cli-profile=profileName --cluster_id=value --name=value --namespace=value
 ```
 
 > **Note**: The authentication, region and other parameters need to be configured via `configure set --cli-profile=profileName`; when the `profileName` is `default`, it can be omitted.

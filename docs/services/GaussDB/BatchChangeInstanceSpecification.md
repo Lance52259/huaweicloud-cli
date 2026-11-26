@@ -108,8 +108,8 @@ hcloud GaussDB BatchChangeInstanceSpecification --skeleton
     "instance_ids": [
       {}
     ],
-    "is_auto_pay": true,
-    "spec_code": "string"
+    "is_auto_pay": "value",
+    "spec_code": "value"
   },
   "path": {
     "project_id": "value"
@@ -132,16 +132,16 @@ hcloud GaussDB BatchChangeInstanceSpecification --cli-profile=profileName --cli-
 成功响应（HTTP 200）字段：
 
 ```text
-  job_ids.[N]
-    array<string>    **参数解释**：
+  job_ids
+    array    **参数解释**：
     
     批量规格变更的任务ID列表，仅变更按需实例时会返回该参数。
     
     **取值范围**：
     
     不涉及。
-  order_ids.[N]
-    array<string>    **参数解释**：
+  order_ids
+    array    **参数解释**：
     
     批量规格变更订单ID列表，仅变更包年/包月实例时会返回该参数。
     
@@ -155,7 +155,30 @@ hcloud GaussDB BatchChangeInstanceSpecification --cli-profile=profileName --cli-
 ### 成功响应示例（HTTP 200）
 
 ```json
-"string"
+{
+  "job_ids": [
+    "string"
+  ],
+  "order_ids": [
+    "string"
+  ]
+}
+```
+### 错误响应示例（HTTP 400）
+
+```json
+{
+  "error_code": "DBS.200022",
+  "error_msg": "实例不存在"
+}
+```
+### 错误响应示例（HTTP 500）
+
+```json
+{
+  "error_code": "DBS.200022",
+  "error_msg": "实例不存在"
+}
 ```
 
 ## 常见错误码

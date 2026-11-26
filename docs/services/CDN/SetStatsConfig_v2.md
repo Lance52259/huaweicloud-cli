@@ -35,6 +35,7 @@
     **取值范围：**
     - domain：域名，对应resource_name需配置为域名
     - account：账号，对应resource_name需配置为账号
+    
     **默认取值：**
     不涉及
   --config_info.ua.enable
@@ -45,6 +46,7 @@
     **取值范围：**
     - true：打开
     - false：关闭
+    
     **默认取值：**
     不涉及
   --config_info.url.enable
@@ -55,6 +57,7 @@
     **取值范围：**
     - true：打开
     - false：关闭
+    
     **默认取值：**
     不涉及
   --config_type
@@ -65,6 +68,7 @@
     **取值范围：**
     - 0：热点统计
     - 1：ces上报
+    
     **默认取值：**
     不涉及
 ```

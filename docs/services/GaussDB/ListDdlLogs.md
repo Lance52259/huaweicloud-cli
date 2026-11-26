@@ -174,84 +174,6 @@ hcloud GaussDB ListDdlLogs --cli-profile=profileName --cli-jsonInput=request.jso
 
 ## 响应结构
 
-成功响应（HTTP 200）字段：
-
-```text
-  ddl_logs.[N].id
-    string    **参数解释**：
-    
-    日志文件ID。
-    
-    **取值范围**：
-    
-    不涉及。
-  ddl_logs.[N].file_name
-    string    **参数解释**：
-    
-    日志文件名称。
-    
-    **取值范围**：
-    
-    不涉及。
-  ddl_logs.[N].file_size
-    integer    **参数解释**：
-    
-    日志文件大小，单位为字节。
-    
-    **取值范围**：
-    
-    不涉及。
-  ddl_logs.[N].create_time
-    string    **参数解释**：
-    
-    日志文件上传的创建时间。
-    
-    **取值范围**：
-    
-    不涉及。
-  ddl_logs.[N].end_time
-    string    **参数解释**：
-    
-    日志文件上传的结束时间。
-    
-    **取值范围**：
-    
-    不涉及。
-  ddl_logs.[N].status
-    string    **参数解释**：
-    
-    日志文件的状态。
-    
-    **取值范围**：
-    
-    - Active：表示正常。
-    - Disable：表示不可用。
-  total_count
-    integer    **参数解释**：
-    
-    总条数。
-    
-    **取值范围**：
-    
-    不涉及。
-  keep_days
-    integer    **参数解释**：
-    
-    日志保留天数。
-    
-    **取值范围**：
-    
-    不涉及。
-  switch_status
-    string    **参数解释**：
-    
-    DDL日志下载开关状态。
-    
-    **取值范围**：
-    
-    - ON，开启。
-    - OFF，关闭。
-```
 
 ## 输出示例
 
@@ -278,6 +200,22 @@ hcloud GaussDB ListDdlLogs --cli-profile=profileName --cli-jsonInput=request.jso
     }
   ],
   "total_count": 2
+}
+```
+### 错误响应示例（HTTP 400）
+
+```json
+{
+  "error_code": "DBS.200022",
+  "error_msg": "实例不存在"
+}
+```
+### 错误响应示例（HTTP 500）
+
+```json
+{
+  "error_code": "DBS.200022",
+  "error_msg": "实例不存在"
 }
 ```
 

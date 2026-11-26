@@ -4,7 +4,7 @@ Creating or deleting a tag for an AS group or AS configuration. Each AS group or
 
 - Service: AS (AS)
 - API Version: v1
-- Request: `POST 01 /autoscaling-api/v1/{{project_id}}/{{resource_type}}/{{resource_id}}/tags/action`
+- Request: `POST /autoscaling-api/v1/{{project_id}}/{{resource_type}}/{{resource_id}}/tags/action`
 
 ## Options
 

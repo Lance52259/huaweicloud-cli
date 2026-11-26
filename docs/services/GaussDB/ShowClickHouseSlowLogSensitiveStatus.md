@@ -36,12 +36,6 @@ hcloud GaussDB ShowClickHouseSlowLogSensitiveStatus --cli-profile=profileName --
 
 ## 响应结构
 
-成功响应（HTTP 200）字段：
-
-```text
-  open_slow_log_switch
-    string    慢日志脱敏开关。
-```
 
 ## 输出示例
 

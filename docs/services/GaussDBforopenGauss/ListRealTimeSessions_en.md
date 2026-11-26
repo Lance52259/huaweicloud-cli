@@ -82,6 +82,17 @@ See the [global parameters section in README.md](../../README.md#全局参数) f
     N/A
     **Default Value**：
     N/A
+  --support_local
+    optional    boolean    body    **Definition**:
+    Whether to display local sessions.
+    **Constraints**:
+    N/A
+    **Range**:
+    - true: Display local sessions.
+    - false: Do not display local sessions.
+    
+    **Default Value**:
+    false
 ```
 
 ## Examples
@@ -107,7 +118,8 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
       "client_ip": "11.10.0.96",
       "database_name": "db1",
       "user_name": "user1"
-    }
+    },
+    "support_local": false
   },
   "path": {
     "instance_id": "value",
@@ -235,6 +247,11 @@ Successful response (HTTP 200) fields:
     string    **Definition**：
     TCP port number that the client uses for communication with the backend (–1 if a Unix socket is used).
     **Range**：
+    N/A
+  sessions.[N].server_port
+    string    **Definition**:
+    TCP port number that the server uses for communication (-1 if a Unix socket is used).
+    **Range**:
     N/A
   sessions.[N].query_id
     string    **Definition**：

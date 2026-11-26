@@ -22,13 +22,13 @@
   --Dlm-Type
     optional    string    header    数据服务的版本类型，指定SHARED共享版或EXCLUSIVE专享版。
   --api_name
-    optional    string    query    api名称。
+    optional    string    query    API名称。
   --limit
-    optional    integer    query    查询条数, 即查询Y条数据。
+    optional    integer    query    查询条数，即查询Y条数据。
   --offset
-    optional    integer    query    查询起始坐标, 即跳过前X条数据。仅支持0或limit的整数倍，不满足则向下取整。
+    optional    integer    query    查询起始坐标，即跳过前X条数据。仅支持0或limit的整数倍，不满足则向下取整。
   --query_type
-    optional    integer    query    查询类型, 0:收到的申请(待审核), 1:收到的申请(已审核), 2:发出的申请(开发), 3:发出的申请(调用)。
+    optional    integer    query    查询类型，0:收到的申请（待审核），1:收到的申请（已审核），2:发出的申请（开发），3:发出的申请（调用）。
 ```
 
 ## 请求示例

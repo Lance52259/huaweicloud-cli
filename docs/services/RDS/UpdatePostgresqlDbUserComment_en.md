@@ -4,7 +4,7 @@ This API is used to modify the remarks of a database account.
 
 - Service: RDS (RDS)
 - API Version: v3
-- Request: `PUT 02 /v3/{{project_id}}/instances/{{instance_id}}/db-users/{{user_name}}/comment`
+- Request: `PUT /v3/{{project_id}}/instances/{{instance_id}}/db-users/{{user_name}}/comment`
 
 ## Options
 

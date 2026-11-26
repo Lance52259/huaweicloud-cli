@@ -109,6 +109,10 @@ Successful response (HTTP 200) fields:
     string    Time when the CVE allowlist was created.
   namespaces.[N].cve_allowlist.update_time
     string    Time when the CVE allowlist was updated.
+  namespaces.[N].tags.[N].key
+    string    Tag key, up to 128 Unicode characters.
+  namespaces.[N].tags.[N].value
+    string    Tag value, up to 255 Unicode characters.
   total
     integer    Total number of namespaces
 ```

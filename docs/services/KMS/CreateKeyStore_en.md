@@ -27,6 +27,60 @@ See the [global parameters section in README.md](../../README.md#全局参数) f
     optional    string    body    ID of the Dedicated HSM cluster. Ensure that no dedicated keystores are created in the current cluster.
   --keystore_type
     optional    string    body    Dedicated keystore cluster type. **1** indicates Dedicated HSM cluster, **2** indicates CDMS cluster, and **0** indicates the original KMS cluster.
+  --proxy_access_key_id
+    optional    string    body    **Definition**
+    (Mandatory) Secret ID for accessing XKS-Proxy. This parameter is supported only by XKS keystores.
+    **Constraints**
+    N/A
+    **Range**
+    N/A
+    **Default Value**
+    N/A
+  --proxy_secret_access_key
+    optional    string    body    **Definition**
+    (Mandatory) Secret key for accessing XKS-Proxy. This parameter is supported only by XKS keystores.
+    **Constraints**
+    N/A
+    **Range**
+    N/A
+    **Default Value**
+    N/A
+  --proxy_uri_endpoint
+    optional    string    body    **Definition**
+    (Optional) XKS-Proxy domain name. This parameter is supported only by XKS keystores.
+    **Constraints**
+    ^https:\/\/[^\s]+
+    **Range**
+    N/A
+    **Default Value**
+    N/A
+  --proxy_uri_path
+    optional    string    body    **Definition**
+    (Mandatory) XKS-Proxy path prefix. This parameter is supported only by XKS keystores.
+    **Constraints**
+    ^\/(?:[a-zA-Z0-9\/_-]{0,127})$
+    **Range**
+    N/A
+    **Default Value**
+    N/A
+  --proxy_vpc_endpoint_service_name
+    optional    string    body    **Definition**
+    (Mandatory) XKS-Proxy endpoint service name. This parameter is supported only by XKS keystores.
+    **Constraints**
+    N/A
+    **Range**
+    N/A
+    **Default Value**
+    N/A
+  --proxy_vpc_endpoint_service_owner
+    optional    string    body    **Definition**
+    (Mandatory) Account to which the endpoint service belongs. This parameter is supported only by XKS keystores.
+    **Constraints**
+    N/A
+    **Range**
+    N/A
+    **Default Value**
+    N/A
 ```
 
 ## Examples
@@ -50,7 +104,13 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
     "hsm_ca_cert": "string",
     "hsm_cluster_id": "string",
     "keystore_alias": "string",
-    "keystore_type": "DEFAULT"
+    "keystore_type": "DEFAULT",
+    "proxy_access_key_id": "string",
+    "proxy_secret_access_key": "string",
+    "proxy_uri_endpoint": "string",
+    "proxy_uri_path": "string",
+    "proxy_vpc_endpoint_service_name": "string",
+    "proxy_vpc_endpoint_service_owner": "string"
   },
   "path": {
     "project_id": "value"

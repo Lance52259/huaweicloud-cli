@@ -177,102 +177,6 @@ hcloud GaussDB ShowInstanceBackups --cli-profile=profileName --cli-jsonInput=req
 
 ## 响应结构
 
-成功响应（HTTP 200）字段：
-
-```text
-  backups.[N].id
-    string    **参数解释**：
-    备份ID。
-    **取值范围**：
-    不涉及。
-  backups.[N].description
-    string    **参数解释**：
-    备份描述。
-    **取值范围**：
-    不涉及。
-  backups.[N].instance_id
-    string    **参数解释**：
-    实例ID。
-    **取值范围**：
-    不涉及。
-  backups.[N].instance_name
-    string    **参数解释**：
-    实例名称。
-    **取值范围**：
-    不涉及。
-  backups.[N].name
-    string    **参数解释**：
-    备份名称。
-    **取值范围**：
-    不涉及。
-  backups.[N].size
-    string    **参数解释**：
-    备份大小。
-    **取值范围**：
-    不涉及。
-  backups.[N].size_unit
-    string    **参数解释**：
-    大小单位（KB）。
-    **取值范围**：
-    不涉及。
-  backups.[N].status
-    string    **参数解释**：
-    备份状态。
-    **取值范围**：
-    - BUILDING：备份中。
-    - COMPLETED：备份完成。
-    - FAILED：备份失败。
-    - DELETING：备份删除中。
-  backups.[N].created
-    string    **参数解释**：
-    创建时间。
-    **取值范围**：
-    不涉及。
-  backups.[N].updated
-    string    **参数解释**：
-    更新时间。
-    **取值范围**：
-    不涉及。
-  backups.[N].backup_type
-    string    **参数解释**：
-    备份类型。
-    **取值范围**：
-    - Db：物理备份。
-    - Snapshot：快照备份。
-  backups.[N].backup_level
-    string    **参数解释**：
-    备份级别。
-    **取值范围**：
-    - 1：一级备份。
-    - 2：二级备份。
-  backups.[N].backup_method
-    string    **参数解释**：
-    备份方法。
-    **取值范围**：
-    - Db：物理备份。
-    - Snapshot：快照备份。
-  backups.[N].use_detail
-    string    **参数解释**：
-    使用详情。
-    **取值范围**：
-    不涉及。
-  backups.[N].time_zone
-    string    **参数解释**：
-    UTC时区。
-    **取值范围**：
-    不涉及。
-  backups.[N].backup_mode
-    string    **参数解释**：
-    备份类型。
-    **取值范围**：
-    - differential：差量备份。
-    - completed：全量备份。
-  total_count
-    string    **参数解释**：
-    总备份数量。
-    **取值范围**：
-    不涉及。
-```
 
 ## 输出示例
 
@@ -300,6 +204,22 @@ hcloud GaussDB ShowInstanceBackups --cli-profile=profileName --cli-jsonInput=req
     }
   ],
   "total_count": "1"
+}
+```
+### 错误响应示例（HTTP 400）
+
+```json
+{
+  "error_code": "DBS.200022",
+  "error_msg": "实例不存在"
+}
+```
+### 错误响应示例（HTTP 500）
+
+```json
+{
+  "error_code": "DBS.200022",
+  "error_msg": "实例不存在"
 }
 ```
 

@@ -4,7 +4,7 @@ This API is used to add tags for a specified BMS in batches.
 
 - Service: BMS (BMS)
 - API Version: v1
-- Request: `POST 01 /v1/{{project_id}}/baremetalservers/{{server_id}}/tags/action`
+- Request: `POST /v1/{{project_id}}/baremetalservers/{{server_id}}/tags/action`
 
 ## Options
 

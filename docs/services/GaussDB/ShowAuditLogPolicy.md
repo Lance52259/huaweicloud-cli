@@ -61,35 +61,6 @@ hcloud GaussDB ShowAuditLogPolicy --cli-profile=profileName --project_id=value -
 
 ## 响应结构
 
-成功响应（HTTP 200）字段：
-
-```text
-  keep_days
-    integer    **参数解释**：
-    
-    审计日志保存天数，0表示关闭审计日志策略。
-    
-    
-    **取值范围**：
-    
-    0~732。
-  audit_types.[N]
-    array<string>    **参数解释**：
-    
-    审计记录的操作类型。空表示不过滤任何操作类型。
-    
-    **取值范围**：
-    
-    动态范围。
-  all_audit_log_action
-    string    **参数解释**：
-    
-    审计记录的操作类型。空表示不过滤任何操作类型。
-    
-    **取值范围**：
-    
-    不涉及
-```
 
 ## 输出示例
 
@@ -103,6 +74,22 @@ hcloud GaussDB ShowAuditLogPolicy --cli-profile=profileName --project_id=value -
     "ALTER"
   ],
   "keep_days": 7
+}
+```
+### 错误响应示例（HTTP 400）
+
+```json
+{
+  "error_code": "DBS.200022",
+  "error_msg": "实例不存在"
+}
+```
+### 错误响应示例（HTTP 500）
+
+```json
+{
+  "error_code": "DBS.200022",
+  "error_msg": "实例不存在"
 }
 ```
 

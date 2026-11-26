@@ -1,1 +1,1 @@
-{"Params":null,"Description":"发送业务面实例告警","Request":{"Scheme":"https","Path":"/v1.0/instance-alarms","Method":"POST","Query":"","Body":null,"HasBodyParams":false,"XApiExplorerAuth":false,"ContentType":""},"GroupId":"84809c6951164a9dcc470e562022ec8c","UpdateTime":0,"CLIVersion":""}
+{"Params":null,"Description":"发送业务面实例告警","Request":{"Scheme":"https","Path":"/v1.0/instance-alarms","Method":"POST","Query":"","Body":null,"HasBodyParams":false,"XApiExplorerAuth":true,"ContentType":""},"GroupId":"84809c6951164a9dcc470e562022ec8c","UpdateTime":0,"CLIVersion":""}

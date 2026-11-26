@@ -19,12 +19,6 @@
 ```text
   --domain_id
     required    string    path    path中租户的账号ID
-  --edge_site
-    required    string    body    边缘小站参数
-  --edge_site.location
-    required    string    body    场地信息
-  --edge_site.location.condition
-    required    string    body    场地条件
   --edge_site.name
     required    string    body    边缘小站名称，最大支持长度为64个字节。只包含中文字符、英文字母（a-z、A-Z）、数字（0-9）、下划线（_）、中划线（-）
   --edge_site.region_id

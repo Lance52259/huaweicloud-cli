@@ -1,6 +1,6 @@
 # ListApisTop
 
-查询api 服务调用topN。
+查询API服务调用TopN。
 
 - 云服务：DataArtsStudio（DataArtsStudio）
 - 接口版本：v1

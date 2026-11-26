@@ -5,7 +5,7 @@ This API is used to query details about database schemas of a specified DB insta
 
 - Service: RDS (RDS)
 - API Version: v3
-- Request: `GET 02 /v3/{{project_id}}/instances/{{instance_id}}/schema/detail`
+- Request: `GET /v3/{{project_id}}/instances/{{instance_id}}/schema/detail`
 
 ## Options
 

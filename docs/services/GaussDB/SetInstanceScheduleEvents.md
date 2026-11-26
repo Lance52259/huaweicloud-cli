@@ -146,7 +146,7 @@ hcloud GaussDB SetInstanceScheduleEvents --skeleton
       "planned_day": "SELECT",
       "start_time": "“00:00”"
     },
-    "operation_type": "string"
+    "operation_type": "value"
   },
   "path": {
     "project_id": "value"
@@ -166,59 +166,6 @@ hcloud GaussDB SetInstanceScheduleEvents --cli-profile=profileName --cli-jsonInp
 
 ## 响应结构
 
-成功响应（HTTP 200）字段：
-
-```text
-  results.[N].event_id
-    string    **参数解释**：
-    
-    事件ID。
-    
-    **取值范围**：
-    
-    只能由英文字母、数字组成，前面为UUID，后缀为ev07，长度为36个字符。
-  results.[N].instance_id
-    string    **参数解释**：
-    
-    实例ID。
-    
-    **取值范围**：
-    
-    只能由英文字母、数字组成，前面为UUID，后缀为in07，长度为36个字符。
-  results.[N].job_id
-    string    **参数解释**：
-    
-    创建数据同步的任务ID。
-    
-    **取值范围**：
-    
-    不涉及。
-  results.[N].success
-    boolean    **参数解释**：
-    
-    是否下发成功。
-    
-    **取值范围**：
-    
-    - true：下发成功。
-    - false：下发失败。
-  results.[N].error_code
-    string    **参数解释**：
-    
-    错误码。
-    
-    **取值范围**：
-    
-    不涉及。
-  results.[N].error_msg
-    string    **参数解释**：
-    
-    错误消息。
-    
-    **取值范围**：
-    
-    不涉及。
-```
 
 ## 输出示例
 
@@ -236,6 +183,22 @@ hcloud GaussDB SetInstanceScheduleEvents --cli-profile=profileName --cli-jsonInp
       "success": true
     }
   ]
+}
+```
+### 错误响应示例（HTTP 400）
+
+```json
+{
+  "error_code": "DBS.200022",
+  "error_msg": "实例不存在"
+}
+```
+### 错误响应示例（HTTP 500）
+
+```json
+{
+  "error_code": "DBS.200022",
+  "error_msg": "实例不存在"
 }
 ```
 

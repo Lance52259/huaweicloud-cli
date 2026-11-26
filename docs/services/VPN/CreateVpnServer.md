@@ -21,8 +21,6 @@
     optional    string    header    幂等性标识
   --p2c_vgw_id
     required    string    path    P2C VPN网关实例ID
-  --vpn_server
-    required    string    body    服务端请求对象
   --vpn_server.client_cidr
     required    string    body    客户端网段
   --vpn_server.local_subnets.[N]

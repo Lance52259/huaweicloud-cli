@@ -1,7 +1,6 @@
 # DeleteServiceCatalog
 
-批量删除服务目录。  
-删除目录的同时会删除其下的所有子目录，不支持删除带有API的目录。
+批量删除服务目录。删除目录的同时会删除其下的所有子目录，不支持删除带有API的目录。
 
 - 云服务：DataArtsStudio（DataArtsStudio）
 - 接口版本：v1

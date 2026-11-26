@@ -1,6 +1,6 @@
 # ShowHostAssetManualCollectStatus
 
-查询单主机资产指纹采集状态。
+单主机资产指纹采集状态
 
 - 云服务：HSS（HSS）
 - 接口版本：v5
@@ -23,6 +23,7 @@
     **约束限制**：
     不涉及
     **取值范围**：
+    包含如下11种：
     - web-app：web应用
     - web-service：web服务
     - web-framework：web框架
@@ -30,16 +31,11 @@
     - midware：中间件
     - database：数据库
     - kernel-module：内核模块
+    - software：软件
+    - account：账户
+    - ai-app：AI应用
+    - ai-tool：AI工具
     
-    **默认取值**：
-    不涉及
-  --host_id
-    required    string    query    **参数解释**：
-    主机ID
-    **约束限制**：
-    不涉及
-    **取值范围**：
-    字符长度1-256位
     **默认取值**：
     不涉及
   --enterprise_project_id
@@ -52,12 +48,21 @@
     字符长度1-256位
     **默认取值**:
     0，表示默认企业项目（default）。
+  --host_id
+    optional    string    query    **参数解释**:
+    服务器的唯一标识ID
+    **约束限制**:
+    不涉及
+    **取值范围**:
+    字符长度1-64位
+    **默认取值**:
+    不涉及
 ```
 
 ## 请求示例
 
 ```bash
-hcloud HSS ShowHostAssetManualCollectStatus --cli-profile=profileName --project_id=value --type=value --host_id=value
+hcloud HSS ShowHostAssetManualCollectStatus --cli-profile=profileName --project_id=value --type=value
 ```
 
 > **Note**：需要通过 `configure set --cli-profile=profileName` 配置好认证、区域等参数；`profileName` 为 `default` 时可省略。

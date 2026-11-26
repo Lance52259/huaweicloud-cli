@@ -43,12 +43,6 @@ See the [global parameters section in README.md](../../README.md#全局参数) f
     - DAY: by day.
     - WEEK: by week.
     - MONTH: by month.
-  --scheduled_type
-    optional    string    body    Cycle Frequency
-    * `FIXED_TIME` - Specified time
-    * `DAY`: by day
-    * `WEEK`: by week
-    * `MONTH` - by month.
   --target_infos.[N].target_id
     optional    string    body    Specifies the object ID.
   --target_infos.[N].target_name
@@ -101,7 +95,7 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
     },
     "scheduled_date": "2022-12-23",
     "scheduled_time": "09:00:00",
-    "scheduled_type": "day",
+    "scheduled_type": "FIXED_TIME",
     "target_infos": [
       {
         "target_id": "",

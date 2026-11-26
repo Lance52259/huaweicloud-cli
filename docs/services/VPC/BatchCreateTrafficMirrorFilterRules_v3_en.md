@@ -145,14 +145,11 @@ Successful response (HTTP 201) fields:
     string    Time when a traffic mirror filter rule is created
   traffic_mirror_filter_rules.[N].updated_at
     string    Time when a traffic mirror filter rule is updated
-  page_info.previous_marker
-    string    First record on the current page
-  page_info.current_count
-    integer    Total number of records on the current page
-  page_info.next_marker
-    string    Last record on the current page. This parameter does not exist if the page is the last one.
   request_id
-    string    Request ID
+    string    **Definition**
+    Request ID.
+    **Range**
+    N/A
 ```
 
 ## Output Examples

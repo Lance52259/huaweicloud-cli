@@ -159,60 +159,6 @@ hcloud GaussDB ListAuditLogs --cli-profile=profileName --cli-jsonInput=request.j
 
 ## 响应结构
 
-成功响应（HTTP 200）字段：
-
-```text
-  audit_logs.[N].id
-    string    **参数解释**：
-    
-    审计日志ID。
-    
-    **取值范围**：
-    
-    不涉及。
-  audit_logs.[N].name
-    string    **参数解释**：
-    
-    审计日志文件名。
-    
-    **取值范围**：
-    
-    不涉及。
-  audit_logs.[N].size
-    integer    **参数解释**：
-    
-    审计日志大小，单位：KB。
-    
-    **取值范围**：
-    
-    不涉及。
-  audit_logs.[N].begin_time
-    string    **参数解释**：
-    
-    审计日志开始时间，格式为“yyyy-mm-ddThh:mm:ssZ”。
-    其中，T指某个时间的开始，Z指时区偏移量，例如北京时间偏移显示为+0800。
-    
-    **取值范围**：
-    
-    不涉及。
-  audit_logs.[N].end_time
-    string    **参数解释**：
-    
-    审计日志结束时间，格式为“yyyy-mm-ddThh:mm:ssZ”。
-    其中，T指某个时间的开始，Z指时区偏移量，例如北京时间偏移显示为+0800。
-    
-    **取值范围**：
-    
-    不涉及。
-  total_count
-    integer    **参数解释**：
-    
-    总记录数。
-    
-    **取值范围**：
-    
-    不小于0。
-```
 
 ## 输出示例
 
@@ -237,6 +183,22 @@ hcloud GaussDB ListAuditLogs --cli-profile=profileName --cli-jsonInput=request.j
     }
   ],
   "total_count": 2
+}
+```
+### 错误响应示例（HTTP 400）
+
+```json
+{
+  "error_code": "DBS.200022",
+  "error_msg": "实例不存在"
+}
+```
+### 错误响应示例（HTTP 500）
+
+```json
+{
+  "error_code": "DBS.200022",
+  "error_msg": "实例不存在"
 }
 ```
 

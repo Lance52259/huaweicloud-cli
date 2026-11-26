@@ -56,6 +56,14 @@ Successful response (HTTP 200) fields:
     boolean    Whether list v3 api is enabled
   enable_image_quota
     boolean    Whether to enable image quotas
+  enable_cosign_signature
+    boolean    Whether the image signature relationship is displayed.
+  enable_enterprise_edition_link
+    boolean    Whether the link to SWR Enterprise Edition is supported. If the value is set to true, the entry to SWR Enterprise Edition is displayed for cross-tenant or cross-region image replication.
+  enable_customize_validity_period
+    boolean    Whether the validity period can be customized.
+  swr_util_download_url
+    string    Download address of the swr-utils client. This parameter is used to display the tool download entry on the frontend.
 ```
 
 ## Output Examples
@@ -63,7 +71,24 @@ Successful response (HTTP 200) fields:
 ### Successful response example (HTTP 200)
 
 ```json
-"string"
+{
+  "enable_authorization_token": false,
+  "enable_cci_service": false,
+  "enable_cosign_signature": true,
+  "enable_customize_validity_period": true,
+  "enable_enterprise_edition_link": false,
+  "enable_experience": false,
+  "enable_hss_service": false,
+  "enable_image_label": false,
+  "enable_image_quota": true,
+  "enable_image_scan": true,
+  "enable_image_sync": true,
+  "enable_list_v3": true,
+  "enable_pipeline": false,
+  "enable_resource": false,
+  "enable_sm3": true,
+  "swr_util_download_url": ""
+}
 ```
 
 ## Common Error Codes

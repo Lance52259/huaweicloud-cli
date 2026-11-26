@@ -15,12 +15,18 @@
 ### 操作参数
 
 ```text
+  --name
+    required    string    path    name of the StatefulSet
+  --namespace
+    required    string    path    object name and auth scope, such as for teams and projects
   --dryRun
     optional    string    query    When present, indicates that modifications should not be persisted. An invalid or unrecognized dryRun directive will result in an error response and no further processing of the request. Valid values are: - All: all dry run stages will be processed
   --gracePeriodSeconds
     optional    integer    query    The duration in seconds before the object should be deleted. Value must be non-negative integer. The value zero indicates delete immediately. If this value is nil, the default grace period for the specified type will be used. Defaults to a per object value if not specified. zero means delete immediately.
   --orphanDependents
     optional    boolean    query    Deprecated: please use the PropagationPolicy, this field will be deprecated in 1.7. Should the dependent objects be orphaned. If true/false, the "orphan" finalizer will be added to/removed from the object's finalizers list. Either this field or PropagationPolicy may be set, but not both.
+  --pretty
+    optional    string    query    If 'true', then the output is pretty printed.
   --propagationPolicy
     optional    string    query    Whether and how garbage collection will be performed. Either this field or OrphanDependents may be set, but not both. The default policy is decided by the existing finalizer set in the metadata.finalizers and the resource-specific default policy. Acceptable values are: 'Orphan' - orphan the dependents; 'Background' - allow the garbage collector to delete the dependents in the background; 'Foreground' - a cascading policy that deletes all dependents in the foreground.
   --apiVersion
@@ -71,10 +77,15 @@ hcloud CCI deleteAppsV1NamespacedStatefulSet/v1 --skeleton
     },
     "propagationPolicy": "string"
   },
+  "path": {
+    "name": "value",
+    "namespace": "value"
+  },
   "query": {
     "dryRun": "value",
     "gracePeriodSeconds": 1,
     "orphanDependents": true,
+    "pretty": "value",
     "propagationPolicy": "value"
   }
 }

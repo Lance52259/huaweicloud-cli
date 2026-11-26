@@ -51,10 +51,10 @@ hcloud GaussDB UpdateClickHouseLtsConfig --skeleton
   "body": {
     "log_configs": [
       {
-        "instance_id": "string",
-        "log_type": "string",
-        "lts_group_id": "string",
-        "lts_stream_id": "string"
+        "instance_id": "value",
+        "log_type": "value",
+        "lts_group_id": "value",
+        "lts_stream_id": "value"
       }
     ]
   },

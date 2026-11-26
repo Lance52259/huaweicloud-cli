@@ -17,8 +17,6 @@ See the [global parameters section in README.md](../../README.md#全局参数) f
 ```text
   --project_id
     required    string    path    Project ID. If not specified, the parent project ID of the specified region will be obtained based on the authentication info, or the cli-project-id in the current profile will be used.
-  --add_sub_resources_param
-    optional    string    body    -
   --add_sub_resources_param.desktop_ids.[N]
     optional    array<string>    body    IDs of yearly/monthly desktops. Common desktop IDs and pooled desktop IDs cannot coexist.
   --add_sub_resources_param.desktop_pool_id
@@ -32,8 +30,6 @@ See the [global parameters section in README.md](../../README.md#全局参数) f
     optional    string    body    Promotion plan ID.
   --add_sub_resources_param.sub_resource_sku
     optional    string    body    Add an appendant resource SKU code.
-  --add_volume_param
-    optional    string    body    -
   --add_volume_param.desktop_ids.[N]
     optional    array<string>    body    IDs of yearly/monthly desktops. Common desktop IDs and pooled desktop IDs cannot coexist.
   --add_volume_param.desktop_pool_disk_id
@@ -63,8 +59,6 @@ See the [global parameters section in README.md](../../README.md#全局参数) f
     optional    integer    body    Time reserved for users to save data during immediate recomposing (unit: minute).
   --change_image_param.desktop_ids.[N]
     optional    array<string>    body    Desktop ID.
-  --change_image_param.desktop_ids.[N]
-    optional    array<string>    body    IDs of yearly/monthly desktops. Common desktop IDs and pooled desktop IDs cannot coexist.
   --change_image_param.desktop_pool_id
     optional    string    body    Desktop pool ID. If both **desktop_pool_id** and **desktop_ids** are set, the value of **desktop_ids** is used. The two parameters cannot be empty at the same time.
   --change_image_param.encrypt_type
@@ -92,8 +86,6 @@ See the [global parameters section in README.md](../../README.md#全局参数) f
     optional    string    body    Message sent to a user when a system disk recomposing task is delivered.
   --change_image_param.promotion_plan_id
     optional    string    body    Promotion plan ID.
-  --delete_sub_resources_param
-    optional    string    body    -
   --delete_sub_resources_param.desktop_ids.[N]
     optional    array<string>    body    IDs of yearly/monthly desktops. Common desktop IDs and pooled desktop IDs cannot coexist.
   --delete_sub_resources_param.desktop_pool_id
@@ -107,8 +99,6 @@ See the [global parameters section in README.md](../../README.md#全局参数) f
     optional    string    body    Promotion plan ID.
   --delete_sub_resources_param.sub_resource_type
     optional    string    body    Type of the appendant resource to be deleted: DESKTOP_SHARER (desktop collaboration resource)
-  --extend_volume_param
-    optional    string    body    -
   --extend_volume_param.desktop_ids.[N]
     optional    array<string>    body    IDs of yearly/monthly desktops. Common desktop IDs and pooled desktop IDs cannot coexist.
   --extend_volume_param.desktop_pool_disk_id
@@ -124,8 +114,6 @@ See the [global parameters section in README.md](../../README.md#全局参数) f
     optional    integer    body    New disk size. The size must be larger than that specified in the current desktop pool template in an entire-pool operation.
   --extend_volume_param.promotion_plan_id
     optional    string    body    Promotion plan ID.
-  --resize_param
-    optional    string    body    -
   --resize_param.desktop_ids.[N]
     optional    array<string>    body    IDs of yearly/monthly desktops. Common desktop IDs and pooled desktop IDs cannot coexist.
   --resize_param.desktop_pool_id

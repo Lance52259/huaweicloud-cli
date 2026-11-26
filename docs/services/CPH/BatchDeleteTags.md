@@ -4,7 +4,7 @@
 
 - 云服务：CPH（CPH）
 - 接口版本：v1
-- 请求方式：`POST 01 /v1/{{project_id}}/{{resource_type}}/{{resource_id}}/tags/action`
+- 请求方式：`POST /v1/{{project_id}}/{{resource_type}}/{{resource_id}}/tags/action`
 
 ## 参数说明
 

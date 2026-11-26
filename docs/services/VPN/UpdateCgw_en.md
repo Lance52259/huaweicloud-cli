@@ -19,10 +19,6 @@ See the [global parameters section in README.md](../../README.md#全局参数) f
     required    string    path    Project ID. If not specified, the parent project ID of the specified region will be obtained based on the authentication info, or the cli-project-id in the current profile will be used.
   --customer_gateway_id
     required    string    path    Specifies a customer gateway ID.
-  --customer_gateway
-    required    string    body    Specifies a customer gateway.
-  --customer_gateway.ca_certificate
-    optional    string    body    Specifies a CA Certificate.
   --customer_gateway.ca_certificate.content
     optional    string    body    Specifies the content in the CA certificate of the customer gateway
   --customer_gateway.ca_certificate.id

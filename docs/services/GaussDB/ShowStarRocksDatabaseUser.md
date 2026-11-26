@@ -72,26 +72,6 @@ hcloud GaussDB ShowStarRocksDatabaseUser --cli-profile=profileName --cli-jsonInp
 
 ## 响应结构
 
-成功响应（HTTP 200）字段：
-
-```text
-  user_details.[N].user_name
-    string    数据库账户名。
-  user_details.[N].data_bases.[N]
-    array<string>    已授权数据库。
-  user_details.[N].dml
-    integer    DML授权。
-    - 0：读写权限
-    - 1：只读权限
-    - 2：只读和设置权限
-    - 3：读写和设置权限
-  user_details.[N].ddl
-    integer    DDL授权。
-    - 0：无DDL权限
-    - 1：有DDL权限
-  total_count
-    integer    数据库账户数量。
-```
 
 ## 输出示例
 

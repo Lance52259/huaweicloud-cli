@@ -4,7 +4,7 @@
 
 - 云服务：DNS（DNS）
 - 接口版本：v2
-- 请求方式：`GET 02 /v2/reverse/floatingips/{{region}}:{{floatingip_id}}`
+- 请求方式：`GET /v2/reverse/floatingips/{{region}}:{{floatingip_id}}`
 
 ## 参数说明
 

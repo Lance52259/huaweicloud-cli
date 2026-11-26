@@ -69,41 +69,6 @@ hcloud GaussDB ListClickHouseDataBaseReplication --cli-profile=profileName --cli
 
 ## 响应结构
 
-成功响应（HTTP 200）字段：
-
-```text
-  total_count
-    integer    查询数据同步任务数。
-  replications.[N].source_database
-    string    源数据库。
-  replications.[N].target_database
-    string    目标数据库。
-  replications.[N].status
-    string    当前状态。
-    取值范围：
-    - normal：正常
-    - abnormal：异常
-  replications.[N].stage
-    string    同步阶段。
-    取值范围：
-    - wait：等待同步
-    - failed：同步失败
-    - incremental：增量同步
-    - full：全量同步
-    - other：其他
-  replications.[N].percentage
-    string    进度百分比。
-  replications.[N].catchup_stage
-    string    追赶阶段。
-    取值范围：
-    - wait：等待同步
-    - failed：同步失败
-    - incremental：增量同步
-    - full：全量同步
-    - other：其他
-  ext_text
-    string    taurus操作表示，重启、规格变更、倒换等。
-```
 
 ## 输出示例
 

@@ -40,6 +40,17 @@ hcloud CDN VerifyDomainOwner/v2 --cli-profile=profileName --domain_name=value
 ```text
   result
     boolean    验证是否通过，true：通过，false：不通过。
+  status
+    string    **参数解释：**
+    域名校验状态，表示当前账号下是否存在该域名
+    **约束限制：**
+    不涉及
+    **取值范围：**
+    - DomainExist: 该域名已存在
+    - DomainNotExist: 该域名不存在
+    
+    **默认取值：**
+    不涉及
 ```
 
 ## 输出示例
@@ -48,7 +59,8 @@ hcloud CDN VerifyDomainOwner/v2 --cli-profile=profileName --domain_name=value
 
 ```json
 {
-  "result": true
+  "result": true,
+  "status": "DomainExist"
 }
 ```
 

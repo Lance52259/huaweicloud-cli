@@ -4,7 +4,7 @@
 
 - 云服务：AS（AS）
 - 接口版本：v1
-- 请求方式：`POST 03 /autoscaling-api/v1/{{project_id}}/scaling_group_instance/{{scaling_group_id}}/action`
+- 请求方式：`POST /autoscaling-api/v1/{{project_id}}/scaling_group_instance/{{scaling_group_id}}/action`
 
 ## 参数说明
 

@@ -24,6 +24,10 @@
 ### 操作参数
 
 ```text
+  --name
+    required    string    path    name of the Deployment
+  --namespace
+    required    string    path    object name and auth scope, such as for teams and projects
   --apiVersion
     optional    string    body    APIVersion defines the versioned schema of this representation of an object. Servers should convert recognized schemas to the latest internal value, and may reject unrecognized values. More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources
   --kind
@@ -1521,6 +1525,10 @@ hcloud CCI replaceNamespacedDeployment/v2 --skeleton
       "unavailableReplicas": 0,
       "updatedReplicas": 0
     }
+  },
+  "path": {
+    "name": "value",
+    "namespace": "value"
   }
 }
 ```

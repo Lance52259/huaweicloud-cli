@@ -7,7 +7,7 @@
 
 - 云服务：DNS（DNS）
 - 接口版本：v2
-- 请求方式：`POST 05 /v2/zones`
+- 请求方式：`POST /v2/zones`
 
 ## 参数说明
 

@@ -4,7 +4,7 @@
 
 - 云服务：EPS（EPS）
 - 接口版本：v1
-- 请求方式：`POST 01 /v1.0/enterprise-projects/{{enterprise_project_id}}/action`
+- 请求方式：`POST /v1.0/enterprise-projects/{{enterprise_project_id}}/action`
 - 全局服务
 
 ## 参数说明

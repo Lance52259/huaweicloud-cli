@@ -52,8 +52,8 @@ hcloud GaussDB ResizeClickHouseFlavor --skeleton
 {
   "body": {
     "delay": true,
-    "flavor_ref": "string",
-    "instance_id": "string"
+    "flavor_ref": "value",
+    "instance_id": "value"
   },
   "path": {
     "instance_id": "value",
@@ -74,12 +74,6 @@ hcloud GaussDB ResizeClickHouseFlavor --cli-profile=profileName --cli-jsonInput=
 
 ## 响应结构
 
-成功响应（HTTP 200）字段：
-
-```text
-  result
-    string    请求结果。
-```
 
 ## 输出示例
 

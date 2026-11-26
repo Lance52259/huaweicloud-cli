@@ -43,12 +43,6 @@
     - DAY：按天。
     - WEEK：按周。
     - MONTH：按月。
-  --scheduled_type
-    optional    string    body    执行周期：
-    * `FIXED_TIME` - 指定时间
-    * `DAY` - 按天
-    * `WEEK` - 按周
-    * `MONTH` - 按月
   --target_infos.[N].target_id
     optional    string    body    对象id。
   --target_infos.[N].target_name
@@ -101,7 +95,7 @@ hcloud WorkspaceApp CreateScheduleTask --skeleton
     },
     "scheduled_date": "2022-12-23",
     "scheduled_time": "09:00:00",
-    "scheduled_type": "day",
+    "scheduled_type": "FIXED_TIME",
     "target_infos": [
       {
         "target_id": "",

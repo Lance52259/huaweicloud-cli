@@ -119,10 +119,10 @@ hcloud GaussDB ModifyBackupVaultLock --skeleton
 ```json
 {
   "body": {
-    "action": "enable",
+    "action": "value",
     "backup_vaultlock_info": {
       "lock_policy": true,
-      "lock_retention_days": 0
+      "lock_retention_days": 1
     }
   },
   "path": {
@@ -144,17 +144,6 @@ hcloud GaussDB ModifyBackupVaultLock --cli-profile=profileName --cli-jsonInput=r
 
 ## 响应结构
 
-成功响应（HTTP 200）字段：
-
-```text
-  result
-    string    **参数解释**：
-    
-    备份合规锁开启或延期状态。
-    
-    **取值范围**：
-    - success：成功。
-```
 
 ## 输出示例
 
@@ -163,6 +152,22 @@ hcloud GaussDB ModifyBackupVaultLock --cli-profile=profileName --cli-jsonInput=r
 ```json
 {
   "result": "success"
+}
+```
+### 错误响应示例（HTTP 400）
+
+```json
+{
+  "error_code": "DBS.200022",
+  "error_msg": "实例不存在"
+}
+```
+### 错误响应示例（HTTP 500）
+
+```json
+{
+  "error_code": "DBS.200022",
+  "error_msg": "实例不存在"
 }
 ```
 

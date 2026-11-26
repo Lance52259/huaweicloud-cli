@@ -53,6 +53,7 @@ HSS服务创建订单订购配额，只支持包周期计费模式。
     **取值范围**：
     - 2 : 月
     - 3 : 年
+    
     **默认取值**:
     不涉及
   --resource_spec_code
@@ -67,6 +68,7 @@ HSS服务创建订单订购配额，只支持包周期计费模式。
     - hss.version.premium ：旗舰版。
     - hss.version.wtp ：网页防篡改版。
     - hss.version.container.enterprise：容器版。
+    
     **默认取值**:
     不涉及
   --subscription_num

@@ -4,7 +4,7 @@ This API is used to batch delete tags from a load balancer.
 
 - Service: ELB (ELB)
 - API Version: v2
-- Request: `POST 01 /v2.0/{{project_id}}/loadbalancers/{{loadbalancer_id}}/tags/action`
+- Request: `POST /v2.0/{{project_id}}/loadbalancers/{{loadbalancer_id}}/tags/action`
 
 ## Options
 

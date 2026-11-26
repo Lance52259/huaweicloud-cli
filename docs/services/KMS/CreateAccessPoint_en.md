@@ -28,7 +28,7 @@ See the [global parameters section in README.md](../../README.md#全局参数) f
     N/A
   --keyspace_id
     required    string    body    **Definition**
-    ID of the trusted key space to which the access point belongs.
+    ID of the key space to which the access point belongs.
     **Constraints**
     The value is in UUID format and must match the regular expression **^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$**.
     **Range**

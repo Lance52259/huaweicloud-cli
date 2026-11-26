@@ -20,9 +20,56 @@ See the [global parameters section in README.md](../../README.md#全局参数) f
   --description
     optional    array<string>    query    Provides supplementary information about the supplementary network interface. Multiple descriptions can be specified for filtering.
     This field can be used to filter supplementary network interfaces.
+  --enable_eip
+    optional    boolean    query    **Definition**
+    Whether to filter a supplementary network interface with an EIP bound. You can use this field to filter supplementary network interfaces. Only one value can be specified for filtering.
+    **Range**
+    - **true**: Supplementary network interfaces with EIPs are filtered.
+    - **false**: Supplementary network interfaces without EIPs are filtered.
+    **Constraints**
+    N/A
+    **Default Value**
+    N/A
+  --enterprise_project_id
+    optional    string    query    **Definition**
+    ID of the enterprise project that a supplementary network interface belongs to. This parameter is used to filter supplementary network interfaces by enterprise project.
+    **Range**
+    - The value is **0** or a string that contains a maximum of 36 bytes in UUID format with hyphens (-). **0** indicates the default enterprise project.
+    - To obtain the supplementary network interfaces associated with all enterprise projects of a user, set this parameter to **all_granted_eps**.
+    **Constraints**
+    N/A
+    **Default Value**
+    N/A
   --id
     optional    array<string>    query    ID of the supplementary network interface. Multiple IDs can be specified for filtering.
     This field can be used to filter out multiple supplementary network interfaces.
+  --instance_id
+    optional    array<string>    query    **Definition**
+    ID of the cloud service instance that a supplementary network interface is attached to, for example, RDS instance ID. You can use this field to filter supplementary network interfaces. Multiple IDs can be specified for filtering.
+    **Range**
+    N/A
+    **Constraints**
+    N/A
+    **Default Value**
+    N/A
+  --instance_type
+    optional    array<string>    query    **Definition**
+    Type of the cloud service instance that a supplementary network interface is attached to, for example, RDS. You can use this field to filter supplementary network interfaces. Multiple instance types can be specified for filtering.
+    **Range**
+    N/A
+    **Constraints**
+    N/A
+    **Default Value**
+    N/A
+  --ipv6_ip_address
+    optional    array<string>    query    **Definition**
+    IPv6 address of a supplementary network interface. You can use this field to filter supplementary network interfaces. Multiple IP addresses can be specified for filtering.
+    **Range**
+    N/A
+    **Constraints**
+    N/A
+    **Default Value**
+    N/A
   --limit
     optional    integer    query    Number of records displayed on each page.
     Value range: 0 to 2000.
@@ -31,15 +78,61 @@ See the [global parameters section in README.md](../../README.md#全局参数) f
     This field can be used to precisely filter supplementary network interfaces.
   --marker
     optional    string    query    Start resource ID of pagination query. If the parameter is left blank, only resources on the first page are queried.
+  --parent_device_id
+    optional    array<string>    query    **Definition**
+    Device ID of the host network interface that a supplementary network interface is attached to. You can use this field to filter supplementary network interfaces. Multiple IDs can be specified for filtering.
+    **Range**
+    N/A
+    **Constraints**
+    N/A
+    **Default Value**
+    N/A
   --parent_id
     optional    array<string>    query    ID of the host network interface to which the supplementary network interface belongs. Multiple IDs can be specified for filtering.
     This field can be used to filter supplementary network interfaces of one or multiple host network interfaces.
   --private_ip_address
     optional    array<string>    query    Private IPv4 address of the supplementary network interface. Multiple IP addresses can be specified for filtering.
     This field can be used to filter out one or multiple supplementary network interfaces.
+  --scope
+    optional    string    query    **Definition**
+    Public network egress information of the site where a supplementary network interface works. You can use this field to filter supplementary network interfaces.
+    **Range**
+    N/A
+    **Constraints**
+    N/A
+    **Default Value**
+    N/A
+  --security_groups
+    optional    array<string>    query    **Definition**
+    ID of the security group that a supplementary network interface is associated with. You can use this field to filter supplementary network interfaces. Multiple IDs can be specified for filtering. [For details about how to obtain the security group ID, see [Querying Security Groups](vpc_apiv3_0011.xml).](tag:hws,hws_hk,hws_test)
+    **Range**
+    N/A
+    **Constraints**
+    N/A
+    **Default Value**
+    N/A
+  --state
+    optional    array<string>    query    **Definition**
+    Status of a supplementary network interface. You can use this field to filter supplementary network interfaces. Multiple statuses can be specified for filtering.
+    **Range**
+    **NORMAL**: Supplementary network interfaces that have been attached to elastic network interfaces will be filtered.
+    **UNBOUND**: Supplementary network interfaces that have not been attached to elastic network interfaces will be filtered.
+    **Constraints**
+    N/A
+    **Default Value**
+    N/A
   --virsubnet_id
     optional    array<string>    query    ID of the virtual subnet to which the supplementary network interface belongs. Multiple IDs can be specified for filtering.
     This field can be used to filter out supplementary network interfaces in one or multiple virtual subnets.
+  --vlan_id
+    optional    array<integer>    query    **Definition**
+    VLAN ID of a supplementary network interface. You can use this field to filter supplementary network interfaces. Multiple VLAN IDs can be specified for filtering.
+    **Range**
+    1 to 4094
+    **Constraints**
+    N/A
+    **Default Value**
+    N/A
   --vpc_id
     optional    array<string>    query    ID of the VPC to which the supplementary network interface belongs. Multiple IDs can be specified for filtering.
     This field can be used to filter out supplementary network interfaces in one or multiple VPCs.
@@ -68,7 +161,18 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
     "description": [
       "value1"
     ],
+    "enable_eip": true,
+    "enterprise_project_id": "value",
     "id": [
+      "value1"
+    ],
+    "instance_id": [
+      "value1"
+    ],
+    "instance_type": [
+      "value1"
+    ],
+    "ipv6_ip_address": [
       "value1"
     ],
     "limit": 1,
@@ -76,13 +180,26 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
       "value1"
     ],
     "marker": "value",
+    "parent_device_id": [
+      "value1"
+    ],
     "parent_id": [
       "value1"
     ],
     "private_ip_address": [
       "value1"
     ],
+    "scope": "value",
+    "security_groups": [
+      "value1"
+    ],
+    "state": [
+      "value1"
+    ],
     "virsubnet_id": [
+      "value1"
+    ],
+    "vlan_id": [
       "value1"
     ],
     "vpc_id": [

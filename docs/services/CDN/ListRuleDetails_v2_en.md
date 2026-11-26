@@ -41,13 +41,28 @@ Successful response (HTTP 200) fields:
 
 ```text
   rules.[N].rule_id
-    string    Rule ID.
+    string    **Definition**
+    Rule ID.
+    **Constraints**
+    N/A
+    **Range**
+    N/A
   rules.[N].name
-    string    Rule name.
+    string    **Definition**
+    Rule name.
+    **Constraints**
+    N/A
+    **Range**
+    N/A
   rules.[N].status
     string    Rule status. The value can be on (enabled) or off (disabled).
   rules.[N].priority
-    integer    Rule priority. A larger value indicates a higher priority.
+    integer    **Definition**
+    Rule priority. A larger value indicates a higher priority.
+    **Constraints**
+    N/A
+    **Range**
+    1 to 1000
   rules.[N].conditions.match.logic
     string    **Definition**
     Logical operator.
@@ -400,16 +415,42 @@ Successful response (HTTP 200) fields:
     
     **Default Value**
     off
+  rules.[N].actions.[N].request_url_rewrite.rewrite_type
+    string    **Definition**
+    Rewrite method.
+    **Constraints**
+    - The **regex** option is a controlled feature and is available only to whitelisted users.
+    
+    **Range**
+    - **simple**: exact
+    - **regex**: regular expression
+    
+    **Default Value**
+    **simple**: exact
+  rules.[N].actions.[N].request_url_rewrite.source_url
+    string    **Definition**
+    URI to rewrite.
+    **Constraints**
+    - This parameter is mandatory when **rewrite_type** is set to **wildcard** or **regex**.
+    - If **rewrite_type** is set to **regex**, the value must start with ^/, for example, ^/test.
+    
+    **Range**
+    - The value can contain 1 to 512 characters.
+    - Wildcards (\*) are supported, for example, **/test/\*/\*.mp4**.
+    - A URI must start with a slash (/) and cannot contain **http://**, **https://**, or the domain name.
+    
+    **Default Value**
+    N/A
   rules.[N].actions.[N].request_url_rewrite.redirect_status_code
     integer    **Definition**
     Redirection status code.
     **Constraints**
     N/A
     **Range**
-    - 301
-    - 302
-    - 303
-    - 307
+    - **301**: The resource is moved permanently.
+    - **302**: This page is temporarily unavailable for unforeseen reasons.
+    - **303**: This status code is used to redirect after a PUT or POST request, so that refreshing the result page does not re-trigger the operation.
+    - **307**: This page is temporarily unavailable for unforeseen reasons.
     
     **Default Value**
     N/A
@@ -417,8 +458,9 @@ Successful response (HTTP 200) fields:
     string    **Definition**
     Redirection URL.
     **Constraints**
-    - A target URL starts with a slash (/) and does not contain http://, https://, or the domain name. Example: /test/index.html.
-    - When the match type is set to full path, the wildcard (*) can be captured by $1. For example, if the content is /test/*.jpg and the redirection URL is /newtest/$1.jpg, when a user requests /test/11.jpg, $1 is replaced by 11, so the requested URL after redirection is /newtest/11.jpg.
+    - A target URL starts with a slash (/) and does not contain **http://**, **https://**, or the domain name. Example: **/test/index.html**.
+    - When the match type is set to full path, the wildcard (\*) can be captured by **$1**. For example, if the content is **/test/\*.jpg** and the redirection URL is **/newtest/$1.jpg**, when a user requests **/test/11.jpg**, **$1** is replaced by **11**, so the requested URL after redirection is **/newtest/11.jpg**.
+    
     **Range**
     N/A
     **Default Value**
@@ -445,6 +487,17 @@ Successful response (HTTP 200) fields:
     
     **Default Value**
     N/A
+  rules.[N].actions.[N].request_url_rewrite.inherit_param
+    string    **Definition**
+    Whether the redirection URL carries request parameters.
+    **Constraints**
+    N/A
+    **Range**
+    - **on**: carried
+    - **off**: not carried
+    
+    **Default Value**
+    **on**: carried
   rules.[N].actions.[N].browser_cache_rule.cache_type
     string    **Definition**
     Cache effective type.
@@ -461,8 +514,9 @@ Successful response (HTTP 200) fields:
     integer    **Definition**
     Cache TTL.
     **Constraints**
-    - Up to 365 days.
-    - Mandatory when the cache effective type is set to ttl.
+    - The maximum cache TTL is 365 days.
+    - This parameter is mandatory when the cache effective type is set to **ttl**.
+    
     **Range**
     N/A
     **Default Value**

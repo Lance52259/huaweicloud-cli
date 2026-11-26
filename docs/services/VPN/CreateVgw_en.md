@@ -17,8 +17,6 @@ See the [global parameters section in README.md](../../README.md#全局参数) f
 ```text
   --project_id
     required    string    path    Project ID. If not specified, the parent project ID of the specified region will be obtained based on the authentication info, or the cli-project-id in the current profile will be used.
-  --vpn_gateway
-    required    string    body    Specifies the vpn gateway.
   --vpn_gateway.access_private_ip_1
     optional    string    body    Specifies private IP address 1 of a private VPN gateway. Set this parameter if a private VPN gateway needs to use specified IP addresses. In active/standby gateway mode, the specified IP address is the active IP address. In active-active gateway mode, the specified IP address is active IP address 1.
   --vpn_gateway.access_private_ip_2
@@ -35,8 +33,6 @@ See the [global parameters section in README.md](../../README.md#全局参数) f
     optional    integer    body    Specifies the BGP AS number.
   --vpn_gateway.connect_subnet
     optional    string    body    Specifies the ID of the VPC subnet used by the VPN gateway.
-  --vpn_gateway.eip1
-    optional    string    body    Specifies dual-active VPN gateway indicates the use of the first EIP, while the active/standby mode gateway indicates the primary EIP.
   --vpn_gateway.eip1.bandwidth_id
     optional    string    body    Specifies the bandwidth ID. When creating an EIP, you can specify an existing shared bandwidth.
      Value range: shared (whole) bandwidth ID
@@ -73,8 +69,6 @@ See the [global parameters section in README.md](../../README.md#全局参数) f
      LA-Lima1: 5_bgp
      LA-Santiago2: 5_bgp
     The configured value must be supported by the system.
-  --vpn_gateway.eip2
-    optional    string    body    Specifies dual-active VPN gateway indicates the use of the first EIP, while the active/standby mode gateway indicates the utilized EIP.
   --vpn_gateway.eip2.bandwidth_id
     optional    string    body    Specifies the bandwidth ID. When creating an EIP, you can specify an existing shared bandwidth.
      Value range: shared (whole) bandwidth ID

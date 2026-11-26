@@ -109,6 +109,10 @@ hcloud SWR ListInstanceNamespaces --cli-profile=profileName --cli-jsonInput=requ
     string    漏洞白名单的创建时间
   namespaces.[N].cve_allowlist.update_time
     string    漏洞白名单的更新时间
+  namespaces.[N].tags.[N].key
+    string    标签键，最大长度128个unicode字符。
+  namespaces.[N].tags.[N].value
+    string    标签值，每个值最大长度255个unicode字符。
   total
     integer    命名空间总数
 ```

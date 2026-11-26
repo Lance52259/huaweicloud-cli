@@ -35,16 +35,6 @@ hcloud GaussDB ListProjectTags --cli-profile=profileName --project_id=value
 
 ## 响应结构
 
-成功响应（HTTP 200）字段：
-
-```text
-  total_count
-    integer    总记录数。
-  tags.[N].key
-    string    标签键。
-  tags.[N].values.[N]
-    array<string>    标签值。
-```
 
 ## 输出示例
 
@@ -69,6 +59,22 @@ hcloud GaussDB ListProjectTags --cli-profile=profileName --project_id=value
     }
   ],
   "total_count": 2
+}
+```
+### 错误响应示例（HTTP 400）
+
+```json
+{
+  "error_code": "DBS.200022",
+  "error_msg": "实例不存在"
+}
+```
+### 错误响应示例（HTTP 500）
+
+```json
+{
+  "error_code": "DBS.200022",
+  "error_msg": "实例不存在"
 }
 ```
 
