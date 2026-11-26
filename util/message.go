@@ -56,6 +56,8 @@ func initMsg() {
 	paramDictEN()
 	requestDictCN()
 	requestDictEN()
+	constraintDictCN()
+	constraintDictEN()
 	secureDictCN()
 	secureDictEN()
 	skeletonDictCN()

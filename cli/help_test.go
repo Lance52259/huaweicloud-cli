@@ -202,33 +202,36 @@ func TestGetRequired(t *testing.T) {
 }
 
 func TestGetConstraints(t *testing.T) {
+	oldLang := util.MsgLang
+	util.MsgLang = util.LangEn
+	defer func() { util.MsgLang = oldLang }()
 	// string: 长度/Pattern/EnumValue;不输出数值约束(避免元数据默认 0 误判)
 	param := common.InnerParam{ParamType: string(model.StringType)}
 	assert.Equal(t, util.NullString, getConstraints(param))
 
 	param.MinLength = 12
 	param.MaxLength = 12
-	assert.Equal(t, " MinLength:12 MaxLength:12", getConstraints(param))
+	assert.Equal(t, " Value constraints: MinLength:12 MaxLength:12", getConstraints(param))
 
 	param.Pattern = "^d-[0-9a-f]{10}$"
-	assert.Equal(t, " MinLength:12 MaxLength:12 Pattern:^d-[0-9a-f]{10}$", getConstraints(param))
+	assert.Equal(t, " Value constraints: MinLength:12 MaxLength:12 Pattern:^d-[0-9a-f]{10}$", getConstraints(param))
 
 	param = common.InnerParam{ParamType: string(model.StringType), Pattern: "^d-[0-9a-f]{10}$"}
-	assert.Equal(t, " Pattern:^d-[0-9a-f]{10}$", getConstraints(param))
+	assert.Equal(t, " Value constraints: Pattern:^d-[0-9a-f]{10}$", getConstraints(param))
 
 	param = common.InnerParam{ParamType: string(model.StringType),
 		EnumValue: []interface{}{"prePaid", "postPaid"}}
-	assert.Equal(t, " EnumValue:[prePaid|postPaid]", getConstraints(param))
+	assert.Equal(t, " Value constraints: EnumValue:[prePaid|postPaid]", getConstraints(param))
 
 	// string: 有EnumValue时不输出MinLength/MaxLength/Pattern(与check.go校验一致:有enum直接return)
 	param = common.InnerParam{ParamType: string(model.StringType),
 		MinLength: 12, MaxLength: 32, Pattern: "^test$",
 		EnumValue: []interface{}{"prePaid", "postPaid"}}
-	assert.Equal(t, " EnumValue:[prePaid|postPaid]", getConstraints(param))
+	assert.Equal(t, " Value constraints: EnumValue:[prePaid|postPaid]", getConstraints(param))
 
 	// integer/number/float: 范围/EnumValue
 	param = common.InnerParam{ParamType: string(model.IntegerType), Minimum: 0, Maximum: 100}
-	assert.Equal(t, " Minimum:0 Maximum:100", getConstraints(param))
+	assert.Equal(t, " Value constraints: Minimum:0 Maximum:100", getConstraints(param))
 
 	// integer/number/float: 转换工具填充的未定义哨兵值不输出
 	param = common.InnerParam{ParamType: string(model.IntegerType),
@@ -247,46 +250,58 @@ func TestGetConstraints(t *testing.T) {
 	param = common.InnerParam{ParamType: string(model.IntegerType),
 		Minimum: 0, Maximum: 100,
 		EnumValue: []interface{}{"1", "2", "3"}}
-	assert.Equal(t, " EnumValue:[1|2|3]", getConstraints(param))
+	assert.Equal(t, " Value constraints: EnumValue:[1|2|3]", getConstraints(param))
 
 	// array<string>: MinItems/MaxItems + 内层MinLength/MaxLength/EnumValue
 	param = common.InnerParam{ParamType: string(model.ArrayStringType), MinItems: 1, MaxItems: 10}
-	assert.Equal(t, " MinItems:1 MaxItems:10", getConstraints(param))
+	assert.Equal(t, " Value constraints: MinItems:1 MaxItems:10", getConstraints(param))
 
 	param = common.InnerParam{ParamType: string(model.ArrayStringType),
 		MinItems: 1, MaxItems: 10, MinLength: 32, MaxLength: 32}
-	assert.Equal(t, " MinItems:1 MaxItems:10 MinLength:32 MaxLength:32", getConstraints(param))
+	assert.Equal(t, " Value constraints: MinItems:1 MaxItems:10 MinLength:32 MaxLength:32", getConstraints(param))
 
 	param = common.InnerParam{ParamType: string(model.ArrayStringType),
 		MinItems: 1, MaxItems: 10,
 		EnumValue: []interface{}{"assume_role"}}
-	assert.Equal(t, " MinItems:1 MaxItems:10 EnumValue:[assume_role]", getConstraints(param))
+	assert.Equal(t, " Value constraints: MinItems:1 MaxItems:10 EnumValue:[assume_role]", getConstraints(param))
 
 	// array<string>: 有EnumValue时不输出内层MinLength/MaxLength(与check.go校验一致)
 	param = common.InnerParam{ParamType: string(model.ArrayStringType),
 		MinItems: 1, MaxItems: 10, MinLength: 32, MaxLength: 32,
 		EnumValue: []interface{}{"assume_role"}}
-	assert.Equal(t, " MinItems:1 MaxItems:10 EnumValue:[assume_role]", getConstraints(param))
+	assert.Equal(t, " Value constraints: MinItems:1 MaxItems:10 EnumValue:[assume_role]", getConstraints(param))
 
 	// array<integer>: MinItems/MaxItems + 内层Minimum/Maximum/EnumValue
 	param = common.InnerParam{ParamType: string(model.ArrayType) + "<integer>",
 		MinItems: 1, MaxItems: 10, Minimum: 1, Maximum: 100}
-	assert.Equal(t, " MinItems:1 MaxItems:10 Minimum:1 Maximum:100", getConstraints(param))
+	assert.Equal(t, " Value constraints: MinItems:1 MaxItems:10 Minimum:1 Maximum:100", getConstraints(param))
 
 	param = common.InnerParam{ParamType: string(model.ArrayType) + "<integer>",
 		MinItems: 1, MaxItems: 10,
 		EnumValue: []interface{}{"1", "2"}}
-	assert.Equal(t, " MinItems:1 MaxItems:10 EnumValue:[1|2]", getConstraints(param))
+	assert.Equal(t, " Value constraints: MinItems:1 MaxItems:10 EnumValue:[1|2]", getConstraints(param))
 
 	// array<integer>: 有EnumValue时不输出内层Minimum/Maximum(与check.go校验一致)
 	param = common.InnerParam{ParamType: string(model.ArrayType) + "<integer>",
 		MinItems: 1, MaxItems: 10, Minimum: 1, Maximum: 100,
 		EnumValue: []interface{}{"1", "2"}}
-	assert.Equal(t, " MinItems:1 MaxItems:10 EnumValue:[1|2]", getConstraints(param))
+	assert.Equal(t, " Value constraints: MinItems:1 MaxItems:10 EnumValue:[1|2]", getConstraints(param))
 
 	// 非对应类型不输出残留约束(如 boolean 上的数值字段)
 	param = common.InnerParam{ParamType: string(model.BooleanType), Minimum: 0, Maximum: 100}
 	assert.Equal(t, util.NullString, getConstraints(param))
+
+	// 中文环境下约束标签走字典
+	util.MsgLang = util.LangCn
+	param = common.InnerParam{ParamType: string(model.IntegerType), Minimum: 0, Maximum: 100}
+	assert.Equal(t, " 取值约束: 最小值:0 最大值:100", getConstraints(param))
+	param = common.InnerParam{ParamType: string(model.ArrayType) + "<integer>", MinItems: 1, MaxItems: 10,
+		Minimum: float64(math.MinInt64), Maximum: float64(math.MaxInt64)}
+	assert.Equal(t, " 取值约束: 最小项数:1 最大项数:10", getConstraints(param))
+	param = common.InnerParam{ParamType: string(model.StringType), MinLength: 12, MaxLength: 12, Pattern: "^d$"}
+	assert.Equal(t, " 取值约束: 最小长度:12 最大长度:12 正则:^d$", getConstraints(param))
+	param = common.InnerParam{ParamType: string(model.StringType), EnumValue: []interface{}{"x", "y"}}
+	assert.Equal(t, " 取值约束: 枚举值:[x|y]", getConstraints(param))
 }
 
 func TestGetRegionOrProjectUsage(t *testing.T) {

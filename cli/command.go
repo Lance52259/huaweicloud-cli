@@ -69,7 +69,7 @@ func printServiceRegions(cmd *model.Command, write io.Writer) {
 		return
 	}
 	sort.Strings(regions)
-	util.WritePrint(write, "\n%s\n", "Available Regions:")
+	util.WritePrint(write, "\n%s\n", util.GetMessage(util.MSG_AVAILABLE_REGIONS_TIPS))
 	if err = sliceColumnPrint(write, regions); err != nil {
 		for _, region := range regions {
 			util.NoteWrite(write, util.SpaceStr+region)

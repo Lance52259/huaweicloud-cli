@@ -118,7 +118,7 @@ func TestPrintServiceRegions(t *testing.T) {
 	}
 	testCommand.Service = "ecs"
 	printServiceRegions(testCommand, write)
-	assert.Contains(t, write.String(), "Available Regions:")
+	assert.Contains(t, write.String(), util.GetMessage(util.MSG_AVAILABLE_REGIONS_TIPS))
 	if !util.IsWindows() {
 		assert.Contains(t, write.String(), "cn-north-4")
 	}
@@ -133,7 +133,7 @@ func TestPrintServiceRegions_Error(t *testing.T) {
 	}
 	testCommand.Service = "NotExistService"
 	printServiceRegions(testCommand, write)
-	assert.NotContains(t, write.String(), "Available Regions:")
+	assert.NotContains(t, write.String(), util.GetMessage(util.MSG_AVAILABLE_REGIONS_TIPS))
 	write.Reset()
 }
 

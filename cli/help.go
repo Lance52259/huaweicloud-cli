@@ -184,7 +184,8 @@ func additionalInfoForUsage(param common.InnerParam) string {
 //   - array: MinItems/MaxItems(check 不校验,属元数据定义的合规约束);
 //   - 其他类型(boolean/object 等): 无附加约束。
 //
-// 枚举由本函数以 EnumValue:[a|b|c] 形式统一输出。无约束时返回空串。
+// 枚举由本函数以 EnumValue:[a|b|c] 形式统一输出。无约束时返回空串;
+// 有约束时返回以"取值约束:"/"Value constraints:"开头的字符串,标签随语言切换。
 func getConstraints(param common.InnerParam) string {
 	var subMessages []string
 	switch param.ParamType {
@@ -207,7 +208,8 @@ func getConstraints(param common.InnerParam) string {
 	if len(subMessages) == 0 {
 		return util.NullString
 	}
-	return util.OneSpaceStr + strings.Join(subMessages, util.OneSpaceStr)
+	return util.OneSpaceStr + util.GetMessage(util.MSG_CONSTRAINT_PREFIX) + util.OneSpaceStr +
+		strings.Join(subMessages, util.OneSpaceStr)
 }
 
 // appendConstraint 将非空的 "key:value" 约束追加到约束列表。
@@ -218,14 +220,14 @@ func appendConstraint(subMessages []string, key, val string) []string {
 	return append(subMessages, fmt.Sprintf("%s:%s", key, val))
 }
 
-// addItemsConstraints 追加 array 类型的元素个数约束(MinItems/MaxItems)。
+// addItemsConstraints 返回 array 类型的元素个数约束(MinItems/MaxItems)。
 func addItemsConstraints(param common.InnerParam) []string {
 	var subMessages []string
 	if param.MinItems != 0 {
-		subMessages = appendConstraint(subMessages, "MinItems", strconv.FormatFloat(param.MinItems, 'f', -1, 64))
+		subMessages = appendConstraint(subMessages, util.GetMessage(util.MSG_CONSTRAINT_MIN_ITEMS), strconv.FormatFloat(param.MinItems, 'f', -1, 64))
 	}
 	if param.MaxItems != 0 {
-		subMessages = appendConstraint(subMessages, "MaxItems", strconv.FormatFloat(param.MaxItems, 'f', -1, 64))
+		subMessages = appendConstraint(subMessages, util.GetMessage(util.MSG_CONSTRAINT_MAX_ITEMS), strconv.FormatFloat(param.MaxItems, 'f', -1, 64))
 	}
 	return subMessages
 }
@@ -235,13 +237,13 @@ func addStringConstraints(param common.InnerParam) []string {
 	var subMessages []string
 	if len(param.EnumValue) == 0 {
 		if param.MinLength != 0 {
-			subMessages = appendConstraint(subMessages, "MinLength", strconv.FormatFloat(param.MinLength, 'f', -1, 64))
+			subMessages = appendConstraint(subMessages, util.GetMessage(util.MSG_CONSTRAINT_MIN_LENGTH), strconv.FormatFloat(param.MinLength, 'f', -1, 64))
 		}
 		if param.MaxLength != 0 {
-			subMessages = appendConstraint(subMessages, "MaxLength", strconv.FormatFloat(param.MaxLength, 'f', -1, 64))
+			subMessages = appendConstraint(subMessages, util.GetMessage(util.MSG_CONSTRAINT_MAX_LENGTH), strconv.FormatFloat(param.MaxLength, 'f', -1, 64))
 		}
 		if param.Pattern != util.NullString {
-			subMessages = appendConstraint(subMessages, "Pattern", param.Pattern)
+			subMessages = appendConstraint(subMessages, util.GetMessage(util.MSG_CONSTRAINT_PATTERN), param.Pattern)
 		}
 	}
 	if enum := formatEnum(param); enum != util.NullString {
@@ -255,10 +257,10 @@ func addNumericConstraints(param common.InnerParam) []string {
 	var subMessages []string
 	if len(param.EnumValue) == 0 {
 		if !isUnsetNumericMinimum(param.Minimum) {
-			subMessages = appendConstraint(subMessages, "Minimum", strconv.FormatFloat(param.Minimum, 'f', -1, 64))
+			subMessages = appendConstraint(subMessages, util.GetMessage(util.MSG_CONSTRAINT_MINIMUM), strconv.FormatFloat(param.Minimum, 'f', -1, 64))
 		}
 		if !isUnsetNumericMaximum(param.Maximum) {
-			subMessages = appendConstraint(subMessages, "Maximum", strconv.FormatFloat(param.Maximum, 'f', -1, 64))
+			subMessages = appendConstraint(subMessages, util.GetMessage(util.MSG_CONSTRAINT_MAXIMUM), strconv.FormatFloat(param.Maximum, 'f', -1, 64))
 		}
 	}
 	if enum := formatEnum(param); enum != util.NullString {
@@ -294,9 +296,8 @@ func formatEnum(param common.InnerParam) string {
 	if len(enums) == 0 {
 		return util.NullString
 	}
-	return fmt.Sprintf("EnumValue:[%s]", strings.Join(enums, util.VerticalLine))
+	return fmt.Sprintf("%s:[%s]", util.GetMessage(util.MSG_CONSTRAINT_ENUM_VALUE), strings.Join(enums, util.VerticalLine))
 }
-
 func getRequired(param common.InnerParam) string {
 	if param.Required {
 		return "required"

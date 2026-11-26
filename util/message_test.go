@@ -16,8 +16,12 @@ func TestInitMsg(t *testing.T) {
 	assert.Len(t, dictCN, 0)
 	assert.Len(t, dictEN, 0)
 	initMsg()
-	assert.Len(t, dictCN, 434)
-	assert.Len(t, dictEN, 434)
+	assert.NotEmpty(t, dictCN)
+	assert.Len(t, dictCN, len(dictEN))
+	for key := range dictCN {
+		_, ok := dictEN[key]
+		assert.True(t, ok, "missing EN message for key: %s", key)
+	}
 }
 
 func TestErrorln(t *testing.T) {
