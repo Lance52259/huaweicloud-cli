@@ -226,7 +226,7 @@ func (ctx *Context) checkApiParamToCtx(paramKey string, paramValue *common.Input
 	if err != nil {
 		return util.UseTagError(err)
 	}
-	if err = ctx.checkInputBodyParam(paramKey, paramValue); err != nil {
+	if err = ctx.checkInputBodyParam(paramKey, paramValue, ParamPosition(apiParam.Position)); err != nil {
 		return err
 	}
 	if !util.IsElemInSlice(util.ParamObject, apiParam.Name) {
@@ -300,9 +300,15 @@ func (ctx *Context) compareWithAllBodyParams(paramKey string) error {
 	return nil
 }
 
-func (ctx *Context) checkInputBodyParam(paramKey string, paramValue *common.InputParam) error {
+func (ctx *Context) checkInputBodyParam(paramKey string, paramValue *common.InputParam, position ParamPosition) error {
 	if IsPartialMatch(paramValue.MatchedApiType) && !isBlankValue(paramValue.Value) {
 		return util.UseTagError(util.GetMessageWithOneParam(util.MSG_BODY_PARTIAL_PARAM_VALUE_INVALID_ERROR, paramKey))
+	}
+	// 仅 body 参数参与父子字段冲突校验。path/query 参数可能与 body 字段同名
+	// （例如 CSS AddIndependentNode 的 path type 与 body type.flavor_ref），
+	// 若不按位置过滤，会因 InputParams 的 Map 遍历顺序随机而偶发报冲突。
+	if position != Body {
+		return nil
 	}
 	return ctx.compareWithAllBodyParams(paramKey)
 }

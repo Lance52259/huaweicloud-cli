@@ -120,9 +120,14 @@ func checkRequiredParam(ctx *model.Context) error {
 		if isInParamWhitelist(requireParam, ctx.Command.ServiceCategory) {
 			continue
 		}
-		if isNotInputted(requireParam.LastMatched) {
-			missedRequiredParam = append(missedRequiredParam, requireParam.GetParamName())
+		if !isNotInputted(requireParam.LastMatched) {
+			continue
 		}
+		// body 中的对象/数组容器本身不需要单独传值：只要它的任一 body 子字段已输入，即视为满足必填
+		if isBodyContainerParam(ctx, requireParam) && hasInputtedBodyChildParam(ctx, requireParam.GetParamName()) {
+			continue
+		}
+		missedRequiredParam = append(missedRequiredParam, requireParam.GetParamName())
 	}
 
 	if len(missedRequiredParam) <= 0 {
@@ -136,6 +141,61 @@ func checkRequiredParam(ctx *model.Context) error {
 	}
 	requiredParamStr := util.NewlineSeparator + strings.Join(missedRequiredParam, util.NewlineSeparator)
 	return util.UseTagError(util.GetMessageWithOneParam(util.MSG_PARAM_REQUIRED_MISSING_ERROR, requiredParamStr))
+}
+
+// normalizeParamIndex 将数组占位符 [N] 与实际数字下标统一归一为固定占位符，便于父子参数名比较
+func normalizeParamIndex(name string) string {
+	segments := strings.Split(name, util.Separator)
+	for idx, segment := range segments {
+		if segment == util.ParamArray || isArrayIndexSegment(segment) {
+			segments[idx] = util.ParamArray
+		}
+	}
+	return strings.Join(segments, util.Separator)
+}
+
+// isArrayIndexSegment 判断参数名中的某一段是否为数组实际下标（纯数字）
+func isArrayIndexSegment(segment string) bool {
+	if segment == "" {
+		return false
+	}
+	for _, char := range segment {
+		if char < '0' || char > '9' {
+			return false
+		}
+	}
+	return true
+}
+
+// isBodyContainerParam 判断参数是否为 body 中的容器节点（存在其他 body 参数以其为前缀）
+func isBodyContainerParam(ctx *model.Context, param common.InnerParam) bool {
+	if ctx.Command == nil || model.ParamPosition(param.Position) != model.Body {
+		return false
+	}
+	prefix := normalizeParamIndex(param.GetParamName()) + util.Separator
+	for _, other := range ctx.Command.Params {
+		if model.ParamPosition(other.Position) != model.Body {
+			continue
+		}
+		if strings.HasPrefix(normalizeParamIndex(other.GetParamName()), prefix) {
+			return true
+		}
+	}
+	return false
+}
+
+// hasInputtedBodyChildParam 判断 body 容器父节点 name 是否有任一 body 子字段已输入。
+// 这里遍历 ctx.BodyParams（本次已输入的参数），而不是 ctx.Command.Params（接口定义全集）：
+// 前者只包含实际输入的值，用于判断容器必填是否已由其子字段满足；
+// 后者包含全部 body 参数定义，直接遍历会把未输入的子字段也误判为已输入。
+func hasInputtedBodyChildParam(ctx *model.Context, name string) bool {
+	prefix := normalizeParamIndex(name) + util.Separator
+	for key := range ctx.BodyParams {
+		if strings.HasPrefix(normalizeParamIndex(key), prefix) {
+			return true
+		}
+	}
+	return false
 }
 
 // 将参数名中的字符串类型的数字转成数字,作为索引
