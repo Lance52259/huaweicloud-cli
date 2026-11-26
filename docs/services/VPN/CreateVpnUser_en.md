@@ -21,8 +21,6 @@ See the [global parameters section in README.md](../../README.md#全局参数) f
     optional    string    header    Specifies an idempotence identifier.
   --vpn_server_id
     required    string    path    Specifies the ID of a VPN server.
-  --user
-    required    string    body    Specifies the user.
   --user.name
     required    string    body    Specifies a username.
   --user.password

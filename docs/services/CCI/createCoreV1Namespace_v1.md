@@ -26,6 +26,8 @@ Namespace下必须要创建一个Network，用于定义kubernetes中一个namesp
     optional    string    query    When present, indicates that modifications should not be persisted. An invalid or unrecognized dryRun directive will result in an error response and no further processing of the request. Valid values are: - All: all dry run stages will be processed
   --fieldManager
     optional    string    query    fieldManager is a name associated with the actor or entity that is making these changes. The value must be less than or 128 characters long, and only contain printable characters, as defined by https://golang.org/pkg/unicode/#IsPrint.
+  --pretty
+    optional    string    query    If 'true', then the output is pretty printed.
   --apiVersion
     optional    string    body    APIVersion defines the versioned schema of this representation of an object. Servers should convert recognized schemas to the latest internal value, and may reject unrecognized values. More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources
   --kind
@@ -195,7 +197,8 @@ hcloud CCI createCoreV1Namespace/v1 --skeleton
   },
   "query": {
     "dryRun": "value",
-    "fieldManager": "value"
+    "fieldManager": "value",
+    "pretty": "value"
   }
 }
 ```

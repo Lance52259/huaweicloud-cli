@@ -6,7 +6,7 @@ After an ECS is unlocked, common users are allowed to manage the ECS.
 
 - Service: ECS (ECS)
 - API Version: v2
-- Request: `POST 04 /v2.1/{{project_id}}/servers/{{server_id}}/action`
+- Request: `POST /v2.1/{{project_id}}/servers/{{server_id}}/action`
 
 ## Options
 

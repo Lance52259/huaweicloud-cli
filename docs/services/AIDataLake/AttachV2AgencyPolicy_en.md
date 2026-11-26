@@ -33,26 +33,12 @@ See the [global parameters section in README.md](../../README.md#全局参数) f
       - AI_DATALAKE_VPC_POLICY: Permission policy related to VPC.
       - AI_DATALAKE_DCS_POLICY: Permission policy related to DCS.
       - AI_DATALAKE_DEW_POLICY: Permission policy related to DEW.
-  --policy_name
-    required    string    body    **Parameter Description**: Permission policy name, specifying the permission policy to operate on.
-    **Constraints**: Does not support operating on required policies (AI_DATALAKE_COMMON_POLICY、AI_DATALAKE_SELF_POLICY、AI_DATALAKE_LAKEFORMATION_POLICY、AI_DATALAKE_LTS_POLICY）。
-    **Value Range**: 
-      - AI_DATALAKE_SMN_POLICY: Permission policy related to message notification functions, used to forward system notification messages to SMN.
-      - AI_DATALAKE_AOM_POLICY: Permission policy related to AOM functions.
-      - AI_DATALAKE_SWR_POLICY: Permission policy related to image package registration functions.
-      - AI_DATALAKE_VPCEP_POLICY: VPCEP related permission policy.
-      - AI_DATALAKE_DNS_POLICY: Permission policy related to DNS.
-      - AI_DATALAKE_OBS_POLICY: Permission policy related to OBS.
-      - AI_DATALAKE_VPC_POLICY: Permission policy related to VPC.
-      - AI_DATALAKE_DCS_POLICY: Permission policy related to DCS.
-      - AI_DATALAKE_DEW_POLICY: Permission policy related to DEW.
-    **Default Value**: N/A.
 ```
 
 ## Examples
 
 ```bash
-hcloud AIDataLake AttachV2AgencyPolicy --cli-profile=profileName --agency_name=value --policy_name=value --policy_name=value
+hcloud AIDataLake AttachV2AgencyPolicy --cli-profile=profileName --agency_name=value --policy_name=value
 ```
 
 > **Note**: The authentication, region and other parameters need to be configured via `configure set --cli-profile=profileName`; when the `profileName` is `default`, it can be omitted.

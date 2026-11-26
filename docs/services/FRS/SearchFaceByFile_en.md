@@ -4,7 +4,7 @@ This API is used to search an existing facial image library for one or more face
 
 - Service: FRS (FRS)
 - API Version: v2
-- Request: `POST 01 /v2/{{project_id}}/face-sets/{{face_set_name}}/search`
+- Request: `POST /v2/{{project_id}}/face-sets/{{face_set_name}}/search`
 
 ## Options
 

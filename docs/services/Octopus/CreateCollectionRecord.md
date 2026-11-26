@@ -31,8 +31,6 @@
     required    string    body    传输方式
   --workspace_id
     required    string    body    工作空间id
-  --desensitize_processor_config
-    optional    string    body    脱敏处理任务
   --desensitize_processor_config.envs.[N].key
     optional    string    body    环境变量键，不能重复，配置环境变量时此项必填
   --desensitize_processor_config.envs.[N].value
@@ -41,8 +39,6 @@
     optional    integer    body    算子id，配置算子时此项必填
   --desensitize_processor_config.resource_spec
     optional    string    body    资源规格，配置算子时此项必填，示例：1Core_4GiB。具体获取方式可参考“查询可用资源规格“接口
-  --opendata_processor_config
-    optional    string    body    转opendata处理任务
   --opendata_processor_config.envs.[N].key
     optional    string    body    环境变量键，不能重复，配置环境变量时此项必填
   --opendata_processor_config.envs.[N].value

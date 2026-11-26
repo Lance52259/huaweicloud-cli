@@ -22,8 +22,6 @@
     required    string    path    应用程序实例ID，以app-ins-为前缀
   --instance_id
     required    string    path    IAM Identity Center实例的全局唯一标识符（ID）
-  --service_provider_config
-    required    string    body    服务提供商配置
   --service_provider_config.audience
     required    string    body    SAML受众
   --service_provider_config.consumers.[N].binding

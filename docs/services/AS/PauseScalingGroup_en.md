@@ -4,7 +4,7 @@ This interface is used to enable or disable a specified AS group.NOTE:For a disa
 
 - Service: AS (AS)
 - API Version: v1
-- Request: `POST 01 /autoscaling-api/v1/{{project_id}}/scaling_group/{{scaling_group_id}}/action`
+- Request: `POST /autoscaling-api/v1/{{project_id}}/scaling_group/{{scaling_group_id}}/action`
 
 ## Options
 

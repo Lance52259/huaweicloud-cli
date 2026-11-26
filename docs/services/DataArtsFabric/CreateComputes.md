@@ -25,8 +25,6 @@
     required    integer    body    资源步数，最小为10000，步长为1。输入范围还需要满足规格列表接口的步长白名单
   --type
     required    string    body    资源类型，包括RAY资源，取值范围RAY，默认值RAY
-  --charge_info
-    optional    string    body    计费信息，购买包周期产品时，也就是charge_mode为prePaid时不能为空。
   --charge_info.is_auto_pay
     optional    boolean    body    购买包周期产品时，也就是charge_mode为prePaid时生效，为必选值，表示是否自动从客户的账户中支付，此字段不影响自动续订的支付方式。true：为自动支付。false：为手动支付，默认该方式。
   --charge_info.is_auto_renew

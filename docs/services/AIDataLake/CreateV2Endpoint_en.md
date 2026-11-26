@@ -38,26 +38,10 @@ See the [global parameters section in README.md](../../README.md#全局参数) f
       - GPU: GPU resource.
       - NPU: NPU resource.
     **Default Value**: N/A.
-  --engine
-    required    string    body    **Parameter Description**: Engine configuration.
-    **Constraints**: type values: SparkJob, SparkSql, RayJob, RayCluster, FlinkJob, AuraJob, AuraJobV2, RayService.
-  --engine.staging_config
-    required    string    body    **Parameter Description**: Temporary storage configuration.
   --name
     required    string    body    **Parameter Description**: Endpoint name.
     **Constraints**: N/A.
     **Value Range**: Length is 1-63 characters, following RFC 1035 specification, supports lowercase letters, numbers, hyphens, must start with a letter and end with a letter or number.
-    **Default Value**: N/A.
-  --name
-    required    string    body    **Parameter Description**: Endpoint name.
-    **Value Range**: Length is 1-63 characters, following RFC 1035 specification, supports lowercase letters, numbers, hyphens, must start with a letter and end with a letter or number.
-  --resource_type
-    required    string    body    **Parameter Description**: Resource usage mode.
-    **Constraints**: N/A.
-    **Value Range**: 
-      - RESERVED: Reserved resources.
-      - ONDEMAND: On-demand elastic.
-      - HYBRID: Hybrid mode.
     **Default Value**: N/A.
   --resource_type
     required    string    body    **Parameter Description**: Resource usage mode.
@@ -84,11 +68,6 @@ See the [global parameters section in README.md](../../README.md#全局参数) f
     **Constraints**: Required for reserved mode and hybrid mode endpoints.
     **Value Range**: Length is 36 characters, combination of English letters, numbers and hyphens.
     **Default Value**: N/A.
-  --credential
-    optional    string    body    **Parameter Description**: Endpoint-level user agency name, used for endpoint storage configuration permission authentication, and as the default agency when running jobs.
-    **Constraints**: N/A.
-    **Value Range**: Length is 1-64 characters.
-    **Default Value**: N/A.
   --credential.agency_name
     optional    string    body    **Parameter Description**: Endpoint-level user agency name, used for endpoint storage configuration permission authentication, and as the default agency when running jobs.
     **Constraints**: N/A.
@@ -97,21 +76,9 @@ See the [global parameters section in README.md](../../README.md#全局参数) f
   --description
     optional    string    body    **Parameter Description**: Resource description information.
     **Value Range**: Does not allow exclamation marks, less-than signs, greater-than signs, equals signs, ampersand signs, double quotes, or single quotes. Character length is0~1000characters.
-  --description
-    optional    string    body    **Parameter Description**: Engine endpoint description information.
-    **Constraints**: N/A.
-    **Value Range**: Length is 0-1000 characters, supports Chinese characters, English letters, numbers and special characters.
-    **Default Value**: N/A.
   --display_name
     optional    string    body    **Parameter Description**: Endpoint display name.
     **Value Range**: Length is 1-63 characters, supports letters, numbers, hyphens, and Chinese characters.
-  --display_name
-    optional    string    body    **Parameter Description**: Endpoint display name.
-    **Constraints**: N/A.
-    **Value Range**: Length is 1-63 characters, supports letters, numbers, hyphens, and Chinese characters.
-    **Default Value**: N/A.
-  --engine.image
-    optional    string    body    **Parameter Description**: Image configuration.
   --engine.image.id
     optional    string    body    **Parameter Description**: Image ID.
     **Constraints**: N/A.
@@ -122,8 +89,6 @@ See the [global parameters section in README.md](../../README.md#全局参数) f
     **Constraints**: N/A.
     **Value Range**: Length is 32-36 characters, combination of English letters, numbers and hyphens.
     **Default Value**: N/A.
-  --engine.scheduling_config
-    optional    string    body    **Parameter Description**: SparkJob scheduling configuration.
   --engine.scheduling_config.fifo_tolerance_seconds
     optional    integer    body    **Parameter Description**: FIFO allowed concurrent time (seconds).
     **Constraints**: N/A.
@@ -159,11 +124,6 @@ See the [global parameters section in README.md](../../README.md#全局参数) f
     **Constraints and Limitations**: N/A.
     **Value Range**：SparkJob。
     **Default value**: N/A.
-  --lts_config
-    optional    string    body    **Parameter Description**: LTS (Cloud Log Service) configuration.
-    **Constraints**: N/A.
-    **Value Range**: N/A.
-    **Default Value**: N/A.
   --lts_config.enable
     optional    boolean    body    **Parameter Description**: Whether to enable LTS logs.
     **Constraints**: N/A.
@@ -180,11 +140,6 @@ See the [global parameters section in README.md](../../README.md#全局参数) f
     optional    string    body    **Parameter Description**: LTS log stream ID.
     **Constraints**: Needs to be configured when enable is true.
     **Value Range**: Length is 1-36 characters, supports English letters, numbers and hyphens.
-    **Default Value**: N/A.
-  --prometheus_config
-    optional    string    body    **Parameter Description**: AOM access configuration.
-    **Constraints**: N/A.
-    **Value Range**: N/A.
     **Default Value**: N/A.
   --prometheus_config.aom_prometheus_id
     optional    string    body    **Parameter Description**: AOM Prometheus instance ID.

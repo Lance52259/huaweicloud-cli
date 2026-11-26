@@ -31,9 +31,6 @@ See the [global parameters section in README.md](../../README.md#全局参数) f
     **Constraints**: N/A.
     **Value Range**: Can only consist of lowercase English letters, numbers and hyphens, must start with a lowercase English letter and end with a lowercase English letter or number, with length of 1-63 characters.
     **Default Value**: N/A.
-  --job_config
-    required    string    body    **Parameter Description**: Job configuration parameters, used to specify Spark job type and execution parameters. Based on job type automatically selects the corresponding parameter structure: spark_jar_job corresponds to SparkJarParameter, spark_python_job corresponds to SparkPyParameter, spark_sql_scripting_job corresponds to SparkSqlScriptParameter.
-    **Constraints**: N/A.
   --job_config.main_python_file
     required    string    body    **Parameter Description**: Main Python file path, used to specify Python Spark job main file OBS path.
     **Constraints**: N/A.
@@ -45,7 +42,10 @@ See the [global parameters section in README.md](../../README.md#全局参数) f
     **Value Range**: Length is 1-512 characters, in OBS path format, e.g.: “obs://bucket/sparksqlscript/script.sql”。
     **Default Value**: N/A.
   --job_config.type
-    required    string    body    -
+    required    string    body    **Parameter Description**: Job type.
+    **Constraints**: Fixed value is spark_python_job。
+    **Value Range**: N/A.
+    **Default Value**: spark_python_job。
   --name
     required    string    body    **Parameter Description**: Spark job name, used to identify the job.
     **Constraints**: N/A.
@@ -79,35 +79,17 @@ See the [global parameters section in README.md](../../README.md#全局参数) f
   --job_config.dependency_archives.[N]
     optional    array<string>    body    **Parameter Description**: Dependency archive list, used to specify the OBS path of archives that Spark jobs depend on.
     **Constraints**: The number of dependency archive packages cannot exceed 100.
-  --job_config.dependency_archives.[N]
-    optional    array<string>    body    **Parameter Description**: Dependency archive list, used to specify the OBS path of archives that Spark jobs depend on.
-    **Constraints**: The number of dependency archive packages cannot exceed 100.
-  --job_config.dependency_files.[N]
-    optional    array<string>    body    **Parameter Description**: Dependency file list, used to specify the OBS path of files that Spark jobs depend on.
-    **Constraints**: The number of dependency files cannot exceed 100.
   --job_config.dependency_files.[N]
     optional    array<string>    body    **Parameter Description**: Dependency file list, used to specify the OBS path of files that Spark jobs depend on.
     **Constraints**: The number of dependency files cannot exceed 100.
   --job_config.dependency_jars.[N]
     optional    array<string>    body    **Parameter Description**: Dependency Jar list, used to specify the OBS path of Jar packages that Spark jobs depend on.
     **Constraints**: The number of dependency Jar packages cannot exceed 100.
-  --job_config.dependency_jars.[N]
-    optional    array<string>    body    **Parameter Description**: Dependency Jar list, used to specify the OBS path of Jar packages that Spark jobs depend on.
-    **Constraints**: The number of dependency Jar packages cannot exceed 100.
-  --job_config.dependency_jars.[N]
-    optional    array<string>    body    **Parameter Description**: Dependency Jar list, used to specify the OBS path of Jar packages that Spark jobs depend on.
-    **Constraints**: The number of dependency Jar packages cannot exceed 100.
-  --job_config.dependency_py_files.[N]
-    optional    array<string>    body    **Parameter Description**: Dependency Python file list, used to specify the OBS path of Python packages that Spark jobs depend on.
-    **Constraints**: The number of dependency Python files cannot exceed 100.
   --job_config.dependency_py_files.[N]
     optional    array<string>    body    **Parameter Description**: Dependency Python file list, used to specify the OBS path of Python packages that Spark jobs depend on.
     **Constraints**: The number of dependency Python files cannot exceed 100.
   --job_config.main_args.[N]
     optional    array<string>    body    **Parameter Description**: Main class parameter list, used to pass to Spark Jar job entry class parameters. Multiple parameters are space-separated.
-    **Constraints**: The number of parameters cannot exceed 100.
-  --job_config.main_args.[N]
-    optional    array<string>    body    **Parameter Description**: Main class parameter list, used to pass to Python Spark job parameters. Multiple parameters are space-separated.
     **Constraints**: The number of parameters cannot exceed 100.
   --job_config.main_class
     optional    string    body    **Parameter Description**: Main class name, used to specify Spark Jar job entry class.
@@ -147,21 +129,6 @@ See the [global parameters section in README.md](../../README.md#全局参数) f
     - true: Results written to OBS.
     - false: Results not written to OBS.
     **Default Value**: N/A.
-  --job_config.type
-    optional    string    body    **Parameter Description**: Job type.
-    **Constraints**: Fixed value is spark_python_job。
-    **Value Range**: N/A.
-    **Default Value**: spark_python_job。
-  --job_config.type
-    optional    string    body    **Parameter Description**: Job type.
-    **Constraints**: Fixed value is spark_sql_scripting_job。
-    **Value Range**: N/A.
-    **Default Value**: spark_sql_scripting_job。
-  --job_config.type
-    optional    string    body    **Parameter Description**: Job type.
-    **Constraints**: Fixed value is spark_jar_job。
-    **Value Range**: N/A.
-    **Default Value**: spark_jar_job。
   --labels.[N].key
     optional    string    body    **Parameter Description**: Tag key, used to identify the unique key name of the tag.
     **Constraints**: N/A.
@@ -182,9 +149,6 @@ See the [global parameters section in README.md](../../README.md#全局参数) f
     - INFO: Information level.
     - ERROR: Error level.
     **Default Value**: INFO。
-  --logging_config.driver_loggers_level_of_class.[N].logger_level
-    optional    string    body    **Parameter Description**: Log level, used to control the log output verbosity of this class.
-    **Constraints**: N/A.
   --logging_config.driver_loggers_level_of_class.[N].logger_name
     optional    string    body    **Parameter Description**: Log class name, used to specify the class name that needs log level configuration.
     **Constraints**: N/A.
@@ -200,9 +164,6 @@ See the [global parameters section in README.md](../../README.md#全局参数) f
     - INFO: Information level.
     - ERROR: Error level.
     **Default Value**: INFO。
-  --logging_config.driver_root_logger_level
-    optional    string    body    **Parameter Description**: Driver root log level, used to control the overall log output level of the Driver.
-    **Constraints**: N/A.
   --logging_config.executor_loggers_level_of_class.[N].logger_level
     optional    string    body    **Parameter Description**: Log level configuration, used to control log output verbosity.
     **Constraints**: N/A.
@@ -213,9 +174,6 @@ See the [global parameters section in README.md](../../README.md#全局参数) f
     - INFO: Information level.
     - ERROR: Error level.
     **Default Value**: INFO。
-  --logging_config.executor_loggers_level_of_class.[N].logger_level
-    optional    string    body    **Parameter Description**: Log level, used to control the log output verbosity of this class.
-    **Constraints**: N/A.
   --logging_config.executor_loggers_level_of_class.[N].logger_name
     optional    string    body    **Parameter Description**: Log class name, used to specify the class name that needs log level configuration.
     **Constraints**: N/A.
@@ -231,12 +189,6 @@ See the [global parameters section in README.md](../../README.md#全局参数) f
     - INFO: Information level.
     - ERROR: Error level.
     **Default Value**: INFO。
-  --logging_config.executor_root_logger_level
-    optional    string    body    **Parameter Description**: Executor root log level, used to control the overall log output level of the Executor.
-    **Constraints**: N/A.
-  --resource_config.driver_resource_spec
-    optional    string    body    **Parameter Description**: DriverResource specification, used to configure Driver CPU, memory, disk, etc.
-    **Constraints**: N/A.
   --resource_config.driver_resource_spec.cpu
     optional    integer    body    **Parameter Description**: CPU core count, in millicores, used to specify CPU resources required for job execution.
     **Constraints**: N/A.
@@ -257,9 +209,6 @@ See the [global parameters section in README.md](../../README.md#全局参数) f
     **Constraints**: N/A.
     **Value Range**: 0~65535。
     **Default Value**: N/A.
-  --resource_config.executor_resource_spec
-    optional    string    body    **Parameter Description**: ExecutorResource specification, used to configure Executor CPU, memory, disk, etc.
-    **Constraints**: N/A.
   --resource_config.executor_resource_spec.cpu
     optional    integer    body    **Parameter Description**: CPU core count, in millicores, used to specify CPU resources required for job execution.
     **Constraints**: N/A.
@@ -353,7 +302,7 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
         }
       ],
       "sql_scripting_result_to_obs": true,
-      "type": "string"
+      "type": "spark_jar_job"
     },
     "labels": [
       {

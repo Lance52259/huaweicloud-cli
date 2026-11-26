@@ -4,7 +4,7 @@
 
 - 云服务：ECS（ECS）
 - 接口版本：v2
-- 请求方式：`POST 15 /v2.1/{{project_id}}/servers/{{server_id}}/action`
+- 请求方式：`POST /v2.1/{{project_id}}/servers/{{server_id}}/action`
 
 ## 参数说明
 

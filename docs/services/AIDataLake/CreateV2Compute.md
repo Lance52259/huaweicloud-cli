@@ -43,11 +43,6 @@
     **约束限制**：不涉及。
     **取值范围**：支持小写字母、数字、中划线，必须字母开头、字母或数字结尾，长度为1~63个字符。
     **默认取值**：不涉及。
-  --name
-    required    string    body    **参数解释**：计算资源名称。
-    **约束限制**：不涉及。
-    **取值范围**：支持小写字母、数字、中划线，必须字母开头、字母或数字结尾，长度为1~63个字符。
-    **默认取值**：不涉及。
   --charge_mode
     optional    string    body    **参数解释**：计费模式。
     **约束限制**：不涉及。
@@ -55,25 +50,10 @@
       - postPaid：按需计费。
       - prePaid：包周期计费。
     **默认取值**：postPaid。
-  --charge_mode
-    optional    string    body    **参数解释**：计费模式。
-    **取值范围**：
-      - postPaid：按需计费。
-      - prePaid：包周期计费。
   --description
     optional    string    body    **参数解释**：资源描述信息。
     **约束限制**：不涉及。
     **取值范围**：不允许输入感叹号、小于号、大于号、等号、与号、双引号、单引号、艾特符、井号、百分号、分号、左括号、右括号、竖线、星号、反斜杠。长度为0~512个字符。
-    **默认取值**：不涉及。
-  --description
-    optional    string    body    **参数解释**：资源描述信息。
-    **约束限制**：不涉及。
-    **取值范围**：不允许输入感叹号、小于号、大于号、等号、与号、双引号、单引号字符。长度为0~512个字符。
-    **默认取值**：不涉及。
-  --prometheus_config
-    optional    string    body    **参数解释**：Prometheus监控配置。
-    **约束限制**：不涉及。
-    **取值范围**：不涉及。
     **默认取值**：不涉及。
   --prometheus_config.aom_prometheus_id
     optional    string    body    **参数解释**：AOM Prometheus实例ID，可通过AOM管理控制台或查询AOM Prometheus实例列表接口获取。
@@ -87,11 +67,6 @@
       - true：接入AOM。
       - false：不接入AOM。
     **默认取值**：false。
-  --properties
-    optional    string    body    **参数解释**：计算资源额外属性键值对映射。
-    **约束限制**：不涉及。
-    **取值范围**：不涉及。
-    **默认取值**：不涉及。
   --properties.{*}
     optional    string    body    **参数解释**：计算资源额外属性键值对映射。
   --tags.[N].key

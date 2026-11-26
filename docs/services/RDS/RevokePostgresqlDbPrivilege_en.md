@@ -4,7 +4,7 @@ Revoke database account permissions
 
 - Service: RDS (RDS)
 - API Version: v3
-- Request: `DELETE 02 /v3/{{project_id}}/instances/{{instance_id}}/db_privilege`
+- Request: `DELETE /v3/{{project_id}}/instances/{{instance_id}}/db_privilege`
 
 ## Options
 

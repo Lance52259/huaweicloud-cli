@@ -6,7 +6,7 @@
 
 - Service: ECS (ECS)
 - API Version: v2
-- Request: `POST 01 /v1/{{project_id}}/cloudservers/{{server_id}}/tags/action`
+- Request: `POST /v1/{{project_id}}/cloudservers/{{server_id}}/tags/action`
 
 ## Options
 

@@ -4,7 +4,7 @@
 
 - 云服务：CDM（CDM）
 - 接口版本：v1
-- 请求方式：`POST 02 /v1.1/{{project_id}}/clusters/{{cluster_id}}/action`
+- 请求方式：`POST /v1.1/{{project_id}}/clusters/{{cluster_id}}/action`
 
 ## 参数说明
 

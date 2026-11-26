@@ -4,7 +4,7 @@
 
 - 云服务：RDS（RDS）
 - 接口版本：v3
-- 请求方式：`POST 05 /v3/{{project_id}}/instances/{{instance_id}}/action`
+- 请求方式：`POST /v3/{{project_id}}/instances/{{instance_id}}/action`
 
 ## 参数说明
 

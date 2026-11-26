@@ -21,8 +21,6 @@ See the [global parameters section in README.md](../../README.md#全局参数) f
     required    string    path    Specifies the certificate ID of a VPN gateway.
   --vgw_id
     required    string    path    Specifies a VPN gateway instance ID.
-  --certificate
-    required    string    body    Specifies the certificate.
   --certificate.certificate
     optional    string    body    Specifies the certificate content
   --certificate.certificate_chain

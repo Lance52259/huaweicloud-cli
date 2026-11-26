@@ -4,7 +4,7 @@ This API is used to query the statuses of all facial image libraries of the curr
 
 - Service: FRS (FRS)
 - API Version: v2
-- Request: `GET 01 /v2/{{project_id}}/face-sets`
+- Request: `GET /v2/{{project_id}}/face-sets`
 
 ## Options
 

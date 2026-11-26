@@ -4,7 +4,7 @@ This API is used to query authorized databases of a specified database user.
 
 - Service: RDS (RDS)
 - API Version: v3
-- Request: `GET 01 /v3/{{project_id}}/instances/{{instance_id}}/db_user/database`
+- Request: `GET /v3/{{project_id}}/instances/{{instance_id}}/db_user/database`
 
 ## Options
 

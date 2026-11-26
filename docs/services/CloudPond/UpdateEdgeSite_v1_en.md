@@ -22,16 +22,10 @@ See the [global parameters section in README.md](../../README.md#全局参数) f
     required    string    path    Account ID in the path
   --site_id
     required    string    path    Edge site ID
-  --edge_site
-    required    string    body    Parameters[ of the edge site ](tag: hws) to be updated
   --edge_site.description
     optional    string    body    Edge site description. The description can contain a maximum of 255 bytes and cannot contain angle brackets (<>).
-  --edge_site.location
-    optional    string    body    Location information
   --edge_site.location.city
     optional    string    body    City or district of the location.
-  --edge_site.location.condition
-    optional    string    body    Conditions at the location.
   --edge_site.location.condition.environment
     optional    integer    body    Equipment room conditions at the location.
     The value can be:

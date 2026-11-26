@@ -21,8 +21,6 @@
     required    string    path    用户组ID
   --vpn_server_id
     required    string    path    VPN服务端 ID
-  --user_group
-    required    string    body    VPN用户组
   --user_group.description
     optional    string    body    用户组描述
   --user_group.name

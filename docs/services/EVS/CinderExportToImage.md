@@ -5,7 +5,7 @@
 
 - 云服务：EVS（EVS）
 - 接口版本：v2
-- 请求方式：`POST 06 /v2/{{project_id}}/volumes/{{volume_id}}/action`
+- 请求方式：`POST /v2/{{project_id}}/volumes/{{volume_id}}/action`
 
 ## 参数说明
 

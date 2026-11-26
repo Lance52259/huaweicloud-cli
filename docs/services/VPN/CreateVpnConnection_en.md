@@ -17,8 +17,6 @@ See the [global parameters section in README.md](../../README.md#全局参数) f
 ```text
   --project_id
     required    string    path    Project ID. If not specified, the parent project ID of the specified region will be obtained based on the authentication info, or the cli-project-id in the current profile will be used.
-  --vpn_connection
-    required    string    body    Specifies the vpn connection.
   --vpn_connection.cgw_id
     required    string    body    Specifies the customer gateway ID.
   --vpn_connection.vgw_id
@@ -33,16 +31,12 @@ See the [global parameters section in README.md](../../README.md#全局参数) f
     optional    boolean    body    Specifies whether to enable NQA.
   --vpn_connection.ha_role
     optional    string    body    Specifies the HA role of a VPN connection.
-  --vpn_connection.ikepolicy
-    optional    string    body    Specifies the ike policy.
   --vpn_connection.ikepolicy.authentication_algorithm
     optional    string    body    Specifies the authentication algorithm. Exercise caution when using SHA1 and MD5 algorithms as they have low security.
   --vpn_connection.ikepolicy.authentication_method
     optional    string    body    Specifies the authentication method used during IKE negotiation.
   --vpn_connection.ikepolicy.dh_group
     optional    string    body    Specifies a DH group.
-  --vpn_connection.ikepolicy.dpd
-    optional    string    body    Specifies the dpd.
   --vpn_connection.ikepolicy.dpd.interval
     optional    integer    body    Specifies the DPD idle timeout period.
   --vpn_connection.ikepolicy.dpd.msg
@@ -65,8 +59,6 @@ See the [global parameters section in README.md](../../README.md#全局参数) f
     optional    string    body    Specifies the customer ID type.
   --vpn_connection.ikepolicy.phase1_negotiation_mode
     optional    string    body    Specifies the negotiation mode. This field is available when the IKE version is v1.
-  --vpn_connection.ipsecpolicy
-    optional    string    body    Specifies the ipsec policy.
   --vpn_connection.ipsecpolicy.authentication_algorithm
     optional    string    body    Specifies the authentication algorithm. Exercise caution when using SHA1 and MD5 algorithms as they have low security.
   --vpn_connection.ipsecpolicy.encapsulation_mode

@@ -4,7 +4,7 @@ This API is used to delete a private zone when it is no longer used.
 
 - Service: DNS (DNS)
 - API Version: v2
-- Request: `DELETE 05 /v2/zones/{{zone_id}}`
+- Request: `DELETE /v2/zones/{{zone_id}}`
 
 ## Options
 

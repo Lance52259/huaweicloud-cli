@@ -35,9 +35,6 @@
     **约束限制**：不涉及。
     **取值范围**：只能由英文小写字母、数字及中划线组成，以英文小写字母开头，以英文小写字母或数字结尾，且长度为1~63个字符。
     **默认取值**：不涉及。
-  --job_config
-    required    string    body    **参数解释**：作业配置参数，用于指定Flink作业的类型和执行参数。根据作业类型自动选择对应的参数结构：FLINK_SQL_JOB对应FlinkSqlParameter，FLINK_JAR_JOB对应FlinkJarParameter，FLINK_SQL_GATEWAY对应FlinkSqlGatewayParameter，FLINK_PYTHON_JOB对应FlinkPythonParameter。
-    **约束限制**：不涉及。
   --job_config.main_jar
     required    string    body    **参数解释**：JAR作业主类所在JAR包的OBS路径，用于指定作业的入口JAR包。
     **约束限制**：不涉及。
@@ -54,7 +51,10 @@
     **取值范围**：OBS URL格式，长度为1~512个字符，以obs://开头。
     **默认取值**：不涉及。
   --job_config.type
-    required    string    body    -
+    required    string    body    **参数解释**：作业类型。
+    **约束限制**：固定值为 FLINK_SQL_GATEWAY。
+    **取值范围**：不涉及。
+    **默认取值**：FLINK_SQL_GATEWAY。
   --name
     required    string    body    **参数解释**：作业名称，用于标识Flink作业。
     **约束限制**：不涉及。
@@ -67,9 +67,6 @@
       - true：开启。作业运行失败或提交失败时，通过消息中心向客户发送告警通知。
       - false：关闭。该作业失败时不发送告警通知。
     **默认取值**：false，不指定时默认关闭（不发送该作业的失败告警通知），需要告警时显式指定为 true。
-  --autoscaling_policy
-    optional    string    body    **参数解释**：自动调优配置，用于自动调整作业并行度。不指定时默认不开启自动扩缩容。
-    **约束限制**：不涉及。
   --autoscaling_policy.custom_config.{*}
     optional    string    body    **参数解释**：用户自定义的自动调优配置参数，为键值对形式，传入Flink Kubernetes Operator支持的job.autoscaler.*参数。最多支持50个参数，每个值长度为1~1024个字符。
     **约束限制**：采用全量替换模式，传入该字段时以本次传入内容为准；不传该字段时不修改自定义自动调优配置。参数名必须以job.autoscaler.开头。结构化字段同名键（job.autoscaler.enabled、job.autoscaler.vertex.max-parallelism、job.autoscaler.quota.cpu、job.autoscaler.quota.memory）配置不生效。
@@ -112,18 +109,8 @@
       - STREAMING：流模式。
       - BATCH：批模式。
     **默认取值**：STREAMING。
-  --execution_mode
-    optional    string    body    **参数解释**：执行模式枚举。
-    **约束限制**：不涉及。
-    **取值范围**：
-      - STREAMING：流模式。
-      - BATCH：批模式。
-    **默认取值**：不涉及。
   --flink_config.{*}
     optional    string    body    **参数解释**：用户自定义的Flink配置参数，为键值对形式。最多支持100个参数，每个值长度为1~1024个字符。不允许配置execution.checkpointing.dir、execution.checkpointing.savepoint-dir、high-availability.storageDir等系统保留参数，上述系统保留参数由平台根据端点配置自动填充并在查询响应中返回，无需用户配置。
-    **约束限制**：不涉及。
-  --image_config
-    optional    string    body    **参数解释**：镜像配置，用于指定Flink作业运行所需的镜像信息。不指定时系统将根据端点配置自动选择默认镜像。
     **约束限制**：不涉及。
   --image_config.image_id
     optional    string    body    **参数解释**：镜像ID，用于指定Flink作业运行所需的镜像。须为平台镜像管理中已存在的镜像，传入不存在的镜像时接口返回错误，可通过平台镜像管理功能获取。
@@ -143,20 +130,8 @@
   --job_config.dependency_files.[N]
     optional    array<string>    body    **参数解释**：JAR作业依赖文件的OBS路径列表，用于指定作业运行所需的依赖文件，单个路径为OBS URL格式，长度为1~512个字符，以obs://开头。
     **约束限制**：依赖文件数量不能超过100个。
-  --job_config.dependency_files.[N]
-    optional    array<string>    body    **参数解释**：Python作业依赖文件的OBS路径列表，用于指定作业运行所需的依赖文件，单个路径为OBS URL格式，长度为1~512个字符，以obs://开头。
-    **约束限制**：依赖文件数量不能超过100个。
-  --job_config.dependency_files.[N]
-    optional    array<string>    body    **参数解释**：SQL作业依赖文件的OBS路径列表，用于指定作业运行所需的依赖文件。
-    **约束限制**：依赖文件数量不能超过100个。单个路径为OBS URL格式，长度为1~512个字符，以obs://开头。
   --job_config.dependency_jars.[N]
     optional    array<string>    body    **参数解释**：JAR作业依赖JAR包的OBS路径列表，用于指定作业运行所需的依赖JAR包，单个路径为OBS URL格式，长度为1~512个字符，以obs://开头。
-    **约束限制**：依赖JAR包数量不能超过100个。
-  --job_config.dependency_jars.[N]
-    optional    array<string>    body    **参数解释**：Python作业依赖JAR包的OBS路径列表，用于指定作业运行所需的依赖JAR包，单个路径为OBS URL格式，长度为1~512个字符，以obs://开头。
-    **约束限制**：依赖JAR包数量不能超过100个。
-  --job_config.dependency_jars.[N]
-    optional    array<string>    body    **参数解释**：SQL作业依赖的JAR包OBS路径列表，用于指定作业运行所需的依赖JAR包，单个路径为OBS URL格式，长度为1~512个字符，以obs://开头。
     **约束限制**：依赖JAR包数量不能超过100个。
   --job_config.entry_module
     optional    string    body    **参数解释**：Python程序入口模块名，用于指定作业包内的入口模块。
@@ -178,9 +153,6 @@
   --job_config.main_args.[N]
     optional    array<string>    body    **参数解释**：JAR作业入口类参数列表，按数组顺序传入。
     **约束限制**：参数数量不能超过100个。
-  --job_config.main_args.[N]
-    optional    array<string>    body    **参数解释**：Python作业入口参数，多个参数之间空格分隔。
-    **约束限制**：参数数量不能超过100个。
   --job_config.main_class
     optional    string    body    **参数解释**：JAR作业入口类全限定名，用于指定作业的入口类。当主程序包manifest中已指定主类时可省略。
     **约束限制**：不涉及。
@@ -195,12 +167,6 @@
   --job_config.python_parameter.python_archives.[N]
     optional    array<string>    body    **参数解释**：Python归档文件的OBS路径列表，用于指定Python运行环境或数据文件的压缩包。
     **约束限制**：归档文件数量不能超过100个。单个路径为OBS URL格式，长度为1~512个字符，以obs://开头。
-  --job_config.python_parameter.python_archives.[N]
-    optional    array<string>    body    **参数解释**：Python归档文件的OBS路径列表，用于指定Python运行环境或数据文件的压缩包。
-    **约束限制**：归档文件数量不能超过100个。单个路径为OBS URL格式，长度为1~512个字符，以obs://开头。
-  --job_config.python_parameter.python_libraries.[N]
-    optional    array<string>    body    **参数解释**：第三方Python依赖的OBS路径列表，用于指定Python UDF所需的依赖。
-    **约束限制**：依赖文件数量不能超过100个。单个路径为OBS URL格式，长度为1~512个字符，以obs://开头。
   --job_config.python_parameter.python_libraries.[N]
     optional    array<string>    body    **参数解释**：第三方Python依赖的OBS路径列表，用于指定Python UDF所需的依赖。
     **约束限制**：依赖文件数量不能超过100个。单个路径为OBS URL格式，长度为1~512个字符，以obs://开头。
@@ -209,26 +175,6 @@
     **约束限制**：不涉及。
     **取值范围**：长度为1~256个字符。
     **默认取值**：不涉及。
-  --job_config.type
-    optional    string    body    **参数解释**：作业类型。
-    **约束限制**：固定值为 FLINK_SQL_GATEWAY。
-    **取值范围**：不涉及。
-    **默认取值**：FLINK_SQL_GATEWAY。
-  --job_config.type
-    optional    string    body    **参数解释**：作业类型。
-    **约束限制**：固定值为 FLINK_PYTHON_JOB。
-    **取值范围**：不涉及。
-    **默认取值**：FLINK_PYTHON_JOB。
-  --job_config.type
-    optional    string    body    **参数解释**：作业类型。
-    **约束限制**：固定值为 FLINK_SQL_JOB。
-    **取值范围**：不涉及。
-    **默认取值**：FLINK_SQL_JOB。
-  --job_config.type
-    optional    string    body    **参数解释**：作业类型。
-    **约束限制**：固定值为 FLINK_JAR_JOB。
-    **取值范围**：不涉及。
-    **默认取值**：FLINK_JAR_JOB。
   --labels.[N].key
     optional    string    body    **参数解释**：标签键。
     **约束限制**：不涉及。
@@ -239,9 +185,6 @@
     **约束限制**：不涉及。
     **取值范围**：1~512个字符，字符组成不限制。
     **默认取值**：不涉及。
-  --logging_config
-    optional    string    body    **参数解释**：日志配置，可设置根目录日志级别和自定义日志类级别。
-    **约束限制**：不涉及。
   --logging_config.log4j_loggers.[N].logger_level
     optional    string    body    **参数解释**：Flink作业可控制的日志等级枚举。
     **约束限制**：不涉及。
@@ -252,16 +195,6 @@
       - WARN：警告。
       - ERROR：错误。
     **默认取值**：INFO。
-  --logging_config.log4j_loggers.[N].logger_level
-    optional    string    body    **参数解释**：输出日志级别，用于控制该类的日志输出级别。
-    **约束限制**：不涉及。
-    **取值范围**：
-      - TRACE：跟踪。
-      - DEBUG：调试。
-      - INFO：信息。
-      - WARN：警告。
-      - ERROR：错误。
-    **默认取值**：不涉及。
   --logging_config.log4j_loggers.[N].logger_name
     optional    string    body    **参数解释**：输出日志类的名称，用于指定需要配置日志级别的类。
     **约束限制**：不涉及。
@@ -277,22 +210,6 @@
       - WARN：警告。
       - ERROR：错误。
     **默认取值**：不涉及。
-  --logging_config.root_logger_level
-    optional    string    body    **参数解释**：Flink作业可控制的日志等级枚举。
-    **约束限制**：不涉及。
-    **取值范围**：
-      - TRACE：跟踪。
-      - DEBUG：调试。
-      - INFO：信息。
-      - WARN：警告。
-      - ERROR：错误。
-    **默认取值**：INFO。
-  --resource_config
-    optional    string    body    **参数解释**：资源配置，配置作业的并行度和各组件资源规格。
-    **约束限制**：不涉及。
-  --resource_config.jobmanager_resource_spec
-    optional    string    body    **参数解释**：JobManager的资源规格，包含CPU、内存、磁盘等信息。
-    **约束限制**：不涉及。
   --resource_config.jobmanager_resource_spec.cpu
     optional    integer    body    **参数解释**：CPU毫核数，单位为毫核，用于指定JobManager或TaskManager的CPU资源。
     **约束限制**：不涉及。
@@ -313,9 +230,6 @@
     **约束限制**：不涉及。
     **取值范围**：1~1000。
     **默认取值**：1。
-  --resource_config.sql_gateway_resource_spec
-    optional    string    body    **参数解释**：SQL Gateway的资源规格，仅FLINK_SQL_GATEWAY类型使用。
-    **约束限制**：不涉及。
   --resource_config.sql_gateway_resource_spec.cpu
     optional    integer    body    **参数解释**：CPU毫核数，单位为毫核，用于指定SQL Gateway的CPU资源。
     **约束限制**：SQL Gateway与JobManager的CPU之和不能超过48000毫核。
@@ -326,9 +240,6 @@
     **约束限制**：SQL Gateway与JobManager的内存之和不能超过393216 MB。
     **取值范围**：2048~391168。
     **默认取值**：4096。
-  --resource_config.taskmanager_resource_spec
-    optional    string    body    **参数解释**：TaskManager的资源规格，包含CPU、内存、磁盘等信息。
-    **约束限制**：不涉及。
   --resource_config.taskmanager_resource_spec.cpu
     optional    integer    body    **参数解释**：CPU毫核数，单位为毫核，用于指定JobManager或TaskManager的CPU资源。
     **约束限制**：不涉及。
@@ -344,9 +255,6 @@
     **约束限制**：不涉及。
     **取值范围**：2048~393216。
     **默认取值**：4096。
-  --restore_strategy
-    optional    string    body    **参数解释**：恢复策略配置，用于指定Flink作业的状态恢复策略。
-    **约束限制**：不涉及。
   --restore_strategy.allow_non_restored_state
     optional    boolean    body    **参数解释**：允许忽略部分算子状态。仅当JAR类型作业且restore_type为FROM_SAVEPOINT_ID或FROM_CHECKPOINT_PATH时必填。
     **约束限制**：不涉及。
@@ -373,15 +281,6 @@
       - FROM_CHECKPOINT_PATH：从指定Checkpoint路径恢复。
       - FROM_SPECIFIED_TIMESTAMP：从指定时间戳恢复。
     **默认取值**：NONE。
-  --restore_strategy.restore_type
-    optional    string    body    **参数解释**：恢复类型，用于指定作业的恢复策略。
-    **约束限制**：不涉及。
-    **取值范围**：
-      - NONE：无状态启动。
-      - FROM_SAVEPOINT_ID：从指定Savepoint快照恢复。
-      - FROM_CHECKPOINT_PATH：从指定Checkpoint路径恢复。
-      - FROM_SPECIFIED_TIMESTAMP：从指定时间戳恢复。
-    **默认取值**：不涉及。
   --restore_strategy.savepoint_id
     optional    string    body    **参数解释**：Savepoint的ID，用于唯一标识一个快照，仅当restore_type为FROM_SAVEPOINT_ID时必填。可通过[查询Flink作业Savepoint列表](ListFlinkSavepoint.xml)或[创建Flink作业Savepoint](CreateFlinkSavepoint.xml)接口获取。
     **约束限制**：须为已存在的快照ID，传入不存在的快照ID时接口返回404错误。
@@ -409,9 +308,6 @@ hcloud AIDataLake RunFlinkJob --skeleton
     "alert_enabled": true,
     "autoscaling_policy": {
       "custom_config": {
-        "job.autoscaler.target.catch-up.duration": "10 min",
-        "job.autoscaler.target.utilization.max": "0.8",
-        "job.autoscaler.target.utilization.min": "0.4",
         "{*}": "value"
       },
       "enabled": true,
@@ -463,7 +359,7 @@ hcloud AIDataLake RunFlinkJob --skeleton
       },
       "sql_gateway_token": "string",
       "sql_script_file": "obs://bucket_name/demo/sql_script.sql",
-      "type": "string"
+      "type": "FLINK_SQL_JOB"
     },
     "labels": [
       {

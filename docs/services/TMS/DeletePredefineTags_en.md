@@ -4,7 +4,7 @@ This API is used to delete a predefined tag.
 
 - Service: TMS (TMS)
 - API Version: v1
-- Request: `POST 01 /v1.0/predefine_tags/action`
+- Request: `POST /v1.0/predefine_tags/action`
 - Global service
 
 ## Options

@@ -4,7 +4,7 @@ This API is used to restart ECSs in a batch based on specified ECS IDs. A maximu
 
 - Service: ECS (ECS)
 - API Version: v2
-- Request: `POST 01 /v1/{{project_id}}/cloudservers/action`
+- Request: `POST /v1/{{project_id}}/cloudservers/action`
 
 ## Options
 

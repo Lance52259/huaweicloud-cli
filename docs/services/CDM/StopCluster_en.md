@@ -4,7 +4,7 @@ This API is used to stop a cluster.
 
 - Service: CDM (CDM)
 - API Version: v1
-- Request: `POST 02 /v1.1/{{project_id}}/clusters/{{cluster_id}}/action`
+- Request: `POST /v1.1/{{project_id}}/clusters/{{cluster_id}}/action`
 
 ## Options
 

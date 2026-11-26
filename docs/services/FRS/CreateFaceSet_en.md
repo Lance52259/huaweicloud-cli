@@ -4,7 +4,7 @@ This API is used to create a facial image library for storing facial features. Y
 
 - Service: FRS (FRS)
 - API Version: v2
-- Request: `POST 01 /v2/{{project_id}}/face-sets`
+- Request: `POST /v2/{{project_id}}/face-sets`
 
 ## Options
 

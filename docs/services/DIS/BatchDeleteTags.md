@@ -4,7 +4,7 @@
 
 - 云服务：DIS（DIS）
 - 接口版本：v2
-- 请求方式：`POST 01 /v2/{{project_id}}/stream/{{stream_id}}/tags/action`
+- 请求方式：`POST /v2/{{project_id}}/stream/{{stream_id}}/tags/action`
 
 ## 参数说明
 

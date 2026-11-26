@@ -29,8 +29,6 @@
     optional    string    body    操作类型
   --group_by.[N]
     optional    array<string>    body    分组名
-  --group_by.[N]
-    optional    array<string>    body    分组名
   --resource_id
     optional    string    body    智能体或工作流的id
   --resource_type

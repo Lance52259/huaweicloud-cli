@@ -19,8 +19,6 @@
     required    string    path    项目ID。若命令中未输入，将根据认证信息获取指定区域的父级项目ID，或使用当前配置项中的cli-project-id
   --vgw_id
     required    string    path    VPN网关实例ID
-  --vpn_gateway
-    required    string    body    VPN网关
   --vpn_gateway.flavor
     required    string    body    修改后的VPN网关的规格类型
 ```
@@ -28,7 +26,7 @@
 ## 请求示例
 
 ```bash
-hcloud VPN UpdatePostpaidVgwSpecification --cli-profile=profileName --project_id=value --vgw_id=value --vpn_gateway=value --vpn_gateway.flavor=value
+hcloud VPN UpdatePostpaidVgwSpecification --cli-profile=profileName --project_id=value --vgw_id=value --vpn_gateway.flavor=value
 ```
 
 > **Note**：需要通过 `configure set --cli-profile=profileName` 配置好认证、区域等参数；`profileName` 为 `default` 时可省略。

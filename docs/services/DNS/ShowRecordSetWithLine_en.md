@@ -4,7 +4,7 @@ This API is used to query the record set information, including the name, ID, st
 
 - Service: DNS (DNS)
 - API Version: v2
-- Request: `GET 01 /v2.1/zones/{{zone_id}}/recordsets/{{recordset_id}}`
+- Request: `GET /v2.1/zones/{{zone_id}}/recordsets/{{recordset_id}}`
 
 ## Options
 

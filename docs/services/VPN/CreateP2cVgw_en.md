@@ -19,8 +19,6 @@ See the [global parameters section in README.md](../../README.md#全局参数) f
     required    string    path    Project ID. If not specified, the parent project ID of the specified region will be obtained based on the authentication info, or the cli-project-id in the current profile will be used.
   --X-Client-Token
     optional    string    header    Specifies an idempotence identifier.
-  --p2c_vpn_gateway
-    required    string    body    Specifies the p2c vpn gateway.
   --p2c_vpn_gateway.connect_subnet
     required    string    body    Specifies the ID of the VPC subnet used by the P2C VPN gateway.Standard UUID
   --p2c_vpn_gateway.vpc_id

@@ -4,7 +4,7 @@ This API is used to create a DB instance.
 
 - Service: RDS (RDS)
 - API Version: v3
-- Request: `POST 01 /v3/{{project_id}}/instances`
+- Request: `POST /v3/{{project_id}}/instances`
 
 ## Options
 

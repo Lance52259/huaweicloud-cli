@@ -20,8 +20,6 @@
     optional    string    query    当用户开启企业项目功能时，该参数生效，表示在当前企业项目下添加缓存预热任务，"all"代表所有项目。注意：当使用子帐号调用接口时，该参数必传。
     
     您可以通过调用企业项目管理服务（EPS）的查询企业项目列表接口（ListEnterpriseProject）查询企业项目id。
-  --preheating_task
-    required    string    body    缓存预热设置。
   --preheating_task.urls.[N]
     required    array<string>    body    需要预热的URL必须带有“http://”或“https://”，多个URL用逗号分隔（"url1","url2"），目前不支持对目录的预热，单个url的长度限制为4096字符,单次最多输入1000个url。
   --preheating_task.zh_url_encode

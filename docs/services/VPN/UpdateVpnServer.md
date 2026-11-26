@@ -19,8 +19,6 @@
     required    string    path    项目ID。若命令中未输入，将根据认证信息获取指定区域的父级项目ID，或使用当前配置项中的cli-project-id
   --vpn_server_id
     required    string    path    VPN服务端 ID
-  --vpn_server
-    required    string    body    服务端请求对象
   --vpn_server.client_auth_type
     optional    string    body    客户端认证类型
   --vpn_server.client_cidr

@@ -11,7 +11,7 @@
 
 - 云服务：MRS（MRS）
 - 接口版本：v1
-- 请求方式：`POST 01 /v1.1/{{project_id}}/clusters/{{cluster_id}}/tags/action`
+- 请求方式：`POST /v1.1/{{project_id}}/clusters/{{cluster_id}}/tags/action`
 
 ## 参数说明
 

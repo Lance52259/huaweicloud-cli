@@ -15,10 +15,14 @@ This API is used to create a RoleBinding
 ### 操作参数
 
 ```text
+  --namespace
+    required    string    path    object name and auth scope, such as for teams and projects
   --dryRun
     optional    string    query    When present, indicates that modifications should not be persisted. An invalid or unrecognized dryRun directive will result in an error response and no further processing of the request. Valid values are: - All: all dry run stages will be processed
   --fieldManager
     optional    string    query    fieldManager is a name associated with the actor or entity that is making these changes. The value must be less than or 128 characters long, and only contain printable characters, as defined by https://golang.org/pkg/unicode/#IsPrint.
+  --pretty
+    optional    string    query    If 'true', then the output is pretty printed.
   --roleRef.apiGroup
     required    string    body    APIGroup is the group for the resource being referenced
   --roleRef.kind
@@ -182,9 +186,13 @@ hcloud CCI createRbacAuthorizationV1NamespacedRoleBinding/v1 --skeleton
       }
     ]
   },
+  "path": {
+    "namespace": "value"
+  },
   "query": {
     "dryRun": "value",
-    "fieldManager": "value"
+    "fieldManager": "value",
+    "pretty": "value"
   }
 }
 ```

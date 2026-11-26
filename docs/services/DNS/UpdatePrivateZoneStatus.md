@@ -4,7 +4,7 @@
 
 - 云服务：DNS（DNS）
 - 接口版本：v2
-- 请求方式：`PUT 02 /v2/zones/{{zone_id}}/statuses`
+- 请求方式：`PUT /v2/zones/{{zone_id}}/statuses`
 
 ## 参数说明
 

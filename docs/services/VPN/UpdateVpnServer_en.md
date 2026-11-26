@@ -19,8 +19,6 @@ See the [global parameters section in README.md](../../README.md#全局参数) f
     required    string    path    Project ID. If not specified, the parent project ID of the specified region will be obtained based on the authentication info, or the cli-project-id in the current profile will be used.
   --vpn_server_id
     required    string    path    Specifies the ID of a VPN server.
-  --vpn_server
-    required    string    body    Specifies the vpn server.
   --vpn_server.client_auth_type
     optional    string    body    Specifies the client authentication mode.
   --vpn_server.client_cidr

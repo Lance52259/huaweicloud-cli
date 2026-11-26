@@ -42,14 +42,6 @@ See the [global parameters section in README.md](../../README.md#全局参数) f
       - FLINK_JOB: Custom image based on FlinkJob.
       - AURA_JOB: Custom image based on AuraJobV2.
     **Default Value**: N/A.
-  --category
-    optional    string    body    **Parameter Description**: Custom image category.
-    **Value Range**: 
-      - RAY_BASIC: Custom image based on Ray.
-      - SPARK_JOB: Custom image based on SparkJob.
-      - SPARK_SQL: Custom image based on SparkSql.
-      - FLINK_JOB: Custom image based on FlinkJob.
-      - AURA_JOB: Custom image based on AuraJobV2.
   --container_softwares.[N].name
     optional    string    body    **Parameter Description**: Software name.
     **Constraints**: N/A.
@@ -67,14 +59,6 @@ See the [global parameters section in README.md](../../README.md#全局参数) f
     **Default Value**: N/A.
   --type
     optional    string    body    **Parameter Description**: Image version type.
-    **Constraints**: N/A.
-    **Value Range**: 
-      - STABLE: Stable version.
-      - RECOMMEND: Recommended version.
-      - BETA: Beta version.
-    **Default Value**: N/A.
-  --type
-    optional    string    body    **Parameter Description**: Version type.
     **Constraints**: N/A.
     **Value Range**: 
       - STABLE: Stable version.

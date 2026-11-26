@@ -4,7 +4,7 @@
 
 - 云服务：RDS（RDS）
 - 接口版本：v3
-- 请求方式：`DELETE 01 /v3/{{project_id}}/instances/{{instance_id}}/db_privilege`
+- 请求方式：`DELETE /v3/{{project_id}}/instances/{{instance_id}}/db_privilege`
 
 ## 参数说明
 

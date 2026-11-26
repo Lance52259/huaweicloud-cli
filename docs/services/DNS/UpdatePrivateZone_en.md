@@ -4,7 +4,7 @@ This API is used to modify the basic information of a private zone, including th
 
 - Service: DNS (DNS)
 - API Version: v2
-- Request: `PATCH 06 /v2/zones/{{zone_id}}`
+- Request: `PATCH /v2/zones/{{zone_id}}`
 
 ## Options
 

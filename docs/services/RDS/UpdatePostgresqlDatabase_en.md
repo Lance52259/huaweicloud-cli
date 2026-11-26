@@ -4,7 +4,7 @@ This API is used to modify the database remarks of a specified DB instance.
 
 - Service: RDS (RDS)
 - API Version: v3
-- Request: `POST 02 /v3/{{project_id}}/instances/{{instance_id}}/database/update`
+- Request: `POST /v3/{{project_id}}/instances/{{instance_id}}/database/update`
 
 ## Options
 

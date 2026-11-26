@@ -31,16 +31,12 @@
     optional    boolean    body    开启NQA检测
   --vpn_connections.[N].ha_role
     optional    string    body    连接的HA角色
-  --vpn_connections.[N].ikepolicy
-    optional    string    body    ike策略对象
   --vpn_connections.[N].ikepolicy.authentication_algorithm
     optional    string    body    认证算法，SHA1和MD5安全性较低，请慎用
   --vpn_connections.[N].ikepolicy.authentication_method
     optional    string    body    ike协商时的认证方法
   --vpn_connections.[N].ikepolicy.dh_group
     optional    string    body    DH密钥组
-  --vpn_connections.[N].ikepolicy.dpd
-    optional    string    body    对等体存活检测对象
   --vpn_connections.[N].ikepolicy.dpd.interval
     optional    integer    body    对等体存活检测空闲时间
   --vpn_connections.[N].ikepolicy.dpd.msg
@@ -63,8 +59,6 @@
     optional    string    body    对端ID类型
   --vpn_connections.[N].ikepolicy.phase1_negotiation_mode
     optional    string    body    协商模式，ike版本为v1时生效
-  --vpn_connections.[N].ipsecpolicy
-    optional    string    body    ipsec策略对象
   --vpn_connections.[N].ipsecpolicy.authentication_algorithm
     optional    string    body    认证算法，SHA1和MD5安全性较低，请慎用
   --vpn_connections.[N].ipsecpolicy.encapsulation_mode

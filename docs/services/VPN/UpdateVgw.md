@@ -19,8 +19,6 @@
     required    string    path    项目ID。若命令中未输入，将根据认证信息获取指定区域的父级项目ID，或使用当前配置项中的cli-project-id
   --vgw_id
     required    string    path    VPN网关实例ID
-  --vpn_gateway
-    required    string    body    VPN网关
   --vpn_gateway.eip_id_1
     optional    string    body    有效的EIP的ID，表示绑定新的EIP作为双活VPN网关使用的第一个EIP或主备VPN网关的主EIP。
   --vpn_gateway.eip_id_2
@@ -31,10 +29,6 @@
     optional    array<string>    body    使能ipv6的本端子网
   --vpn_gateway.name
     optional    string    body    网关名称
-  --vpn_gateway.policy_template
-    optional    string    body    策略模板
-  --vpn_gateway.policy_template.ike_policy
-    optional    string    body    ike 策略对象
   --vpn_gateway.policy_template.ike_policy.authentication_algorithm
     optional    string    body    加密算法
   --vpn_gateway.policy_template.ike_policy.dh_group
@@ -43,8 +37,6 @@
     optional    string    body    加密算法
   --vpn_gateway.policy_template.ike_policy.lifetime_seconds
     optional    integer    body    表示SA的生存周期，当该生存周期超时后IKE SA将自动更新
-  --vpn_gateway.policy_template.ipsec_policy
-    optional    string    body    ipsec 策略对象
   --vpn_gateway.policy_template.ipsec_policy.authentication_algorithm
     optional    string    body    加密算法
   --vpn_gateway.policy_template.ipsec_policy.encryption_algorithm

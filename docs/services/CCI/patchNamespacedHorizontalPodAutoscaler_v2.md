@@ -21,6 +21,10 @@
 ### 操作参数
 
 ```text
+  --name
+    required    string    path    name of the HorizontalPodAutoscaler
+  --namespace
+    required    string    path    object name and auth scope, such as for teams and projects
   --
     optional    object    body    Patch is provided to give a concrete name and type to the Kubernetes PATCH request body.
 ```
@@ -43,6 +47,10 @@ hcloud CCI patchNamespacedHorizontalPodAutoscaler/v2 --skeleton
 {
   "body": {
     "": "value"
+  },
+  "path": {
+    "name": "value",
+    "namespace": "value"
   }
 }
 ```

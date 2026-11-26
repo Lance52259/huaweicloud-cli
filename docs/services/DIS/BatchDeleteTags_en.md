@@ -4,7 +4,7 @@ This API is used to delete resource tags (stream tags). This API is idempotent. 
 
 - Service: DIS (DIS)
 - API Version: v2
-- Request: `POST 01 /v2/{{project_id}}/stream/{{stream_id}}/tags/action`
+- Request: `POST /v2/{{project_id}}/stream/{{stream_id}}/tags/action`
 
 ## Options
 

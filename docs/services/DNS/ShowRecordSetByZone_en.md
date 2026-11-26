@@ -4,7 +4,7 @@ This API is used to query information about all record sets in a specified zone.
 
 - Service: DNS (DNS)
 - API Version: v2
-- Request: `GET 03 /v2.1/zones/{{zone_id}}/recordsets`
+- Request: `GET /v2.1/zones/{{zone_id}}/recordsets`
 
 ## Options
 

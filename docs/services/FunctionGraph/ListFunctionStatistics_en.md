@@ -21,12 +21,14 @@ See the [global parameters section in README.md](../../README.md#全局参数) f
     required    string    path    Function URN. For details, see the function model description.
   --period
     required    string    path    Time range specified to query function execution metrics.
+  --func_urn
+    required    string    path    Function URN. For details, see the function model description.
 ```
 
 ## Examples
 
 ```bash
-hcloud FunctionGraph ListFunctionStatistics --cli-profile=profileName --project_id=value --function_urn=value --period=value
+hcloud FunctionGraph ListFunctionStatistics --cli-profile=profileName --project_id=value --function_urn=value --period=value --func_urn=value
 ```
 
 > **Note**: The authentication, region and other parameters need to be configured via `configure set --cli-profile=profileName`; when the `profileName` is `default`, it can be omitted.

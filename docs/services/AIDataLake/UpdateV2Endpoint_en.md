@@ -55,9 +55,6 @@ See the [global parameters section in README.md](../../README.md#全局参数) f
       - true: Uses elastic resources.
       - false: Does not use elastic resources.
     **Default Value**: false。
-  --credential
-    optional    string    body    **Parameter Description**: Endpoint-level user agency name, used for endpoint storage configuration permission authentication, and as the default agency when running jobs.
-    **Constraints**: When the endpoint type is spark_sql、spark_job、flink_this field is required when job.
   --credential.agency_name
     optional    string    body    **Parameter Description**: Endpoint-level user agency name, used for endpoint storage configuration permission authentication, and as the default agency when running jobs.
     **Constraints**: N/A.
@@ -68,22 +65,11 @@ See the [global parameters section in README.md](../../README.md#全局参数) f
     **Constraints**: N/A.
     **Value Range**: Length is 0-1000 characters, supports Chinese characters, English letters, numbers and special characters.
     **Default Value**: N/A.
-  --description
-    optional    string    body    **Parameter Description**: Resource description information.
-    **Value Range**: Does not allow exclamation marks, less-than signs, greater-than signs, equals signs, ampersand signs, double quotes, or single quotes. Character length is0~1000characters.
   --display_name
     optional    string    body    **Parameter Description**: Endpoint display name.
     **Constraints**: N/A.
     **Value Range**: Length is 1-63 characters, supports lowercase letters, numbers, hyphens, and Chinese characters.
     **Default Value**: N/A.
-  --display_name
-    optional    string    body    **Parameter Description**: Endpoint display name.
-    **Value Range**: Length is 1-63 characters, supports letters, numbers, hyphens, and Chinese characters.
-  --engine
-    optional    string    body    **Parameter Description**: Update engine configuration.
-    **Constraints**: type values: TESTSparkJob, SparkSql, RayJob, RayCluster, FlinkJob, AuraJob, AuraJobV2, RayService.
-  --engine.image
-    optional    string    body    **Parameter Description**: Image configuration.
   --engine.image.id
     optional    string    body    **Parameter Description**: Image ID.
     **Constraints**: N/A.
@@ -94,8 +80,6 @@ See the [global parameters section in README.md](../../README.md#全局参数) f
     **Constraints**: N/A.
     **Value Range**: Length is 32-36 characters, combination of English letters, numbers and hyphens.
     **Default Value**: N/A.
-  --engine.scheduling_config
-    optional    string    body    **Parameter Description**: SparkJob scheduling configuration.
   --engine.scheduling_config.fifo_tolerance_seconds
     optional    integer    body    **Parameter Description**: FIFO allowed concurrent time (seconds).
     **Constraints**: N/A.
@@ -118,8 +102,6 @@ See the [global parameters section in README.md](../../README.md#全局参数) f
     **Constraints and Limitations**: N/A.
     **Value Range**：SparkJob。
     **Default value**: N/A.
-  --lts_config
-    optional    string    body    **Parameter Description**: LTS (Cloud Log Service) configuration.
   --lts_config.enable
     optional    boolean    body    **Parameter Description**: Whether to enable LTS logs.
     **Constraints**: N/A.
@@ -136,11 +118,6 @@ See the [global parameters section in README.md](../../README.md#全局参数) f
     optional    string    body    **Parameter Description**: LTS log stream ID.
     **Constraints**: Needs to be configured when enable is true.
     **Value Range**: Length is 1-36 characters, supports English letters, numbers and hyphens.
-    **Default Value**: N/A.
-  --prometheus_config
-    optional    string    body    **Parameter Description**: AOM access configuration.
-    **Constraints**: N/A.
-    **Value Range**: N/A.
     **Default Value**: N/A.
   --prometheus_config.aom_prometheus_id
     optional    string    body    **Parameter Description**: AOM Prometheus instance ID.

@@ -6,7 +6,7 @@ This API is provided for the [administrator](https://support.huaweicloud.com/en-
 
 - Service: IAM (IAM)
 - API Version: v3
-- Request: `PATCH 01 /v3.0/OS-ROLE/roles/{{role_id}}`
+- Request: `PATCH /v3.0/OS-ROLE/roles/{{role_id}}`
 - Global service
 
 ## Options

@@ -4,7 +4,7 @@ This API is used to obtain ECS management console logs.
 
 - Service: ECS (ECS)
 - API Version: v2
-- Request: `POST 14 /v2.1/{{project_id}}/servers/{{server_id}}/action`
+- Request: `POST /v2.1/{{project_id}}/servers/{{server_id}}/action`
 
 ## Options
 

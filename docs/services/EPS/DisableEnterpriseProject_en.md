@@ -4,7 +4,7 @@ This API is used to disable an enterprise project.
 
 - Service: EPS (EPS)
 - API Version: v1
-- Request: `POST 01 /v1.0/enterprise-projects/{{enterprise_project_id}}/action`
+- Request: `POST /v1.0/enterprise-projects/{{enterprise_project_id}}/action`
 - Global service
 
 ## Options

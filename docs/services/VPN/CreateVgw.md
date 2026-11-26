@@ -17,8 +17,6 @@
 ```text
   --project_id
     required    string    path    项目ID。若命令中未输入，将根据认证信息获取指定区域的父级项目ID，或使用当前配置项中的cli-project-id
-  --vpn_gateway
-    required    string    body    VPN网关
   --vpn_gateway.access_private_ip_1
     optional    string    body    私网类型VPN网关的接入私网IP1，指定ip创建私网网关时设置，主备网关时为主ip，双活网关时为主ip1
   --vpn_gateway.access_private_ip_2
@@ -35,8 +33,6 @@
     optional    integer    body    bgp所使用的asn号
   --vpn_gateway.connect_subnet
     optional    string    body    VPN网关所使用的VPC子网ID
-  --vpn_gateway.eip1
-    optional    string    body    双活VPN网关表示使用的第一个EIP，主备模式网关表示主EIP
   --vpn_gateway.eip1.bandwidth_id
     optional    string    body    功能说明：带宽ID，创建弹性IP弹性公网IP时可以指定已有的共享带宽
      取值范围：共享（WHOLE类型）带宽ID
@@ -73,8 +69,6 @@
      拉美-利马一：5_bgp
      拉美-圣地亚哥二： 5_bgp
     约束：必须是系统具体支持的类型。
-  --vpn_gateway.eip2
-    optional    string    body    双活VPN网关表示使用的第二个EIP，主备模式网关表示备EIP
   --vpn_gateway.eip2.bandwidth_id
     optional    string    body    功能说明：带宽ID，创建弹性IP弹性公网IP时可以指定已有的共享带宽
      取值范围：共享（WHOLE类型）带宽ID

@@ -17,8 +17,6 @@ See the [global parameters section in README.md](../../README.md#全局参数) f
 ```text
   --project_id
     required    string    path    Project ID. If not specified, the parent project ID of the specified region will be obtained based on the authentication info, or the cli-project-id in the current profile will be used.
-  --connection_monitor
-    required    string    body    Specifies the monitor of vpn connection
   --connection_monitor.vpn_connection_id
     required    string    body    Specifies the ID of the VPN connection to be monitored.
 ```
@@ -26,7 +24,7 @@ See the [global parameters section in README.md](../../README.md#全局参数) f
 ## Examples
 
 ```bash
-hcloud VPN CreateConnectionMonitor --cli-profile=profileName --project_id=value --connection_monitor=value --connection_monitor.vpn_connection_id=value
+hcloud VPN CreateConnectionMonitor --cli-profile=profileName --project_id=value --connection_monitor.vpn_connection_id=value
 ```
 
 > **Note**: The authentication, region and other parameters need to be configured via `configure set --cli-profile=profileName`; when the `profileName` is `default`, it can be omitted.

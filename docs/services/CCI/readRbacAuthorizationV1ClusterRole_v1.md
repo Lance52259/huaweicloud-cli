@@ -15,12 +15,16 @@ This API is used to read the specified ClusterRole
 ### 操作参数
 
 ```text
+  --name
+    required    string    path    name of the ClusterRole
+  --pretty
+    optional    string    query    If 'true', then the output is pretty printed.
 ```
 
 ## 请求示例
 
 ```bash
-hcloud CCI readRbacAuthorizationV1ClusterRole/v1 --cli-profile=profileName
+hcloud CCI readRbacAuthorizationV1ClusterRole/v1 --cli-profile=profileName --name=value
 ```
 
 > **Note**：需要通过 `configure set --cli-profile=profileName` 配置好认证、区域等参数；`profileName` 为 `default` 时可省略。

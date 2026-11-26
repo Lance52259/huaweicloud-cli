@@ -4,7 +4,7 @@ This API is used to add tags to a specified DeH in batches. Tag Management Servi
 
 - Service: DeH (DeH)
 - API Version: v1
-- Request: `POST 01 /v1.0/{{project_id}}/dedicated-host-tags/{{dedicated_host_id}}/tags/action`
+- Request: `POST /v1.0/{{project_id}}/dedicated-host-tags/{{dedicated_host_id}}/tags/action`
 
 ## Options
 

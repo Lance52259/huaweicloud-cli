@@ -4,7 +4,7 @@ This API is used to batch delete tags from a specified EVS disk.
 
 - Service: EVS (EVS)
 - API Version: v2
-- Request: `POST 01 /v2/{{project_id}}/cloudvolumes/{{volume_id}}/tags/action`
+- Request: `POST /v2/{{project_id}}/cloudvolumes/{{volume_id}}/tags/action`
 
 ## Options
 

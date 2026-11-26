@@ -33,8 +33,6 @@
     optional    string    body    环境变量值，配置环境变量时此项必填
   --priority
     optional    integer    body    作业优先级，数值越大优先级越高
-  --warehouse_filters
-    optional    string    body    当data_id字段的取值为数据仓库id时，本结构体配置数据仓库输入数据筛选条件
   --warehouse_filters.and_custom_attributes.[N]
     optional    array<string>    body    按自定义属性筛选，多个属性取交集，attribute最多5个
   --warehouse_filters.and_tags.[N]

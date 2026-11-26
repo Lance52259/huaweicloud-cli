@@ -6,7 +6,7 @@ This API is used to obtain a scoped token through federated identity authenticat
 
 - Service: IAM (IAM)
 - API Version: v3
-- Request: `POST 03 /v3/auth/tokens`
+- Request: `POST /v3/auth/tokens`
 - Global service
 
 ## Options

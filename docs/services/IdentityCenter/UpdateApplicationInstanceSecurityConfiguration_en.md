@@ -22,8 +22,6 @@ See the [global parameters section in README.md](../../README.md#全局参数) f
     required    string    path    Application instance ID. Its prefix is **app-ins-**.
   --instance_id
     required    string    path    Globally unique ID of an IAM Identity Center instance.
-  --security_config
-    required    string    body    Certificate configuration.
   --security_config.ttl
     required    string    body    Certificate expiration time.
 ```

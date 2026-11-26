@@ -6,7 +6,7 @@
 
 - 云服务：DeH（DeH）
 - 接口版本：v1
-- 请求方式：`POST 01 /v1.0/{{project_id}}/dedicated-host-tags/{{dedicated_host_id}}/tags/action`
+- 请求方式：`POST /v1.0/{{project_id}}/dedicated-host-tags/{{dedicated_host_id}}/tags/action`
 
 ## 参数说明
 

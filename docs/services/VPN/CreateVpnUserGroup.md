@@ -21,8 +21,6 @@
     optional    string    header    幂等性标识
   --vpn_server_id
     required    string    path    VPN服务端 ID
-  --user_group
-    required    string    body    VPN用户组
   --user_group.name
     required    string    body    用户组名
   --user_group.description

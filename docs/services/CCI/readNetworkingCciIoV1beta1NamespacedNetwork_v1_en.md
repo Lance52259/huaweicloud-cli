@@ -15,16 +15,52 @@ See the [global parameters section in README.md](../../README.md#全局参数) f
 ### Operation Parameters
 
 ```text
+  --name
+    required    string    path    name of the Network
+  --namespace
+    required    string    path    object name and auth scope, such as for teams and projects
   --exact
     optional    boolean    query    Should the export be exact. Exact export maintains cluster-specificfields like 'Namespace'. Deprecated. Planned for removal in 1.18.
   --export
     optional    boolean    query    Should this value be exported. Export strips fields that a usercan not specify. Deprecated. Planned for removal in 1.18.
+  --pretty
+    optional    string    query    If 'true', then the output is pretty printed.
 ```
 
 ## Examples
 
+1. **Generate the JSON skeleton of the operation parameters**
+
+Run `hcloud CCI readNetworkingCciIoV1beta1NamespacedNetwork/v1 --skeleton` to generate the JSON skeleton of the request parameters:
+
 ```bash
-hcloud CCI readNetworkingCciIoV1beta1NamespacedNetwork/v1 --cli-profile=profileName
+hcloud CCI readNetworkingCciIoV1beta1NamespacedNetwork/v1 --skeleton
+```
+
+2. **Fill in parameter values and save the JSON file**
+
+Open the JSON skeleton file, fill in the parameter values you need according to the parameter descriptions, then delete the descriptions and keep only the JSON, and save the file:
+
+```json
+{
+  "path": {
+    "name": "value",
+    "namespace": "value"
+  },
+  "query": {
+    "exact": true,
+    "export": true,
+    "pretty": "value"
+  }
+}
+```
+
+3. **Call the API using the JSON file**
+
+Call the API using the saved JSON file as input:
+
+```bash
+hcloud CCI readNetworkingCciIoV1beta1NamespacedNetwork/v1 --cli-profile=profileName --cli-jsonInput=request.json
 ```
 
 > **Note**: The authentication, region and other parameters need to be configured via `configure set --cli-profile=profileName`; when the `profileName` is `default`, it can be omitted.

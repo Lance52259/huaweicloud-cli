@@ -19,8 +19,6 @@ See the [global parameters section in README.md](../../README.md#全局参数) f
     required    string    path    Project ID. If not specified, the parent project ID of the specified region will be obtained based on the authentication info, or the cli-project-id in the current profile will be used.
   --vgw_id
     required    string    path    Specifies a VPN gateway instance ID.
-  --vpn_gateway
-    required    string    body    Specifies the vpn gateway
   --vpn_gateway.flavor
     required    string    body    Specifies the specification to change
 ```
@@ -28,7 +26,7 @@ See the [global parameters section in README.md](../../README.md#全局参数) f
 ## Examples
 
 ```bash
-hcloud VPN UpdatePostpaidVgwSpecification --cli-profile=profileName --project_id=value --vgw_id=value --vpn_gateway=value --vpn_gateway.flavor=value
+hcloud VPN UpdatePostpaidVgwSpecification --cli-profile=profileName --project_id=value --vgw_id=value --vpn_gateway.flavor=value
 ```
 
 > **Note**: The authentication, region and other parameters need to be configured via `configure set --cli-profile=profileName`; when the `profileName` is `default`, it can be omitted.

@@ -25,9 +25,6 @@
     **约束限制**：不涉及。
     **取值范围**：长度为32~36的英文字符、数字和中划线的组合。
     **默认取值**：不涉及。
-  --autoscaling_policy
-    required    string    body    **参数解释**：自动调优配置，用于热更新Flink作业的自动调优配置。作业处于STARTING/RUNNING状态时，配置保存后立即下发生效；CREATED状态的作业在启动时生效；终态（CANCELLED/FAILED/FINISHED）作业仅保存配置。配置下发失败不会自动重试，可重新调用本接口重新下发。
-    **约束限制**：不涉及。
   --autoscaling_policy.custom_config.{*}
     optional    string    body    **参数解释**：用户自定义的自动调优配置参数，为键值对形式，传入Flink Kubernetes Operator支持的job.autoscaler.*参数。最多支持50个参数，每个值长度为1~1024个字符。
     **约束限制**：采用全量替换模式，传入该字段时以本次传入内容为准；不传该字段时不修改自定义自动调优配置。参数名必须以job.autoscaler.开头。结构化字段同名键（job.autoscaler.enabled、job.autoscaler.vertex.max-parallelism、job.autoscaler.quota.cpu、job.autoscaler.quota.memory）配置不生效。
@@ -74,9 +71,6 @@ hcloud AIDataLake UpdateFlinkJobAutoscalingPolicy --skeleton
   "body": {
     "autoscaling_policy": {
       "custom_config": {
-        "job.autoscaler.target.catch-up.duration": "10 min",
-        "job.autoscaler.target.utilization.max": "0.8",
-        "job.autoscaler.target.utilization.min": "0.4",
         "{*}": "value"
       },
       "enabled": true,

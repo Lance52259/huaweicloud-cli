@@ -15,7 +15,7 @@ This API is used to obtain an agency token.
 
 - Service: IAM (IAM)
 - API Version: v3
-- Request: `POST 02 /v3/auth/tokens`
+- Request: `POST /v3/auth/tokens`
 - Global service
 
 ## Options

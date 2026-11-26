@@ -31,9 +31,6 @@
     **约束限制**：不涉及。
     **取值范围**：只能由英文小写字母、数字及中划线组成，以英文小写字母开头，以英文小写字母或数字结尾，且长度为1~63个字符。
     **默认取值**：不涉及。
-  --job_config
-    required    string    body    **参数解释**：作业配置参数，用于指定Spark作业的类型和执行参数。根据作业类型自动选择对应的参数结构：spark_jar_job对应SparkJarParameter，spark_python_job对应SparkPyParameter，spark_sql_scripting_job对应SparkSqlScriptParameter。
-    **约束限制**：不涉及。
   --job_config.main_python_file
     required    string    body    **参数解释**：主Python文件路径，用于指定Python Spark作业的主文件OBS路径。
     **约束限制**：不涉及。
@@ -45,7 +42,10 @@
     **取值范围**：长度为1~512个字符，格式为OBS路径，例如：“obs://bucket/sparksqlscript/script.sql”。
     **默认取值**：不涉及。
   --job_config.type
-    required    string    body    -
+    required    string    body    **参数解释**：作业类型。
+    **约束限制**：固定值为 spark_python_job。
+    **取值范围**：不涉及。
+    **默认取值**：spark_python_job。
   --name
     required    string    body    **参数解释**：Spark作业名称，用于标识作业。
     **约束限制**：不涉及。
@@ -79,35 +79,17 @@
   --job_config.dependency_archives.[N]
     optional    array<string>    body    **参数解释**：依赖归档包列表，用于指定Spark作业依赖的归档包OBS路径。
     **约束限制**：依赖归档包数量不能超过100个。
-  --job_config.dependency_archives.[N]
-    optional    array<string>    body    **参数解释**：依赖归档包列表，用于指定Spark作业依赖的归档包OBS路径。
-    **约束限制**：依赖归档包数量不能超过100个。
-  --job_config.dependency_files.[N]
-    optional    array<string>    body    **参数解释**：依赖文件列表，用于指定Spark作业依赖的文件OBS路径。
-    **约束限制**：依赖文件数量不能超过100个。
   --job_config.dependency_files.[N]
     optional    array<string>    body    **参数解释**：依赖文件列表，用于指定Spark作业依赖的文件OBS路径。
     **约束限制**：依赖文件数量不能超过100个。
   --job_config.dependency_jars.[N]
     optional    array<string>    body    **参数解释**：依赖Jar包列表，用于指定Spark作业依赖的Jar包OBS路径。
     **约束限制**：依赖Jar包数量不能超过100个。
-  --job_config.dependency_jars.[N]
-    optional    array<string>    body    **参数解释**：依赖Jar包列表，用于指定Spark作业依赖的Jar包OBS路径。
-    **约束限制**：依赖Jar包数量不能超过100个。
-  --job_config.dependency_jars.[N]
-    optional    array<string>    body    **参数解释**：依赖Jar包列表，用于指定Spark作业依赖的Jar包OBS路径。
-    **约束限制**：依赖Jar包数量不能超过100个。
-  --job_config.dependency_py_files.[N]
-    optional    array<string>    body    **参数解释**：依赖Python文件列表，用于指定Spark作业依赖的Python包OBS路径。
-    **约束限制**：依赖Python文件数量不能超过100个。
   --job_config.dependency_py_files.[N]
     optional    array<string>    body    **参数解释**：依赖Python文件列表，用于指定Spark作业依赖的Python包OBS路径。
     **约束限制**：依赖Python文件数量不能超过100个。
   --job_config.main_args.[N]
     optional    array<string>    body    **参数解释**：主类参数列表，用于传递给Spark Jar作业入口类的参数。多个参数之间空格分隔。
-    **约束限制**：参数数量不能超过100个。
-  --job_config.main_args.[N]
-    optional    array<string>    body    **参数解释**：主类参数列表，用于传递给Python Spark作业的参数。多个参数之间空格分隔。
     **约束限制**：参数数量不能超过100个。
   --job_config.main_class
     optional    string    body    **参数解释**：主类名称，用于指定Spark Jar作业的入口类。
@@ -147,21 +129,6 @@
     - true：结果写入OBS。
     - false：结果不写入OBS。
     **默认取值**：不涉及。
-  --job_config.type
-    optional    string    body    **参数解释**：作业类型。
-    **约束限制**：固定值为 spark_python_job。
-    **取值范围**：不涉及。
-    **默认取值**：spark_python_job。
-  --job_config.type
-    optional    string    body    **参数解释**：作业类型。
-    **约束限制**：固定值为 spark_sql_scripting_job。
-    **取值范围**：不涉及。
-    **默认取值**：spark_sql_scripting_job。
-  --job_config.type
-    optional    string    body    **参数解释**：作业类型。
-    **约束限制**：固定值为 spark_jar_job。
-    **取值范围**：不涉及。
-    **默认取值**：spark_jar_job。
   --labels.[N].key
     optional    string    body    **参数解释**：标签键，用于标识标签的唯一键名。
     **约束限制**：不涉及。
@@ -182,9 +149,6 @@
     - INFO：信息级别。
     - ERROR：错误级别。
     **默认取值**：INFO。
-  --logging_config.driver_loggers_level_of_class.[N].logger_level
-    optional    string    body    **参数解释**：日志级别，用于控制该类的日志输出详细程度。
-    **约束限制**：不涉及。
   --logging_config.driver_loggers_level_of_class.[N].logger_name
     optional    string    body    **参数解释**：日志类名称，用于指定需要配置日志级别的类名。
     **约束限制**：不涉及。
@@ -200,9 +164,6 @@
     - INFO：信息级别。
     - ERROR：错误级别。
     **默认取值**：INFO。
-  --logging_config.driver_root_logger_level
-    optional    string    body    **参数解释**：Driver根日志级别，用于控制Driver输出的整体日志级别。
-    **约束限制**：不涉及。
   --logging_config.executor_loggers_level_of_class.[N].logger_level
     optional    string    body    **参数解释**：日志级别配置，用于控制日志输出的详细程度。
     **约束限制**：不涉及。
@@ -213,9 +174,6 @@
     - INFO：信息级别。
     - ERROR：错误级别。
     **默认取值**：INFO。
-  --logging_config.executor_loggers_level_of_class.[N].logger_level
-    optional    string    body    **参数解释**：日志级别，用于控制该类的日志输出详细程度。
-    **约束限制**：不涉及。
   --logging_config.executor_loggers_level_of_class.[N].logger_name
     optional    string    body    **参数解释**：日志类名称，用于指定需要配置日志级别的类名。
     **约束限制**：不涉及。
@@ -231,12 +189,6 @@
     - INFO：信息级别。
     - ERROR：错误级别。
     **默认取值**：INFO。
-  --logging_config.executor_root_logger_level
-    optional    string    body    **参数解释**：Executor根日志级别，用于控制Executor输出的整体日志级别。
-    **约束限制**：不涉及。
-  --resource_config.driver_resource_spec
-    optional    string    body    **参数解释**：Driver资源规格，用于配置Driver的CPU、内存、磁盘等资源。
-    **约束限制**：不涉及。
   --resource_config.driver_resource_spec.cpu
     optional    integer    body    **参数解释**：CPU核数，单位为毫核，用于指定作业运行所需的CPU资源。
     **约束限制**：不涉及。
@@ -257,9 +209,6 @@
     **约束限制**：不涉及。
     **取值范围**：0~65535。
     **默认取值**：不涉及。
-  --resource_config.executor_resource_spec
-    optional    string    body    **参数解释**：Executor资源规格，用于配置Executor的CPU、内存、磁盘等资源。
-    **约束限制**：不涉及。
   --resource_config.executor_resource_spec.cpu
     optional    integer    body    **参数解释**：CPU核数，单位为毫核，用于指定作业运行所需的CPU资源。
     **约束限制**：不涉及。
@@ -353,7 +302,7 @@ hcloud AIDataLake RunSparkJob --skeleton
         }
       ],
       "sql_scripting_result_to_obs": true,
-      "type": "string"
+      "type": "spark_jar_job"
     },
     "labels": [
       {

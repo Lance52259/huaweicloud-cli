@@ -25,6 +25,8 @@ See the [global parameters section in README.md](../../README.md#全局参数) f
     required    string    path    Parent Directory Name
   --sub
     required    string    path    Subdirectory Name
+  --date
+    required    string    path    -
 ```
 
 ## Examples
@@ -44,6 +46,7 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "path": {
+    "date": "value",
     "file_name": "value",
     "file_type": "value",
     "parent": "value",

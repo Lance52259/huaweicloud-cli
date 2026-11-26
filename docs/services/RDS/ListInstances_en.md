@@ -4,7 +4,7 @@ This API is used to query DB instances.
 
 - Service: RDS (RDS)
 - API Version: v3
-- Request: `GET 01 /v3/{{project_id}}/instances`
+- Request: `GET /v3/{{project_id}}/instances`
 
 ## Options
 

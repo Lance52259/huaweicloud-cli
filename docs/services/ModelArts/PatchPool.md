@@ -27,15 +27,6 @@
     **约束限制**：不涉及。
     **取值范围**：不涉及。
     **默认取值**：不涉及。
-  --metadata.annotations.os.modelarts.pool/scheduler.queue.strategy
-    optional    string    body    **参数解释**：资源池的调度算法。
-    **约束限制**：不涉及。
-    **取值范围**：可选值如下：
-    - FIFO：先进先出，默认值
-    - Range：遍历调度
-    - Step: 阶梯轮询
-    - Rank: 分级调度
-    **默认取值**：FIFO。
   --metadata.annotations.os.modelarts.pool/scheduler.queue.strategy.config
     optional    string    body    **参数解释**：资源池的调度策略配置。
     **约束限制**：仅当调度策略为Step或Rank时生效。

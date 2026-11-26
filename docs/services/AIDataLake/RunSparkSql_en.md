@@ -26,9 +26,6 @@ See the [global parameters section in README.md](../../README.md#全局参数) f
     **Constraints**: N/A.
     **Value Range**: Length is 1-36 characters, supports uppercase and lowercase English letters, numbers, and hyphens.
     **Default Value**: N/A.
-  --catalog_context
-    required    string    body    **Parameter Description**: Catalog context information, used to specify the data catalog and database used by the job.
-    **Constraints**: N/A.
   --catalog_context.catalog_name
     required    string    body    **Parameter Description**: Catalog name, used to specify the data catalog used by the job. Can be viewed in the console's Catalog management page, or obtained through the query Catalog list API.
     **Constraints**: N/A.
@@ -86,9 +83,6 @@ See the [global parameters section in README.md](../../README.md#全局参数) f
   --spark_config.{*}
     optional    string    body    **Parameter Description**: User-defined Spark parameter configuration, used to optimize job performance. Format is key/value pairs, Key is the parameter name, Value is the parameter value. e.g.: spark.executor.memory=4g。
     **Constraints**: The number of parameter configuration items cannot exceed 100, and each parameter value length does not exceed 1024 characters.
-  --timeout
-    optional    string    body    **Parameter Description**: Job timeout configuration, used to set job queue and execution timeouts.
-    **Constraints**: N/A.
   --timeout.queued_timeout
     optional    integer    body    **Parameter Description**: Job queue timeout, in minutes. If the job has not started running after this time, the job will be marked as queue timeout and failed.
     **Value Range**: 10-180 minutes.

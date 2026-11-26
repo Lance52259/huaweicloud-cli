@@ -19,6 +19,8 @@ See the [global parameters section in README.md](../../README.md#全局参数) f
 ### Operation Parameters
 
 ```text
+  --namespace
+    required    string    path    object name and auth scope, such as for teams and projects
   --apiVersion
     optional    string    body    APIVersion defines the versioned schema of this representation of an object. Servers should convert recognized schemas to the latest internal value, and may reject unrecognized values. More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources
   --kind
@@ -1294,6 +1296,9 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
         }
       ]
     }
+  },
+  "path": {
+    "namespace": "value"
   }
 }
 ```

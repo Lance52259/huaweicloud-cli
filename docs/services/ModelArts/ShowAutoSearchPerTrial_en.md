@@ -15,12 +15,18 @@ See the [global parameters section in README.md](../../README.md#全局参数) f
 ### Operation Parameters
 
 ```text
+  --project_id
+    required    string    path    Project ID. If not specified, the parent project ID of the specified region will be obtained based on the authentication info, or the cli-project-id in the current profile will be used.
+  --training_job_id
+    required    string    path    Training job ID For details about how to obtain the value, see [Querying the Training Job List](ListTrainingJobs.xml).
+  --trial_id
+    required    string    path    **trial_id** for hyperparameter search.
 ```
 
 ## Examples
 
 ```bash
-hcloud ModelArts ShowAutoSearchPerTrial --cli-profile=profileName
+hcloud ModelArts ShowAutoSearchPerTrial --cli-profile=profileName --project_id=value --training_job_id=value --trial_id=value
 ```
 
 > **Note**: The authentication, region and other parameters need to be configured via `configure set --cli-profile=profileName`; when the `profileName` is `default`, it can be omitted.

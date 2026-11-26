@@ -31,16 +31,12 @@ See the [global parameters section in README.md](../../README.md#全局参数) f
     optional    boolean    body    Specifies whether to enable NQA.
   --vpn_connections.[N].ha_role
     optional    string    body    Specifies the HA role of a VPN connection.
-  --vpn_connections.[N].ikepolicy
-    optional    string    body    Specifies the ike policy.
   --vpn_connections.[N].ikepolicy.authentication_algorithm
     optional    string    body    Specifies the authentication algorithm. Exercise caution when using SHA1 and MD5 algorithms as they have low security.
   --vpn_connections.[N].ikepolicy.authentication_method
     optional    string    body    Specifies the authentication method used during IKE negotiation.
   --vpn_connections.[N].ikepolicy.dh_group
     optional    string    body    Specifies a DH group.
-  --vpn_connections.[N].ikepolicy.dpd
-    optional    string    body    Specifies the dpd.
   --vpn_connections.[N].ikepolicy.dpd.interval
     optional    integer    body    Specifies the DPD idle timeout period.
   --vpn_connections.[N].ikepolicy.dpd.msg
@@ -63,8 +59,6 @@ See the [global parameters section in README.md](../../README.md#全局参数) f
     optional    string    body    Specifies the customer ID type.
   --vpn_connections.[N].ikepolicy.phase1_negotiation_mode
     optional    string    body    Specifies the negotiation mode. This field is available when the IKE version is v1.
-  --vpn_connections.[N].ipsecpolicy
-    optional    string    body    Specifies the ipsec policy.
   --vpn_connections.[N].ipsecpolicy.authentication_algorithm
     optional    string    body    Specifies the authentication algorithm. Exercise caution when using SHA1 and MD5 algorithms as they have low security.
   --vpn_connections.[N].ipsecpolicy.encapsulation_mode

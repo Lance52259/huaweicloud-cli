@@ -6,7 +6,7 @@ This API is provided for the [administrator](https://support.huaweicloud.com/en-
 
 - Service: IAM (IAM)
 - API Version: v3
-- Request: `POST 01 /v3.0/OS-ROLE/roles`
+- Request: `POST /v3.0/OS-ROLE/roles`
 - Global service
 
 ## Options

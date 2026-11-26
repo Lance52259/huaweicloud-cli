@@ -4,7 +4,7 @@
 
 - 云服务：DIS（DIS）
 - 接口版本：v2
-- 请求方式：`POST 03 /v2/{{project_id}}/streams/{{stream_name}}/transfer-tasks`
+- 请求方式：`POST /v2/{{project_id}}/streams/{{stream_name}}/transfer-tasks`
 
 ## 参数说明
 

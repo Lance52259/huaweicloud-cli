@@ -4,7 +4,7 @@ This API is used to add tags in batches.
 
 - Service: RDS (RDS)
 - API Version: v3
-- Request: `POST 01 /v3/{{project_id}}/instances/{{instance_id}}/tags/action`
+- Request: `POST /v3/{{project_id}}/instances/{{instance_id}}/tags/action`
 
 ## Options
 

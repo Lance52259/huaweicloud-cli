@@ -66,14 +66,8 @@ See the [global parameters section in README.md](../../README.md#全局参数) f
     optional    integer    body    Specifies the module ID.
   --new_custom_fields.[N].custom_field
     optional    string    body    Custom Parameter
-  --new_custom_fields.[N].custom_field
-    optional    string    body    Custom Parameter
   --new_custom_fields.[N].field_name
     optional    string    body    Custom Field Name
-  --new_custom_fields.[N].field_name
-    optional    string    body    Custom Field Name
-  --new_custom_fields.[N].value
-    optional    string    body    Value of a customized attribute. Use commas (,) to separate multiple values.
   --new_custom_fields.[N].value
     optional    string    body    Value of a customized attribute. Use commas (,) to separate multiple values.
   --parent_issue_id

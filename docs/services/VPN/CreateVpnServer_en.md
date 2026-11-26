@@ -21,8 +21,6 @@ See the [global parameters section in README.md](../../README.md#全局参数) f
     optional    string    header    Specifies an idempotence identifier.
   --p2c_vgw_id
     required    string    path    Specifies the ID of a P2C VPN gateway instance.
-  --vpn_server
-    required    string    body    Specifies the vpn server.
   --vpn_server.client_cidr
     required    string    body    Specifies a client CIDR block.
   --vpn_server.local_subnets.[N]

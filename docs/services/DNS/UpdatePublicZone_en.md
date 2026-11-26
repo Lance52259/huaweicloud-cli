@@ -7,7 +7,7 @@ This API is used to modify the basic information of a public zone, including the
 
 - Service: DNS (DNS)
 - API Version: v2
-- Request: `PATCH 03 /v2/zones/{{zone_id}}`
+- Request: `PATCH /v2/zones/{{zone_id}}`
 
 ## Options
 

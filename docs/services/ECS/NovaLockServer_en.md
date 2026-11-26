@@ -6,7 +6,7 @@ You are only allowed to lock your own ECSs. After ECSs are locked, you will not 
 
 - Service: ECS (ECS)
 - API Version: v2
-- Request: `POST 03 /v2.1/{{project_id}}/servers/{{server_id}}/action`
+- Request: `POST /v2.1/{{project_id}}/servers/{{server_id}}/action`
 
 ## Options
 

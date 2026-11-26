@@ -4,7 +4,7 @@
 
 - 云服务：FRS（FRS）
 - 接口版本：v2
-- 请求方式：`POST 01 /v2/{{project_id}}/face-sets`
+- 请求方式：`POST /v2/{{project_id}}/face-sets`
 
 ## 参数说明
 

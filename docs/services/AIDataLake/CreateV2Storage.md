@@ -20,8 +20,6 @@
     **约束限制**：不涉及。 
     **取值范围**：长度为32-36个字符，支持大小写英文字母、数字、连字符。
     **默认取值**：不涉及。
-  --capacity
-    required    string    body    **参数解释**：存储资源容量配置。
   --capacity.size
     required    number    body    **参数解释**：资源存储容量大小。
   --capacity.spec_code
@@ -42,18 +40,8 @@
       - postPaid：按需计费。
       - prePaid：包周期计费。
     **默认取值**：postPaid。
-  --charge_mode
-    optional    string    body    **参数解释**：计费模式。
-    **取值范围**：
-      - postPaid：按需计费。
-      - prePaid：包周期计费。
   --description
     optional    string    body    **参数解释**：资源描述信息。
-  --description
-    optional    string    body    **参数解释**：用户输入的描述。
-    **约束限制**：不涉及。
-    **取值范围**：不允许输入感叹号、小于号、大于号、等号、与号、双引号、单引号、艾特符、井号、百分号、分号、左括号、右括号、竖线、星号、反斜杠。长度为0~512个字符。
-    **默认取值**：不涉及。
 ```
 
 ## 请求示例

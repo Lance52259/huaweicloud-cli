@@ -7,7 +7,7 @@ This API is used to query information about all public zones. The information in
 
 - Service: DNS (DNS)
 - API Version: v2
-- Request: `GET 01 /v2/zones`
+- Request: `GET /v2/zones`
 
 ## Options
 

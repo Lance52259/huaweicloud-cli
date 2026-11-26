@@ -4,7 +4,7 @@ Query AliYun resources associated with the group.
 
 - Service: COC (COC)
 - API Version: v1
-- Request: `GET 01 /v1/group-resource-relations`
+- Request: `GET /v1/group-resource-relations`
 - Global service
 
 ## Options

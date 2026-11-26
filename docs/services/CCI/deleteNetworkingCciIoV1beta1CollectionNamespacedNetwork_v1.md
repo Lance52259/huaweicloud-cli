@@ -15,6 +15,8 @@
 ### 操作参数
 
 ```text
+  --namespace
+    required    string    path    object name and auth scope, such as for teams and projects
   --continue
     optional    string    query    The continue option should be set when retrieving more results from the server. Since this value is server defined, clients may only use the continue value from a previous query result with identical query parameters (except for the value of continue) and the server may reject a continue value it does not recognize. If the specified continue value is no longer valid whether due to expiration (generally five to fifteen minutes) or a configuration change on the server, the server will respond with a 410 ResourceExpired error together with a continue token. If the client needs a consistent list, it must restart their list without the continue field. Otherwise, the client may send another list request with the token received with the 410 error, the server will respond with a list starting from the next key, but from the latest snapshot, which is inconsistent from the previous list results - objects that are created, modified, or deleted after the first list request will be included in the response, as long as their keys are after the "next key".
     
@@ -33,6 +35,8 @@
     The server guarantees that the objects returned when using continue will be identical to issuing a single list call without a limit - that is, no objects created, modified, or deleted after the first request is issued will be included in any subsequent continued requests. This is sometimes referred to as a consistent snapshot, and ensures that a client that is using limit to receive smaller chunks of a very large result can ensure they see all possible objects. If objects are updated during a chunked list the version of the object that was present at the time the first list result was calculated is returned.
   --orphanDependents
     optional    boolean    query    Deprecated: please use the PropagationPolicy, this field will be deprecated in 1.7. Should the dependent objects be orphaned. If true/false, the "orphan" finalizer will be added to/removed from the object's finalizers list. Either this field or PropagationPolicy may be set, but not both.
+  --pretty
+    optional    string    query    If 'true', then the output is pretty printed.
   --propagationPolicy
     optional    string    query    Whether and how garbage collection will be performed. Either this field or OrphanDependents may be set, but not both. The default policy is decided by the existing finalizer set in the metadata.finalizers and the resource-specific default policy. Acceptable values are: 'Orphan' - orphan the dependents; 'Background' - allow the garbage collector to delete the dependents in the background; 'Foreground' - a cascading policy that deletes all dependents in the foreground.
   --resourceVersion
@@ -93,6 +97,9 @@ hcloud CCI deleteNetworkingCciIoV1beta1CollectionNamespacedNetwork/v1 --skeleton
     },
     "propagationPolicy": "string"
   },
+  "path": {
+    "namespace": "value"
+  },
   "query": {
     "continue": "value",
     "dryRun": "value",
@@ -101,6 +108,7 @@ hcloud CCI deleteNetworkingCciIoV1beta1CollectionNamespacedNetwork/v1 --skeleton
     "labelSelector": "value",
     "limit": 1,
     "orphanDependents": true,
+    "pretty": "value",
     "propagationPolicy": "value",
     "resourceVersion": "value",
     "resourceVersionMatch": "value",

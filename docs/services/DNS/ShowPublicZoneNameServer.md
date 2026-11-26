@@ -7,7 +7,7 @@
 
 - 云服务：DNS（DNS）
 - 接口版本：v2
-- 请求方式：`GET 01 /v2/zones/{{zone_id}}/nameservers`
+- 请求方式：`GET /v2/zones/{{zone_id}}/nameservers`
 
 ## 参数说明
 

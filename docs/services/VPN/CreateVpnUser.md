@@ -21,8 +21,6 @@
     optional    string    header    幂等性标识
   --vpn_server_id
     required    string    path    VPN服务端 ID
-  --user
-    required    string    body    用户
   --user.name
     required    string    body    用户名
   --user.password

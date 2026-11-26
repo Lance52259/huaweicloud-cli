@@ -21,8 +21,6 @@
     required    string    path    身份源的全局唯一标识符（ID）
   --group_id
     required    string    body    身份源中IdentityCenter用户组的全局唯一标识符（ID）
-  --member_id
-    required    string    body    包含组成员标识符的对象
   --member_id.user_id
     required    string    body    身份源中IdentityCenter用户的全局唯一标识符（ID）
 ```

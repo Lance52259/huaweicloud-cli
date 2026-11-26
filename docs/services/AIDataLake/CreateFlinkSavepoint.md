@@ -44,13 +44,6 @@
       - NATIVE：原生格式，兼容Flink内部状态。
       - CANONICAL：通用格式，可跨版本使用。
     **默认取值**：NATIVE。
-  --format
-    optional    string    body    **参数解释**：Savepoint格式类型。
-    **约束限制**：不涉及。
-    **取值范围**：
-      - NATIVE：原生格式。
-      - CANONICAL：通用格式。
-    **默认取值**：NATIVE。
 ```
 
 ## 请求示例

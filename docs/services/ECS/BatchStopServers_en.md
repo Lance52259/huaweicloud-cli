@@ -4,7 +4,7 @@ This API is used to stop ECSs in a batch based on the specified ECS ID list. A m
 
 - Service: ECS (ECS)
 - API Version: v2
-- Request: `POST 02 /v1/{{project_id}}/cloudservers/action`
+- Request: `POST /v1/{{project_id}}/cloudservers/action`
 
 ## Options
 

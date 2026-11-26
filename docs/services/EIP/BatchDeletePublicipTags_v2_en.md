@@ -4,7 +4,7 @@ Delete tags for a specified EIP in batches.
 
 - Service: EIP (EIP)
 - API Version: v2
-- Request: `POST 01 /v2.0/{{project_id}}/publicips/{{publicip_id}}/tags/action`
+- Request: `POST /v2.0/{{project_id}}/publicips/{{publicip_id}}/tags/action`
 
 ## Options
 

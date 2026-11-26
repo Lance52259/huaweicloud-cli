@@ -106662,6 +106662,20 @@
           "en_json": "CreateAppAuthApi_en.json"
         },
         {
+          "key": "CreateAsset",
+          "name": "CreateAsset",
+          "info_version": "v1",
+          "cn_json": "CreateAsset.json",
+          "en_json": "CreateAsset_en.json"
+        },
+        {
+          "key": "CreateAssetFileDownLoadPath",
+          "name": "CreateAssetFileDownLoadPath",
+          "info_version": "v1",
+          "cn_json": "CreateAssetFileDownLoadPath.json",
+          "en_json": "CreateAssetFileDownLoadPath_en.json"
+        },
+        {
           "key": "CreateAuthGrant",
           "name": "CreateAuthGrant",
           "info_version": "v1",
@@ -107010,6 +107024,13 @@
           "info_version": "v1",
           "cn_json": "DeleteAppAuthApi.json",
           "en_json": "DeleteAppAuthApi_en.json"
+        },
+        {
+          "key": "DeleteAsset",
+          "name": "DeleteAsset",
+          "info_version": "v1",
+          "cn_json": "DeleteAsset.json",
+          "en_json": "DeleteAsset_en.json"
         },
         {
           "key": "DeleteAuthorizations",
@@ -107423,6 +107444,27 @@
           "info_version": "v1",
           "cn_json": "ListApigApps.json",
           "en_json": "ListApigApps_en.json"
+        },
+        {
+          "key": "ListAsset",
+          "name": "ListAsset",
+          "info_version": "v1",
+          "cn_json": "ListAsset.json",
+          "en_json": "ListAsset_en.json"
+        },
+        {
+          "key": "ListAssetFile",
+          "name": "ListAssetFile",
+          "info_version": "v1",
+          "cn_json": "ListAssetFile.json",
+          "en_json": "ListAssetFile_en.json"
+        },
+        {
+          "key": "ListAssetOperationRecords",
+          "name": "ListAssetOperationRecords",
+          "info_version": "v1",
+          "cn_json": "ListAssetOperationRecords.json",
+          "en_json": "ListAssetOperationRecords_en.json"
         },
         {
           "key": "ListAuthoringClusters",
@@ -108109,6 +108151,41 @@
           "info_version": "v1",
           "cn_json": "ShowApisBindToApp.json",
           "en_json": "ShowApisBindToApp_en.json"
+        },
+        {
+          "key": "ShowAsset",
+          "name": "ShowAsset",
+          "info_version": "v1",
+          "cn_json": "ShowAsset.json",
+          "en_json": "ShowAsset_en.json"
+        },
+        {
+          "key": "ShowAssetByCodeAndVersion",
+          "name": "ShowAssetByCodeAndVersion",
+          "info_version": "v1",
+          "cn_json": "ShowAssetByCodeAndVersion.json",
+          "en_json": "ShowAssetByCodeAndVersion_en.json"
+        },
+        {
+          "key": "ShowAssetExtendMessage",
+          "name": "ShowAssetExtendMessage",
+          "info_version": "v1",
+          "cn_json": "ShowAssetExtendMessage.json",
+          "en_json": "ShowAssetExtendMessage_en.json"
+        },
+        {
+          "key": "ShowAssetResource",
+          "name": "ShowAssetResource",
+          "info_version": "v1",
+          "cn_json": "ShowAssetResource.json",
+          "en_json": "ShowAssetResource_en.json"
+        },
+        {
+          "key": "ShowAssetTagsInfo",
+          "name": "ShowAssetTagsInfo",
+          "info_version": "v1",
+          "cn_json": "ShowAssetTagsInfo.json",
+          "en_json": "ShowAssetTagsInfo_en.json"
         },
         {
           "key": "ShowAuthGrant",
@@ -108830,6 +108907,13 @@
           "info_version": "v1",
           "cn_json": "UnbindInferApiKey.json",
           "en_json": ""
+        },
+        {
+          "key": "UpdateAsset",
+          "name": "UpdateAsset",
+          "info_version": "v1",
+          "cn_json": "UpdateAsset.json",
+          "en_json": "UpdateAsset_en.json"
         },
         {
           "key": "UpdateAuthApiToApigApps",

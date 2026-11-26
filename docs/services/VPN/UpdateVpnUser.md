@@ -21,8 +21,6 @@
     required    string    path    用户ID
   --vpn_server_id
     required    string    path    VPN服务端 ID
-  --user
-    required    string    body    VPN用户
   --user.description
     optional    string    body    用户描述
   --user.static_ip

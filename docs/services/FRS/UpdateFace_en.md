@@ -4,7 +4,7 @@ This API is used to update a single face based on its face ID (face_id).
 
 - Service: FRS (FRS)
 - API Version: v2
-- Request: `PUT 06 /v2/{{project_id}}/face-sets/{{face_set_name}}/faces`
+- Request: `PUT /v2/{{project_id}}/face-sets/{{face_set_name}}/faces`
 
 ## Options
 

@@ -26,9 +26,6 @@
     **约束限制**：不涉及。
     **取值范围**：长度为32~36的英文字符、数字和中划线的组合。
     **默认取值**：不涉及。
-  --catalog_context
-    required    string    body    **参数解释**：Catalog上下文信息，用于指定作业使用的数据目录和数据库。
-    **约束限制**：不涉及。
   --catalog_context.catalog_name
     required    string    body    **参数解释**：Catalog名称，用于指定作业使用的数据目录。可在控制台的Catalog管理页面查看，或通过查询Catalog列表接口获取。
     **约束限制**：不涉及。
@@ -86,9 +83,6 @@
   --spark_config.{*}
     optional    string    body    **参数解释**：用户自定义Spark参数配置，用于优化作业性能。格式为key/value键值对，Key为参数名称，Value为参数值。例如：spark.executor.memory=4g。
     **约束限制**：参数配置项数量不能超过100条，每个参数值的长度不超过1024个字符。
-  --timeout
-    optional    string    body    **参数解释**：作业超时配置，用于设置作业排队和运行的超时时间。
-    **约束限制**：不涉及。
   --timeout.queued_timeout
     optional    integer    body    **参数解释**：作业排队超时时间，单位为分钟。如果超过此时间作业仍未开始运行，则作业会被标记为排队超时并失败。
     **取值范围**：10~180分钟。

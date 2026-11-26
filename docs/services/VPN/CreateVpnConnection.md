@@ -17,8 +17,6 @@
 ```text
   --project_id
     required    string    path    项目ID。若命令中未输入，将根据认证信息获取指定区域的父级项目ID，或使用当前配置项中的cli-project-id
-  --vpn_connection
-    required    string    body    VPN连接对象
   --vpn_connection.cgw_id
     required    string    body    对端网关ID
   --vpn_connection.vgw_id
@@ -33,16 +31,12 @@
     optional    boolean    body    开启NQA检测
   --vpn_connection.ha_role
     optional    string    body    连接的HA角色
-  --vpn_connection.ikepolicy
-    optional    string    body    ike策略对象
   --vpn_connection.ikepolicy.authentication_algorithm
     optional    string    body    认证算法，SHA1和MD5安全性较低，请慎用
   --vpn_connection.ikepolicy.authentication_method
     optional    string    body    ike协商时的认证方法
   --vpn_connection.ikepolicy.dh_group
     optional    string    body    DH密钥组
-  --vpn_connection.ikepolicy.dpd
-    optional    string    body    对等体存活检测对象
   --vpn_connection.ikepolicy.dpd.interval
     optional    integer    body    对等体存活检测空闲时间
   --vpn_connection.ikepolicy.dpd.msg
@@ -65,8 +59,6 @@
     optional    string    body    对端ID类型
   --vpn_connection.ikepolicy.phase1_negotiation_mode
     optional    string    body    协商模式，ike版本为v1时生效
-  --vpn_connection.ipsecpolicy
-    optional    string    body    ipsec策略对象
   --vpn_connection.ipsecpolicy.authentication_algorithm
     optional    string    body    认证算法，SHA1和MD5安全性较低，请慎用
   --vpn_connection.ipsecpolicy.encapsulation_mode

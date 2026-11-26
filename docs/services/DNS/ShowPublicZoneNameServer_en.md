@@ -7,7 +7,7 @@ This API is used to query the name server information of a public zone after the
 
 - Service: DNS (DNS)
 - API Version: v2
-- Request: `GET 01 /v2/zones/{{zone_id}}/nameservers`
+- Request: `GET /v2/zones/{{zone_id}}/nameservers`
 
 ## Options
 

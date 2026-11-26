@@ -19,20 +19,12 @@
     required    string    path    项目ID。若命令中未输入，将根据认证信息获取指定区域的父级项目ID，或使用当前配置项中的cli-project-id
   --agreement_confirm
     required    boolean    body    是否同意协议，必须为true
-  --file
-    required    string    body    文件
   --file.filename
     required    string    body    文件名
   --file.sha256
     required    string    body    文件sha256值
   --version
     required    string    body    版本
-  --version
-    required    string    body    * `v1.4.0` - v1.4.0
-    * `v1.5.0` - v1.5.0
-    * `v1.6.0` - v1.6.0
-    * `v1.6.1` - v1.6.1
-    * `v1.7.0` - v1.7.0
 ```
 
 ## 请求示例

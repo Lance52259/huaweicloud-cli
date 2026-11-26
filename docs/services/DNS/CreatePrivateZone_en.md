@@ -4,7 +4,7 @@ After a private zone is created, you can associate it with a private IP address 
 
 - Service: DNS (DNS)
 - API Version: v2
-- Request: `POST 02 /v2/zones`
+- Request: `POST /v2/zones`
 
 ## Options
 

@@ -4,7 +4,7 @@ This API is used to modify the information of a record set, including the domain
 
 - Service: DNS (DNS)
 - API Version: v2
-- Request: `PUT 03 /v2.1/zones/{{zone_id}}/recordsets/{{recordset_id}}`
+- Request: `PUT /v2.1/zones/{{zone_id}}/recordsets/{{recordset_id}}`
 
 ## Options
 

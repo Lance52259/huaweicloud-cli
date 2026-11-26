@@ -7,7 +7,7 @@ This API is idempotent.
 
 - Service: MRS (MRS)
 - API Version: v1
-- Request: `POST 01 /v1.1/{{project_id}}/clusters/{{cluster_id}}/tags/action`
+- Request: `POST /v1.1/{{project_id}}/clusters/{{cluster_id}}/tags/action`
 
 ## Options
 

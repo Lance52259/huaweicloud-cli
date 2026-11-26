@@ -6,7 +6,7 @@
 
 - 云服务：SDRS（SDRS）
 - 接口版本：v1
-- 请求方式：`POST 01 /v1/{{project_id}}/protected-instances/{{protected_instance_id}}/tags/action`
+- 请求方式：`POST /v1/{{project_id}}/protected-instances/{{protected_instance_id}}/tags/action`
 
 ## 参数说明
 

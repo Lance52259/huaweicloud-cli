@@ -4,7 +4,7 @@ This API is used to pause dump tasks.
 
 - Service: DIS (DIS)
 - API Version: v2
-- Request: `POST 01 /v2/{{project_id}}/streams/{{stream_name}}/transfer-tasks/action`
+- Request: `POST /v2/{{project_id}}/streams/{{stream_name}}/transfer-tasks/action`
 
 ## Options
 

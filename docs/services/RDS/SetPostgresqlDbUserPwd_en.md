@@ -5,7 +5,7 @@ This API is used to reset a password for a database account.
 
 - Service: RDS (RDS)
 - API Version: v3
-- Request: `POST 02 /v3/{{project_id}}/instances/{{instance_id}}/db_user/resetpwd`
+- Request: `POST /v3/{{project_id}}/instances/{{instance_id}}/db_user/resetpwd`
 
 ## Options
 

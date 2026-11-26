@@ -9,7 +9,7 @@ This API is used to obtain a temporary access key and securityToken by using an 
 
 - Service: IAM (IAM)
 - API Version: v3
-- Request: `POST 01 /v3.0/OS-CREDENTIAL/securitytokens`
+- Request: `POST /v3.0/OS-CREDENTIAL/securitytokens`
 - Global service
 
 ## Options

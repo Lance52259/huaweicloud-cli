@@ -15,12 +15,73 @@ See the [global parameters section in README.md](../../README.md#全局参数) f
 ### Operation Parameters
 
 ```text
+  --allowWatchBookmarks
+    optional    boolean    query    allowWatchBookmarks requests watch events with type "BOOKMARK".Servers that do not implement bookmarks may ignore this flag and bookmarksare sent at the server's discretion. Clients should not assume bookmarks arereturned at any specific interval, nor may they assume the server will sendany BOOKMARK event during a session. If this is not a watch, this field isignored. If the feature gate WatchBookmarks is not enabled in apiserver, thisfield is ignored.
+  --continue
+    optional    string    query    The continue option should be set when retrieving more results from the server. Since this value is server defined, clients may only use the continue value from a previous query result with identical query parameters (except for the value of continue) and the server may reject a continue value it does not recognize. If the specified continue value is no longer valid whether due to expiration (generally five to fifteen minutes) or a configuration change on the server, the server will respond with a 410 ResourceExpired error together with a continue token. If the client needs a consistent list, it must restart their list without the continue field. Otherwise, the client may send another list request with the token received with the 410 error, the server will respond with a list starting from the next key, but from the latest snapshot, which is inconsistent from the previous list results - objects that are created, modified, or deleted after the first list request will be included in the response, as long as their keys are after the "next key".
+    
+    This field is not supported when watch is true. Clients may start a watch from the last resourceVersion value returned by the server and not miss any modifications.
+  --fieldSelector
+    optional    string    query    A selector to restrict the list of returned objects by their fields.Defaults to everything.
+  --labelSelector
+    optional    string    query    A selector to restrict the list of returned objects by their labels.Defaults to everything.
+  --limit
+    optional    integer    query    limit is a maximum number of responses to return for a list call. If more items exist, the server will set the `continue` field on the list metadata to a value that can be used with the same initial query to retrieve the next set of results. Setting a limit may return fewer than the requested amount of items (up to zero items) in the event all requested objects are filtered out and clients should only use the presence of the continue field to determine whether more results are available. Servers may choose not to support the limit argument and will return all of the available results. If limit is specified and the continue field is empty, clients may assume that no more results are available. This field is not supported if watch is true.
+    
+    The server guarantees that the objects returned when using continue will be identical to issuing a single list call without a limit - that is, no objects created, modified, or deleted after the first request is issued will be included in any subsequent continued requests. This is sometimes referred to as a consistent snapshot, and ensures that a client that is using limit to receive smaller chunks of a very large result can ensure they see all possible objects. If objects are updated during a chunked list the version of the object that was present at the time the first list result was calculated is returned.
+  --pretty
+    optional    string    query    If 'true', then the output is pretty printed.
+  --resourceVersion
+    optional    string    query    resourceVersion sets a constraint on what resource versions a request may be served from. See https://kubernetes.io/docs/reference/using-api/api-concepts/#resource-versions for details.
+    
+    Defaults to unset
+  --resourceVersionMatch
+    optional    string    query    resourceVersionMatch determines how resourceVersion is applied to list calls. It is highly recommended that resourceVersionMatch be set for list calls where resourceVersion is set See https://kubernetes.io/docs/reference/using-api/api-concepts/#resource-versions for details.
+    
+    Defaults to unset
+  --timeoutSeconds
+    optional    integer    query    Timeout for the list/watch call. This limits the duration of thecall, regardless of any activity or inactivity.
+  --watch
+    optional    boolean    query    Watch for changes to the described resources and return them asa stream of add, update, and remove notifications. Specify resourceVersion.
 ```
 
 ## Examples
 
+1. **Generate the JSON skeleton of the operation parameters**
+
+Run `hcloud CCI listRbacAuthorizationV1RoleBindingForAllNamespaces/v1 --skeleton` to generate the JSON skeleton of the request parameters:
+
 ```bash
-hcloud CCI listRbacAuthorizationV1RoleBindingForAllNamespaces/v1 --cli-profile=profileName
+hcloud CCI listRbacAuthorizationV1RoleBindingForAllNamespaces/v1 --skeleton
+```
+
+2. **Fill in parameter values and save the JSON file**
+
+Open the JSON skeleton file, fill in the parameter values you need according to the parameter descriptions, then delete the descriptions and keep only the JSON, and save the file:
+
+```json
+{
+  "query": {
+    "allowWatchBookmarks": true,
+    "continue": "value",
+    "fieldSelector": "value",
+    "labelSelector": "value",
+    "limit": 1,
+    "pretty": "value",
+    "resourceVersion": "value",
+    "resourceVersionMatch": "value",
+    "timeoutSeconds": 1,
+    "watch": true
+  }
+}
+```
+
+3. **Call the API using the JSON file**
+
+Call the API using the saved JSON file as input:
+
+```bash
+hcloud CCI listRbacAuthorizationV1RoleBindingForAllNamespaces/v1 --cli-profile=profileName --cli-jsonInput=request.json
 ```
 
 > **Note**: The authentication, region and other parameters need to be configured via `configure set --cli-profile=profileName`; when the `profileName` is `default`, it can be omitted.

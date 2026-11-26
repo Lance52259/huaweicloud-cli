@@ -4,7 +4,7 @@ This interface is used to enable, disable, or delete AS policies in batches.A ba
 
 - Service: AS (AS)
 - API Version: v1
-- Request: `POST 02 /autoscaling-api/v1/{{project_id}}/scaling_policies/action`
+- Request: `POST /autoscaling-api/v1/{{project_id}}/scaling_policies/action`
 
 ## Options
 

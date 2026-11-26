@@ -21,16 +21,10 @@
     required    string    path    path中租户的账号ID
   --site_id
     required    string    path    边缘小站ID
-  --edge_site
-    required    string    body    待更新的边缘小站参数
   --edge_site.description
     optional    string    body    边缘小站描述，最大支持长度为255个字节，不允许包含<>
-  --edge_site.location
-    optional    string    body    场地信息
   --edge_site.location.city
     optional    string    body    场地所在市/区
-  --edge_site.location.condition
-    optional    string    body    场地条件
   --edge_site.location.condition.environment
     optional    integer    body    机房环境条件
     取值范围：

@@ -4,7 +4,7 @@ This API is used to restore the PTR record of an EIP to the default value.
 
 - Service: DNS (DNS)
 - API Version: v2
-- Request: `PATCH 03 /v2/reverse/floatingips/{{region}}:{{floatingip_id}}`
+- Request: `PATCH /v2/reverse/floatingips/{{region}}:{{floatingip_id}}`
 
 ## Options
 

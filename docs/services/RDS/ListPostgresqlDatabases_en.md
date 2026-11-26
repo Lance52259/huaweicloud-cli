@@ -5,7 +5,7 @@ This API is used to query details about databases of a specified DB instance.
 
 - Service: RDS (RDS)
 - API Version: v3
-- Request: `GET 02 /v3/{{project_id}}/instances/{{instance_id}}/database/detail`
+- Request: `GET /v3/{{project_id}}/instances/{{instance_id}}/database/detail`
 
 ## Options
 

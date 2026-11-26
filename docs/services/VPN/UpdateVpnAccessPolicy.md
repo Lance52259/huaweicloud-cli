@@ -21,8 +21,6 @@
     required    string    path    VPN访问策略ID
   --vpn_server_id
     required    string    path    VPN服务端 ID
-  --access_policy
-    required    string    body    VPN访问策略请求体对象
   --access_policy.description
     optional    string    body    访问策略描述
   --access_policy.dest_ip_cidrs.[N]

@@ -27,8 +27,6 @@ See the [global parameters section in README.md](../../README.md#全局参数) f
     required    string    body    Email address type.
   --emails.[N].value
     required    string    body    Email address.
-  --name
-    required    string    body    User's name.
   --name.family_name
     required    string    body    Family name of a user.
   --name.given_name
@@ -55,8 +53,6 @@ See the [global parameters section in README.md](../../README.md#全局参数) f
     optional    string    body    Address type.
   --emails.[N].verification_status
     optional    string    body    Verification status of an email address.
-  --enterprise
-    optional    string    body    User work information.
   --enterprise.cost_center
     optional    string    body    Cost Center.
   --enterprise.department
@@ -65,8 +61,6 @@ See the [global parameters section in README.md](../../README.md#全局参数) f
     optional    string    body    Division.
   --enterprise.employee_number
     optional    string    body    Employee ID.
-  --enterprise.manager
-    optional    string    body    Manager.
   --enterprise.manager.value
     optional    string    body    Manager information.
   --enterprise.organization

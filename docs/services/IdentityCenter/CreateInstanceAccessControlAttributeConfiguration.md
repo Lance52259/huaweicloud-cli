@@ -20,12 +20,8 @@
     optional    string    header    如果正在使用临时安全凭据，则此header是必需的，该值是临时安全凭据的安全令牌（会话令牌）。
   --instance_id
     required    string    path    IAM Identity Center实例的全局唯一标识符（ID）
-  --instance_access_control_attribute_configuration
-    required    string    body    指定要添加到ABAC配置的IAM Identity Center身份源属性
   --instance_access_control_attribute_configuration.access_control_attributes.[N].key
     required    string    body    与您的身份源中的身份关联的属性的名称
-  --instance_access_control_attribute_configuration.access_control_attributes.[N].value
-    required    string    body    用于将指定属性映射到身份源的值
   --instance_access_control_attribute_configuration.access_control_attributes.[N].value.source.[N]
     required    array<string>    body    用于将指定属性映射到身份源的值
 ```

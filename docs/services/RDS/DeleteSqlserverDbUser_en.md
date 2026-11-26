@@ -4,7 +4,7 @@ This API is used to delete a database account.
 
 - Service: RDS (RDS)
 - API Version: v3
-- Request: `DELETE 03 /v3/{{project_id}}/instances/{{instance_id}}/db_user/{{user_name}}`
+- Request: `DELETE /v3/{{project_id}}/instances/{{instance_id}}/db_user/{{user_name}}`
 
 ## Options
 
