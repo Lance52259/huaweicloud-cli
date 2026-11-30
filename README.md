@@ -1,658 +1,189 @@
-# HWCloudCLI
+<h1 align="center">华为云命令行工具</h1>
 
-**华为云命令行管理工具**
+华为云命令行工具（简称`华为云CLI`）是华为云官方提供的命令行工具，支持 Linux、macOS 和 Windows 等多种操作系统。
+它基于 Go 语言开发，支持 AK/SK、临时凭证、委托、SSO 等多种认证模式，具备智能补全、查询过滤、多格式输出、结果轮询等功能。
 
-基于华为云 OpenAPI 打造，命令与 API 一一对应，灵活性高且易于扩展
+<p align="center">
+  <img src="https://img.shields.io/badge/Go-1.26%2B-00ADD8?style=flat-square" alt="Go">
+  <img src="https://img.shields.io/badge/platform-Linux%20%7C%20macOS%20%7C%20Windows-blue?style=flat-square" alt="Platform">
+  <img src="https://img.shields.io/badge/arch-x86__64%20%7C%20ARM64-orange?style=flat-square" alt="Architecture">
+  <a href="./LICENSE"><img src="https://img.shields.io/badge/license-MIT-green?style=flat-square" alt="License"></a>
+</p>
 
-![Go Version](https://img.shields.io/badge/Go-1.26%2B-00ADD8?style=flat-square)
-![Platform](https://img.shields.io/badge/platform-Linux%20%7C%20Windows%20%7C%20macOS-blue?style=flat-square)
-![Architecture](https://img.shields.io/badge/arch-x86__64%20%7C%20ARM64-orange?style=flat-square)
-![License](https://img.shields.io/badge/license-MIT-green?style=flat-square)
-
----
-
->  huaweicloud-cli 使用 OpenAPI 方式访问云产品，确保您已经开通了要使用的云产品。您可以在 [华为云 API Explorer](https://apiexplorer.developer.huaweicloud.com/) 查看产品 API 文档。
-
----
-
-## ✨ 特性<a id="te-se"></a>
-
-> 📦 **单一可执行文件** — 绿色免安装，解压即用
->
-> 🖥️ **跨平台** — 支持 Linux / Windows / macOS（x86_64 / ARM64）
->
-> 🔗 **API 一一对应** — 命令与华为云 API 直接映射，灵活性高
->
-> 🔐 **多认证模式** — AKSK / 临时AKSK / 委托 / ECS委托 / SSO / AssumeRole / Token
->
-> 💬 **交互式模式** — 逐步引导构建命令，支持 Tab 自动补全
->
-> 🔍 **JMESPath 查询** — 灵活筛选和转换输出结果
->
-> 📊 **多格式输出** — JSON / Table / TSV
->
-> ⏳ **结果轮询** — Waiter 机制支持异步 API 等待
->
-> 📡 **离线模式** — 内置元数据
+> 本项目为华为云命令行工具服务 [KooCLI](https://support.huaweicloud.com/hcli/index.html) 的开源版本，支持除 OBS 服务操作外的全部功能；因配置文件格式不同，迁移时请参考[从 KooCLI 迁移配置](./docs/migration.md)。<br>
+> 华为云CLI 通过调用云服务开放的 API 执行操作，使用前请确认账号已开通目标服务并具备相应权限。<br>
+> 凭据以明文存储于本地配置文件，建议使用临时凭据（临时 AK/SK + Security Token），避免长期 AccessKey 带来的安全风险。
 
 ---
 
-## 📑 目录<a id="mu-lu"></a>
+## 安装
 
-| | | |
-|:---|:---|:---|
-| [安装](#an-zhuang) | [快速配置](#kuai-su-pei-zhi) | [基本使用](#ji-ben-shi-yong) |
-| [认证模式](#ren-zheng-mo-shi) | [配置管理](#pei-zhi-guan-li) | [输出与查询](#shu-chu-yu-cha-xun) |
-| [高级功能](#gao-ji-gong-neng) | [CCE集群管理](#cce-ji-qun-guan-li) | [常见问题](#chang-jian-wen-ti) |
----
-
-## 📥 安装<a id="an-zhuang"></a>
-
-**Linux / macOS（一键安装，推荐）：**
+**Linux / macOS：**
 
 ```bash
-curl -sSL https://cn-north-4-hdn-koocli.obs.cn-north-4.myhuaweicloud.com/cli/latest/hcloud_install.sh -o ./hcloud_install.sh && bash ./hcloud_install.sh -y
+# 管理员用户执行
+curl -fsSL https://raw.githubusercontent.com/huaweicloud/huaweicloud-cli/master/install.sh | bash -s -- -y
 ```
 
-> 安装脚本自动检测系统架构（x86_64 / aarch64），默认安装到 `/usr/local/hcloud/`，并创建符号链接。支持 SHA256 校验。
+> 安装脚本自动检测系统架构（x86_64 / aarch64），默认安装到 `/usr/local/bin/`。
 
 **Windows：**
 
 ```powershell
-# PowerShell 管理员模式
-irm https://cn-north-4-hdn-koocli.obs.cn-north-4.myhuaweicloud.com/cli/latest/hcloud_install.ps1 -o ./hcloud_install.ps1; ./hcloud_install.ps1
+# PowerShell 管理员模式下执行
+irm https://raw.githubusercontent.com/huaweicloud/huaweicloud-cli/master/install.ps1 | iex
 ```
 
-**手动下载：**
+上述安装脚本如果执行成功会打印以下内容表示 华为云CLI 安装完成：
 
-前往官方文档页面获取各平台安装包：
+```bash
+==> Installing HWCloudCLI 1.2.0 (linux/amd64)
+==> Downloading https://github.com/.../hcloud-linux-amd64-1.2.0.tar.gz
+==> Downloading https://github.com/.../SHA256SUMS
+==> Verifying checksum
+==> Extracting hcloud-linux-amd64-1.2.0.tar.gz
+==> Installing hcloud to /usr/local/bin/hcloud
+==> Successfully installed HWCloudCLI 1.2.0 to /usr/local/bin/hcloud
+```
 
-| 平台 | 架构 | 下载地址 |
-|:-----|:-----|:---------|
-| Linux | x86_64 / ARM64 | [华为云 CLI 下载页面](https://support.huaweicloud.com/qs-hcli/hcli_02_003.html) |
-| macOS | x86_64 / ARM64 | [华为云 CLI 下载页面](https://support.huaweicloud.com/qs-hcli/hcli_02_003.html) |
-| Windows | x86_64 / ARM64 | [华为云 CLI 下载页面](https://support.huaweicloud.com/qs-hcli/hcli_02_003.html) |
+**手动下载：** [官方下载页面](https://support.huaweicloud.com/qs-hcli/hcli_02_003.html)（提供各平台安装包）
 
-> **推荐使用一键安装脚本**，自动检测系统架构并完成配置。
+**验证安装：**
 
-**验证：**
+安装完成后，执行以下命令查看版本信息以确认安装成功：
 
 ```bash
 hcloud version
+当前华为云命令行工具版本: x.xx.xx
+```
+
+**升级到最新版本：**
+
+```bash
+hcloud update
+The current version x.xx.xx is the latest.
 ```
 
 ---
 
-## ⚡ 快速配置<a id="kuai-su-pei-zhi"></a>
+## 快速使用
 
-首次使用 huaweicloud-cli 时，需要通过交互式命令配置凭据信息。配置完成后，凭据将以明文形式存储在本地配置文件中。
+### 步骤 1. 配置 Profile
+
+使用 `hcloud configure init` 初始化 华为云CLI，按交互提示输入 AK/SK 和 Region，配置将保存至名为 `default` 的本地配置项中：
 
 ```bash
 hcloud configure init
 ```
 
-交互式配置过程：
+建议使用 `hcloud configure init` 进行初始配置，而非 `hcloud configure set`，避免将敏感信息暴露在终端、Agent对话历史中。
+获取 AK/SK 请参考[创建访问密钥](https://support.huaweicloud.com/usermanual-hcli/hcli_09.html)。
 
+> 首次运行 华为云CLI 时需确认同意[《华为云隐私政策声明》](https://www.huaweicloud.com/declaration/sa_prp.html)后方可继续使用，通过自动化或 Agent 使用配置 华为云CLI 时可使用 `--cli-agree-privacy-statement=true` 自动同意隐私协议。  
+
+### 步骤 2. 调用 API
+
+根据业务场景，传入对应参数发起调用：
+
+```bash
+hcloud ECS ListFlavors --cli-region=cn-north-4 --limit=20
 ```
-开始初始化配置,其中"Secret Access Key"输入内容匿名化处理,获取参数可参考'https://support.huaweicloud.com/usermanual-hcli/hcli_09_001.html'
-Access Key ID [required]: ********
-Secret Access Key [required]: ****
-Secret Access Key (again): ****
-Region: cn-north-1
+
+### 步骤 3. 查看帮助
+
+华为云CLI 提供了全局级别、服务级别、接口级别的帮助指令（`--help`），用于协助使用者在本地查询可用的服务、接口和参数：
+
+全局级别帮助指令：可查看所有系统参数、可用云服务及其简称
+
+```bash
+hcloud --help
 ```
 
-**配置文件位置：**
+服务级别帮助指令：可查看某个服务支持的 API 列表（服务名不区分大小写）
 
-| Linux | macOS | Windows |
-|:------|:------|:--------|
-| `~/.hcloud/config.json` | `~/.hcloud/config.json` | `%USERPROFILE%\.hcloud\config.json` |
+```bash
+hcloud ECS --help
+hcloud ecs --help
+```
+
+接口级别帮助指令：可查看某个 API 支持的参数列表
+
+```bash
+hcloud ECS ListFlavors --help
+```
+
+> **命令语法速记**：`hcloud <服务简称> <操作名称> [--参数名=参数值 ...]`
 
 ---
 
-## 📖 基本使用<a id="ji-ben-shi-yong"></a>
+## 常用能力
 
-### 命令语法结构
+### Dry-run模式
 
-huaweicloud-cli 命令遵循以下结构：
+通过 `--dryrun` 可在不发送实际请求的情况下，预览 CLI 构建的完整 HTTP 请求（Method、URI、Headers、Body），用于在调用前验证参数是否正确：
 
+```bash
+hcloud ECS ShowServer --server_id=<id> --dryrun
 ```
-hcloud <产品> <操作> [全局参数] [操作参数]
-```
-
-**示例：**
-
-```
-hcloud ECS NovaListServers --cli-profile=default --cli-region=cn-north-1 --limit=10
-│      │   │               │                     │                       │
-│      │   │               │                     │                       └─操作参数（API 特有参数，通过 --help 查看）
-│      │   │               │                     └─全局参数（如 --cli-region, --cli-profile）
-│      │   └─ 操作（API 名称，通过 --help 查看）
-│      └─ 产品名称（如 ECS, VPC 等）
-└─ CLI 命令（Windows 下为 `hcloud.exe`，Linux/Mac 下为 `hcloud`）
-```
-
-> **说明**：
-> - `NovaListServers` 是操作（API 名称），通过 `hcloud ECS --help` 列出某服务可用 API
-> - `--cli-profile=default` 和 `--cli-region=cn-north-1` 是**全局参数**（所有命令通用）
-> - `--limit=10` 是**操作参数**（API 特有参数，不同 API 不同）
-> - 全局参数与操作参数无顺序要求，可混合使用
-
-### 云服务命令<a id="yun-fu-wu-ming-ling"></a>
-
-KooCLI提供与华为云OpenAPI对应的云服务操作命令，调用格式为 `hcloud <服务> <操作> [--参数名=参数值 ...]`。
-
-云服务命令的详细用法参考 [云服务命令](docs/README.md)。
-
-### 系统命令<a id="xi-tong-ming-ling"></a>
-
-| 分类 | 命令 | 说明 |
-|:-----|:-----|:-----|
-| **配置** | `hcloud configure init` | 初始化配置项 |
-| | `hcloud configure set` | 修改配置项参数 |
-| | `hcloud configure show` | 查看配置项详情 |
-| | `hcloud configure list` | 列出所有配置项 |
-| | `hcloud configure delete` | 删除配置项 |
-| | `hcloud configure clear` | 删除所有配置信息 |
-| | `hcloud configure sso` | SSO 登录 |
-| | `hcloud configure test` | 测试配置项格式 |
-| **工具** | `hcloud version` | 查看版本号 |
-| | `hcloud update` | 更新到最新版本 |
-| | `hcloud auto-complete on` | 开启 Shell 自动补全 |
-| | `hcloud auto-complete off` | 关闭 Shell 自动补全 |
-| **日志** | `hcloud log set` | 设置日志配置 |
-| | `hcloud log show` | 查看日志配置 |
-| **模板** | `hcloud template list` | 列出可用模板 |
-| | `hcloud template download` | 下载模板 |
 
 ### 交互式模式
 
-```bash
-hcloud --interactive
-```
-
-逐步提示选择云服务、API 操作和参数，支持 Tab 自动补全。适合不熟悉命令行的用户。
-
-### Dry-run 模式
+通过 `--interactive` 进入交互模式，CLI 将提供命令补全和参数提示，逐步引导用户构建完整命令：
 
 ```bash
-hcloud ECS NovaCreateServers --cli-region=cn-north-1 --dryrun  # 校验参数，不实际执行
+hcloud --interactive  # 逐步引导，适合不熟悉命令的用户
 ```
 
-用于在正式执行前验证参数是否正确。
+华为云CLI 默认采用非交互模式，每次执行单条命令后自动退出。启用交互模式后，CLI 将进入持续会话状态，提供智能补全的能力。
+更多用法详见：**华为云CLI [使用手册](docs/zh-cn/usage.md)**
 
----
+### 输出格式控制
 
-## 🔐 认证模式<a id="ren-zheng-mo-shi"></a>
-
-| 模式 | 代码值 | 说明 | 推荐场景 | 凭据传递方式 |
-|:-----|:-------|:-----|:---------|:------------|
-| **AKSK** | `AKSK` | 访问密钥（AK/SK），HMAC-SHA256 签名 | 日常使用，**推荐** | 配置文件 |
-| **临时AKSK** | `DerivedAkSk` | 临时访问密钥，需配合 Security Token | 临时访问场景 | 配置文件 |
-| **委托** | `agency` | 通过 IAM 委托获取临时凭据 | 企业身份授权 | 配置文件 |
-| **ECS委托** | `ecsAgency` | ECS 实例自动获取临时凭据 | ECS 服务器上运行 | 自动获取，无需传递 |
-| **SSO** | `SSO` | 单点登录认证 | 企业统一身份管理 | 配置文件 |
-| **AssumeRole** | `AssumeRole` | 角色扮演获取临时凭据 | 跨账号授权访问 | 配置文件 |
-| **Token** | `token` | 认证 Token | 特定 API 调用 | 配置文件 |
-
-> **说明**：`configure init` 始终创建 AKSK 模式的 `default` 配置项。其他模式通过 `configure set` 提供对应参数自动推断（如提供 `--cli-access-key` 推断为 AKSK）。
-
-#### 🔑 AKSK 配置详情
+华为云CLI 支持 JSON、表格和 TSV 三种输出格式，通过 `--cli-output` 指定：
 
 ```bash
-hcloud configure init  # 创建 AKSK 模式的 default 配置项，交互输入 AK/SK/Region
+hcloud ECS ListFlavors --cli-output=json   # JSON（默认）
+hcloud ECS ListFlavors --cli-output=table  # 表格
+hcloud ECS ListFlavors --cli-output=tsv    # TSV
 ```
 
-获取 AK/SK：[创建访问密钥](https://support.huaweicloud.com/usermanual-hcli/hcli_09.html)
+### 查询过滤
 
-**临时 AK/SK 场景**：使用 AKSK 模式，同时配置 Security Token，均存储在配置文件中。
+华为云CLI 支持基于 JMESPath 语法的查询过滤，通过 `--cli-query` 从 API 响应中提取和转换所需字段：
 
 ```bash
-hcloud configure set --cli-profile=temp \
-    --cli-access-key=xxx --cli-secret-key=xxx --cli-security-token=xxx --cli-region=cn-north-1
+hcloud ECS ListFlavors --cli-query="flavors[*].name"                         # 提取名称列表
+hcloud ECS ListFlavors --cli-query="flavors[?vcpus=='32'].{id:id, ram:ram}"  # 按状态筛选
 ```
 
-> 说明：临时 AK/SK 会话令牌有效期较短，请关注过期时间。
-
-#### 🖥️ ECS 委托配置详情
-
-在 ECS 实例上自动获取临时凭据，无需配置 AK/SK：
-
-```bash
-hcloud configure set --cli-profile=ecs --cli-region=cn-north-1
-hcloud ECS NovaListServers --cli-profile=ecs --cli-region=cn-north-1
-```
-
-前提条件：ECS 实例已配置 IAM 委托。详见 [在ECS上通过委托访问其他云服务](https://support.huaweicloud.com/bestpractice-iam/iam_0511.html)。
-
-#### 🔐 SSO 单点登录
-
-```bash
-hcloud configure sso
-```
-
-按提示输入 SSO Start URL 和 Region，通过浏览器完成身份认证。
-
-#### 🎭 委托 / AssumeRole 配置详情
-
-委托（`agency`）和 AssumeRole 模式参数相同，均需指定委托方信息及源配置项：
-
-```bash
-# 1. 确保有源配置项（保存被委托方 AK/SK）
-hcloud configure init  # 创建 default 配置项
-
-# 2. 创建委托配置项，指向源配置项
-hcloud configure set --cli-profile=cross-account \
-    --cli-agency-domain-id=委托方账号ID --cli-agency-name=委托名称 \
-    --cli-source-profile=default --cli-region=cn-north-1
-```
-
-> `--cli-agency-domain-id` 与 `--cli-agency-domain-name` 二选一，均须与 `--cli-agency-name` 同时使用。
-
----
-
-## 🛠️ 配置管理<a id="pei-zhi-guan-li"></a>
-
-### 多配置项
-
-`configure init` 创建 `default` 配置项，`configure set` 创建其他配置项：
-
-```bash
-hcloud configure init  # 初始化 default 配置项
-hcloud configure set --cli-profile=prod --cli-access-key=xxx --cli-secret-key=xxx --cli-region=cn-north-1  # 创建 prod 配置项
-hcloud configure list  # 查看所有配置项
-hcloud configure show  # 查看当前配置项
-hcloud configure delete --cli-profile=prod  # 删除配置项
-```
-
-### 配置文件格式
-
-配置文件位于 `~/.hcloud/`，分为两个文件：
-
-| 文件 | 说明 |
-|------|------|
-| `config.json` | 认证凭据（明文存储），包含 `mode`、`accessKeyId`、`secretAccessKey` 等 |
-| `config_ext.json` | 扩展配置（超时、项目ID、委托信息等） |
-
-<details>
-<summary>查看配置文件结构示例</summary>
-
-**config.json 结构示例：**
-
-```json
-{
-   "language": "cn",
-   "current": "default",
-   "profiles": [
-      {
-         "name": "default",
-         "mode": "AKSK",
-         "accessKeyId": "明文存储的AK",
-         "secretAccessKey": "明文存储的SK",
-         "securityToken": "",
-         "region": "cn-north-1",
-         "xAuthToken": "",
-         "expiresAt": ""
-      }
-   ]
-}
-```
-
-**config_ext.json 结构示例：**
-
-```json
-{
-   "warning": "true",
-   "profiles": [
-      {
-         "name": "default",
-         "skipSecureVerify": "false",
-         "readTimeout": 10,
-         "connectTimeout": 5,
-         "retryCount": 0,
-         "projectId": "",
-         "domainId": ""
-      },
-      {
-         "name": "prod",
-         "skipSecureVerify": "false",
-         "readTimeout": 10,
-         "connectTimeout": 5,
-         "retryCount": 0,
-         "projectId": "",
-         "domainId": "",
-         "agencyDomainId": "委托方账号ID",
-         "agencyDomainName": "委托方账号名称",
-         "agencyName": "委托名称",
-         "sourceProfile": "default"
-      }
-   ]
-}
-```
-
-> **说明**：`mode` 字段属于 `config.json` 的 profile（认证模式），`agencyDomainId`/`agencyName`/`sourceProfile` 等委托信息属于 `config_ext.json` 的 profile。AssumeRole 模式下，`sourceProfile` 指向 `config.json` 中存有被委托方 AK/SK 的配置项。
-
-</details>
-
----
-
-## 📊 输出与查询<a id="shu-chu-yu-cha-xun"></a>
-
-### 输出格式
-
-通过 `--cli-output` 指定：
-
-```bash
-hcloud ECS NovaListServers --cli-output=json   # JSON（默认）
-hcloud ECS NovaListServers --cli-output=table  # 表格
-hcloud ECS NovaListServers --cli-output=tsv    # TSV
-```
-
-<details>
-<summary>📄 输出示例</summary>
-
-**JSON：**
-```json
-{
-   "servers": [
-      {"id": "xxx-xxx", "name": "server-01", "status": "ACTIVE"}
-   ]
-}
-```
-
-**Table：**
-```
-id          name        status
-xxx-xxx     server-01   ACTIVE
-```
-
-**TSV：**
-```
-xxx-xxx	server-01	ACTIVE
-```
-
-</details>
-
-### JMESPath 查询
-
-使用 `--cli-query` 筛选和转换输出：
-
-```bash
-hcloud ECS NovaListServers --cli-query="servers[*].name"                              # 提取名称列表，[*] 提取所有元素的 name
-hcloud ECS NovaListServers --cli-query="servers[?status=='ACTIVE'].{name:name, id:id}" # 按状态筛选，? 条件过滤，{} 对象投影
-hcloud ECS NovaListServers --cli-query="servers[0].flavor.id"                         # [0] 按索引访问，提取嵌套字段
-```
-
-> 📖 JMESPath 语法参考：[jmespath.org](https://jmespath.org/tutorial.html)
-
----
-
-## 🚀 高级功能<a id="gao-ji-gong-neng"></a>
+> JMESPath 语法参考：[jmespath.org](https://jmespath.org/tutorial.html)
 
 ### 结果轮询（Waiter）
 
-持续轮询异步 API 结果，直到满足条件：
+华为云CLI 支持对 API 响应进行周期性轮询，等待目标字段达到预期值，适用于创建 ECS、挂载磁盘等需要等待资源就绪的异步操作场景：
 
 ```bash
-hcloud ECS NovaCreateServers \
-  --cli-waiter='{"expr":"server.status","to":"ACTIVE","timeout":300}' \
-  --cli-region=cn-north-1
+hcloud ECS ShowServer --server_id=<id> --cli-waiter='{"expr":"server.status","to":"ACTIVE","timeout":300}'
 ```
-
-| 参数 | 类型 | 必填 | 说明 |
-|:-----|:-----|:-----|:-----|
-| `expr` | string | ✅ | JMESPath 表达式，指定被轮询字段 |
-| `to` | string | ✅ | 目标值 |
-| `timeout` | int | ❌ | 超时时间（秒），1-600，默认 180 |
-| `interval` | int | ❌ | 轮询间隔（秒），2-10，默认 5 |
-
-### JSON 文件输入
-
-```bash
-hcloud ECS NovaCreateServers --skeleton > params.json     # 生成参数骨架
-hcloud ECS NovaCreateServers --cli-jsonInput=params.json  # 使用 JSON 文件调用
-```
-适用于参数较多或需要复用的场景。
 
 ---
 
-## ☸️ CCE 集群管理<a id="cce-ji-qun-guan-li"></a>
+## 更多文档
 
-CCE（云容器引擎）集群管理命令，用于操作华为云 CCE 集群资源。
-
-### 基本使用
-
-#### 基础命令
-
-**查看集群列表：**
-
-```bash
-hcloud cce list-cluster --region=cn-north-1 --project-id=xxx
-```
-
-| 参数 | 说明 |
-|:-----|:-----|
-| `--region` | 区域（必填） |
-| `--project-id` | 项目 ID（必填） |
-| `--ak` | 可选，访问密钥 ID（优先使用配置文件凭据） |
-| `--sk` | 可选，秘密访问密钥 |
-| `--security-token` | 可选，安全令牌（临时凭据） |
-| `--cce-endpoint` | 可选，自定义 CCE API 端点 |
-
-#### 进阶命令
-
-**获取集群访问凭证（Token）：**
-
-```bash
-hcloud cce token --cluster-id=xxx --region=cn-north-1 --project-id=xxx  # 生成 Token
-hcloud cce token --cluster-id=xxx --region=cn-north-1 --project-id=xxx --token-only  # 仅输出 Token
-```
-
-| 参数 | 说明 |
-|:-----|:-----|
-| `--region` | 区域（必填） |
-| `--project-id` | 项目 ID（必填） |
-| `--cluster-id` | 集群 ID（必填） |
-| `--ak` | 可选，访问密钥 ID（优先使用配置文件凭据） |
-| `--sk` | 可选，秘密访问密钥 |
-| `--security-token` | 可选，安全令牌（临时凭据） |
-| `--sts-endpoint` | 可选，自定义 STS 端点 |
-| `--token-only` | 可选，仅输出 Token 字符串 |
-
-**更新 kubeconfig：**
-
-```bash
-hcloud cce update-kubeconfig --cluster-id=xxx --region=cn-north-1 --project-id=xxx
-```
-
-| 参数 | 说明 |
-|:-----|:-----|
-| `--region` | 区域（必填） |
-| `--project-id` | 项目 ID（必填） |
-| `--cluster-id` | 集群 ID（必填） |
-| `--ak` | 可选，访问密钥 ID（优先使用配置文件凭据） |
-| `--sk` | 可选，秘密访问密钥 |
-| `--security-token` | 可选，安全令牌（临时凭据） |
-| `--output` | 可选，kubeconfig 输出路径（默认 ~/.kube/config） |
-| `--context-name` | 可选，kubeconfig 中的上下文名称 |
-| `--user-name` | 可选，kubeconfig 中的用户名称 |
-| `--external` | 可选，使用外部集群 API Server 地址 |
-| `--external-tls-verify` | 可选，外部地址禁用 TLS 验证 |
-| `--cce-endpoint` | 可选，自定义 CCE API 端点 |
-
-### 凭据安全
-
-CCE 子命令的凭据传递采用**多层安全机制**：
-
-#### 凭据明文存储
-
-huaweicloud-cli 将凭据以明文形式存储在 `~/.hcloud/config.json`：
-
-- 凭据仅存储于用户本机
-- 凭据安全性由用户主机自身的防护能力保障
-
-#### 默认安全手段
-
-- **进程内环境变量传递**：凭据最终通过进程内部环境变量传递给子命令，**不暴露在子命令的命令行参数中**
-  - 如果通过 `--ak`/`--sk`/`--security-token` 传入，会从命令行提取后注入环境变量
-  - 如果通过配置文件，凭据自动读取后注入环境变量
-- **内存安全**：敏感数据在内存中使用后立即清零
-- **最小权限**：仅获取必要权限的临时凭据
-
-#### 临时凭据优先
-
-推荐使用临时凭据（临时 AKSK + Security Token）访问 CCE 集群：
-
-```bash
-# 配置临时凭据
-hcloud configure set --cli-profile=cce-temp \
-    --cli-access-key=xxx --cli-secret-key=xxx --cli-security-token=xxx \
-    --cli-region=cn-north-1
-
-# 使用临时凭据访问集群
-hcloud cce list-cluster --region=cn-north-1 --project-id=xxx --cli-profile=cce-temp
-```
-
-#### 在 CCE 上使用 AKSK
-
-**基础 AKSK 模式：**
-
-```bash
-# 配置 AKSK 凭据
-hcloud configure set --cli-profile=cce \
-    --cli-access-key=xxx --cli-secret-key=xxx \
-    --cli-region=cn-north-1
-
-# 列出集群
-hcloud cce list-cluster --region=cn-north-1 --project-id=xxx --cli-profile=cce
-```
-
-**ECS 委托模式（推荐在 ECS 上使用）：**
-
-```bash
-# 配置 ECS 委托（无需 AK/SK，ECS 实例自动获取临时凭据）
-hcloud configure set --cli-profile=ecs-cce --cli-region=cn-north-1
-
-# 访问集群
-hcloud cce list-cluster --region=cn-north-1 --project-id=xxx --cli-profile=ecs-cce
-```
-
-> 前提条件：ECS 实例已配置 IAM 委托。详见 [在 ECS 上通过委托访问其他云服务](https://support.huaweicloud.com/bestpractice-iam/iam_0511.html)。
+| 主题     | 链接                                |
+|:---------|:----------------------------------|
+| 配置与凭证 | [配置](docs/zh-cn/configuration.md) |
+| 安装与升级 | [指南](docs/zh-cn/installation.md)  |
+| 使用手册   | [手册](docs/zh-cn/usage.md)         |
 
 ---
 
-## ❓ 常见问题<a id="chang-jian-wen-ti"></a>
+## 支持
 
-<details>
-<summary>无法连接云服务，提示 "connect timeout"</summary>
+- **问题反馈**：提交 [Issue](https://github.com/huaweicloud/huaweicloud-cli/issues)
+- **版本发布**：查看 [Releases](https://github.com/huaweicloud/huaweicloud-cli/releases)
 
-检查网络连接和代理设置：
-
-```bash
-# 测试网络连通性
-ping cfc.cn-north-1.myhuaweicloud.com
-
-# 设置代理（如果需要，将示例地址替换为实际代理）
-export HTTP_PROXY=http://your-proxy-server:port
-export HTTPS_PROXY=http://your-proxy-server:port
-
-# 增加超时时间
-hcloud ECS NovaListServers --cli-connect-timeout=30
-```
-
-> **注意**：`your-proxy-server:port` 和 `port` 需要替换为您实际的代理服务器地址和端口。
-
-</details>
-
-<details>
-<summary>输出中文乱码</summary>
-
-设置语言环境：
-
-```bash
-# 通过命令行参数指定
-hcloud --cli-lang=cn
-
-# 或在配置文件 ~/.hcloud/config.json 中设置
-# "language": "cn"
-```
-
-</details>
-
-<details>
-<summary>如何查看详细调试信息？</summary>
-
-```bash
-# 查看完整请求和响应
-hcloud ECS NovaListServers --debug
-
-# 试运行模式（不实际发送请求）
-hcloud ECS NovaListServers --dryrun
-```
-
-</details>
-
-<details>
-<summary>认证失败，提示 "InvalidAccessKey" 或 "Signature does not match"</summary>
-
-1. 检查凭据是否正确：
-   ```bash
-   hcloud configure show  # 查看当前配置（AK 会脱敏显示）
-   ```
-
-2. 确认 AK/SK 是否有效：[创建或查看访问密钥](https://support.huaweicloud.com/usermanual-hcli/hcli_09_001.html)
-3. 如果使用临时凭据，确认 Security Token 未过期
-
-4. 检查系统时间是否准确：
-   ```bash
-   date  # Linux/macOS
-   Get-Date  # Windows PowerShell
-   ```
-
-</details>
-
-<details>
-<summary>如何更新到最新版本？</summary>
-
-```bash
-# 自动更新
-hcloud update
-
-# 手动更新：下载最新版本后替换原文件
-# Linux/macOS
-sudo cp hcloud /usr/local/hcloud/hcloud
-
-# Windows：替换安装目录下的 hcloud.exe
-```
-
-</details>
-
-<details>
-<summary>如何卸载 huaweicloud-cli？</summary>
-
-```bash
-# Linux/macOS
-sudo rm -f /usr/local/hcloud/hcloud
-sudo rm -f /usr/local/bin/hcloud
-rm -rf ~/.hcloud
-
-# Windows：删除安装目录和 %USERPROFILE%\.hcloud 文件夹
-```
-
-</details>
-
-<details>
-<summary>CCE 命令提示 "cluster not found"</summary>
-
-1. 确认集群 ID 和区域是否正确：
-   ```bash
-   hcloud cce list-cluster --region=cn-north-1 --project-id=xxx
-   ```
-
-2. 确认 project-id 与集群所在项目一致
-
-3. 检查是否有权限访问该集群
-
-</details>
+---
 
 ## 许可证
 
