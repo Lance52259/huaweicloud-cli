@@ -332,7 +332,7 @@ func promptUpdate() {
 		tempDebugMode := util.DebugMode
 		util.DebugMode = false
 		if latestVersion, err := system.GetLatestVersion(); err == nil {
-			if !strings.EqualFold(util.CliVersion, latestVersion) {
+			if util.IsVersionNewer(util.CliVersion, latestVersion) {
 				util.Warnln(util.GetMessageWithThreeParam(util.MSG_CAN_UPDATE_TIPS, util.CliShortName, util.CliName, latestVersion))
 			}
 			config.SaveTimeRecord()

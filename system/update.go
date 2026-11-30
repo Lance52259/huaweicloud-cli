@@ -393,7 +393,7 @@ func isLatestVersion() (bool, error) {
 		return false, util.UseTagError(util.GetMessageWithOneParam(util.MSG_UPDATE_FAILED_ERROR, err.Error()))
 	}
 	util.CLIDebug(fmt.Sprintf("Current version: %v, Latest version: %v", util.CliVersion, version))
-	return strings.EqualFold(util.CliVersion, version), nil
+	return !util.IsVersionNewer(util.CliVersion, version), nil
 }
 
 func checkUpdateCmdParam(ctx *model.Context) bool {
