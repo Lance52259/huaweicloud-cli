@@ -6,6 +6,7 @@ import (
 	"io"
 	"net/http"
 	"net/http/httptest"
+	"sync/atomic"
 	"testing"
 
 	"github.com/stretchr/testify/assert"
@@ -18,32 +19,37 @@ func TestFormatRequestBody(t *testing.T) {
 	reader, err := FormatRequestBody(nil)
 	assert.Nil(t, err)
 	assert.NotNil(t, reader)
-	data, _ := io.ReadAll(reader)
+	data, readErr := io.ReadAll(reader)
+	assert.Nil(t, readErr)
 	assert.Equal(t, "", string(data))
 
 	// empty string
 	reader, err = FormatRequestBody("")
 	assert.Nil(t, err)
-	data, _ = io.ReadAll(reader)
+	data, readErr = io.ReadAll(reader)
+	assert.Nil(t, readErr)
 	assert.Equal(t, "", string(data))
 
 	// non-empty string
 	reader, err = FormatRequestBody("test body")
 	assert.Nil(t, err)
-	data, _ = io.ReadAll(reader)
+	data, readErr = io.ReadAll(reader)
+	assert.Nil(t, readErr)
 	assert.Equal(t, "test body", string(data))
 
 	// []byte
 	reader, err = FormatRequestBody([]byte("byte body"))
 	assert.Nil(t, err)
-	data, _ = io.ReadAll(reader)
+	data, readErr = io.ReadAll(reader)
+	assert.Nil(t, readErr)
 	assert.Equal(t, "byte body", string(data))
 
 	// io.Reader
 	src := bytes.NewBufferString("reader body")
 	reader, err = FormatRequestBody(src)
 	assert.Nil(t, err)
-	data, _ = io.ReadAll(reader)
+	data, readErr = io.ReadAll(reader)
+	assert.Nil(t, readErr)
 	assert.Equal(t, "reader body", string(data))
 
 	// invalid type
@@ -60,7 +66,9 @@ func TestSendCLIRequest_Success(t *testing.T) {
 		assert.Equal(t, "application/json", r.Header.Get("Content-Type"))
 		w.Header().Set("Content-Type", "application/json")
 		w.WriteHeader(http.StatusOK)
-		w.Write([]byte(`{"result":"ok"}`))
+		if _, writeErr := w.Write([]byte(`{"result":"ok"}`)); writeErr != nil {
+			t.Logf("Failed to write response: %v", writeErr)
+		}
 	}))
 	defer srv.Close()
 
@@ -79,18 +87,24 @@ func TestSendCLIRequest_Success(t *testing.T) {
 	}
 	assert.True(t, util.IsSuccess(rsp.StatusCode))
 
-	body, _ := io.ReadAll(rsp.Body)
+	body, readErr := io.ReadAll(rsp.Body)
+	assert.Nil(t, readErr)
 	assert.Equal(t, `{"result":"ok"}`, string(body))
-	rsp.Body.Close()
+	if closeErr := rsp.Body.Close(); closeErr != nil {
+		t.Logf("Failed to close response body: %v", closeErr)
+	}
 }
 
 func TestSendCLIRequest_PostWithBody(t *testing.T) {
 	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		assert.Equal(t, "POST", r.Method)
-		body, _ := io.ReadAll(r.Body)
+		body, readErr := io.ReadAll(r.Body)
+		assert.Nil(t, readErr)
 		assert.Equal(t, `{"key":"value"}`, string(body))
 		w.WriteHeader(http.StatusCreated)
-		w.Write([]byte(`{"id":"123"}`))
+		if _, writeErr := w.Write([]byte(`{"id":"123"}`)); writeErr != nil {
+			t.Logf("Failed to write response: %v", writeErr)
+		}
 	}))
 	defer srv.Close()
 
@@ -109,21 +123,28 @@ func TestSendCLIRequest_PostWithBody(t *testing.T) {
 	}
 	assert.Equal(t, http.StatusCreated, rsp.StatusCode)
 
-	body, _ := io.ReadAll(rsp.Body)
+	body, readErr := io.ReadAll(rsp.Body)
+	assert.Nil(t, readErr)
 	assert.Equal(t, `{"id":"123"}`, string(body))
-	rsp.Body.Close()
+	if closeErr := rsp.Body.Close(); closeErr != nil {
+		t.Logf("Failed to close response body: %v", closeErr)
+	}
 }
 
 func TestSendCLIRequest_MultiHostFirstFails(t *testing.T) {
 	failSrv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		w.WriteHeader(http.StatusInternalServerError)
-		w.Write([]byte(`{"error":"server error"}`))
+		if _, writeErr := w.Write([]byte(`{"error":"server error"}`)); writeErr != nil {
+			t.Logf("Failed to write response: %v", writeErr)
+		}
 	}))
 	defer failSrv.Close()
 
 	successSrv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		w.WriteHeader(http.StatusOK)
-		w.Write([]byte(`{"result":"ok"}`))
+		if _, writeErr := w.Write([]byte(`{"result":"ok"}`)); writeErr != nil {
+			t.Logf("Failed to write response: %v", writeErr)
+		}
 	}))
 	defer successSrv.Close()
 
@@ -141,9 +162,12 @@ func TestSendCLIRequest_MultiHostFirstFails(t *testing.T) {
 	}
 	assert.Equal(t, http.StatusOK, rsp.StatusCode)
 
-	body, _ := io.ReadAll(rsp.Body)
+	body, readErr := io.ReadAll(rsp.Body)
+	assert.Nil(t, readErr)
 	assert.Equal(t, `{"result":"ok"}`, string(body))
-	rsp.Body.Close()
+	if closeErr := rsp.Body.Close(); closeErr != nil {
+		t.Logf("Failed to close response body: %v", closeErr)
+	}
 }
 
 func TestSendCLIRequest_AllHostsFail(t *testing.T) {
@@ -170,7 +194,9 @@ func TestSendCLIRequest_AllHostsFail(t *testing.T) {
 		t.Fatal("expected non-nil response")
 	}
 	assert.Equal(t, http.StatusInternalServerError, rsp.StatusCode)
-	rsp.Body.Close()
+	if closeErr := rsp.Body.Close(); closeErr != nil {
+		t.Logf("Failed to close response body: %v", closeErr)
+	}
 }
 
 func TestSendCLIRequest_EmptyHostList(t *testing.T) {
@@ -211,7 +237,9 @@ func TestSendCLIRequest_WithHeaders(t *testing.T) {
 		t.Fatal("expected non-nil response")
 	}
 	assert.Equal(t, http.StatusOK, rsp.StatusCode)
-	rsp.Body.Close()
+	if closeErr := rsp.Body.Close(); closeErr != nil {
+		t.Logf("Failed to close response body: %v", closeErr)
+	}
 }
 
 func TestSendCLIRequest_WithCookies(t *testing.T) {
@@ -240,7 +268,9 @@ func TestSendCLIRequest_WithCookies(t *testing.T) {
 		t.Fatal("expected non-nil response")
 	}
 	assert.Equal(t, http.StatusOK, rsp.StatusCode)
-	rsp.Body.Close()
+	if closeErr := rsp.Body.Close(); closeErr != nil {
+		t.Logf("Failed to close response body: %v", closeErr)
+	}
 }
 
 func TestSendCLIRequest_ContentTypePriority(t *testing.T) {
@@ -263,7 +293,9 @@ func TestSendCLIRequest_ContentTypePriority(t *testing.T) {
 	}
 	rsp, err := SendCLIRequest(cliRequest, nil)
 	assert.Nil(t, err)
-	rsp.Body.Close()
+	if closeErr := rsp.Body.Close(); closeErr != nil {
+		t.Logf("Failed to close response body: %v", closeErr)
+	}
 
 	// Case 2: ContentType in CLIRequest (no Content-Type in Headers)
 	srv2 := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
@@ -281,7 +313,9 @@ func TestSendCLIRequest_ContentTypePriority(t *testing.T) {
 	}
 	rsp2, err2 := SendCLIRequest(cliRequest2, nil)
 	assert.Nil(t, err2)
-	rsp2.Body.Close()
+	if closeErr := rsp2.Body.Close(); closeErr != nil {
+		t.Logf("Failed to close response body: %v", closeErr)
+	}
 
 	// Case 3: Default application/json (no Content-Type anywhere)
 	srv3 := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
@@ -298,7 +332,9 @@ func TestSendCLIRequest_ContentTypePriority(t *testing.T) {
 	}
 	rsp3, err3 := SendCLIRequest(cliRequest3, nil)
 	assert.Nil(t, err3)
-	rsp3.Body.Close()
+	if closeErr := rsp3.Body.Close(); closeErr != nil {
+		t.Logf("Failed to close response body: %v", closeErr)
+	}
 }
 
 func TestSendCLIRequest_NoSignWhenProfileNil(t *testing.T) {
@@ -324,7 +360,9 @@ func TestSendCLIRequest_NoSignWhenProfileNil(t *testing.T) {
 		t.Fatal("expected non-nil response")
 	}
 	assert.Equal(t, http.StatusOK, rsp.StatusCode)
-	rsp.Body.Close()
+	if closeErr := rsp.Body.Close(); closeErr != nil {
+		t.Logf("Failed to close response body: %v", closeErr)
+	}
 }
 
 func TestSendCLIRequest_NoSignWhenXApiExplorerAuthFalse(t *testing.T) {
@@ -348,7 +386,9 @@ func TestSendCLIRequest_NoSignWhenXApiExplorerAuthFalse(t *testing.T) {
 		t.Fatal("expected non-nil response")
 	}
 	assert.Equal(t, http.StatusOK, rsp.StatusCode)
-	rsp.Body.Close()
+	if closeErr := rsp.Body.Close(); closeErr != nil {
+		t.Logf("Failed to close response body: %v", closeErr)
+	}
 }
 
 func TestSendCLIRequest_NilRequest(t *testing.T) {
@@ -360,13 +400,17 @@ func TestSendCLIRequest_NilRequest(t *testing.T) {
 func TestSendCLIRequest_ResponseBodyClosedOnFailover(t *testing.T) {
 	failSrv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		w.WriteHeader(http.StatusInternalServerError)
-		w.Write([]byte(`{"error":"server error"}`))
+		if _, writeErr := w.Write([]byte(`{"error":"server error"}`)); writeErr != nil {
+			t.Logf("Failed to write response: %v", writeErr)
+		}
 	}))
 	defer failSrv.Close()
 
 	successSrv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		w.WriteHeader(http.StatusOK)
-		w.Write([]byte(`{"result":"ok"}`))
+		if _, writeErr := w.Write([]byte(`{"result":"ok"}`)); writeErr != nil {
+			t.Logf("Failed to write response: %v", writeErr)
+		}
 	}))
 	defer successSrv.Close()
 
@@ -384,9 +428,12 @@ func TestSendCLIRequest_ResponseBodyClosedOnFailover(t *testing.T) {
 	}
 	assert.Equal(t, http.StatusOK, rsp.StatusCode)
 
-	body, _ := io.ReadAll(rsp.Body)
+	body, readErr := io.ReadAll(rsp.Body)
+	assert.Nil(t, readErr)
 	assert.Equal(t, `{"result":"ok"}`, string(body))
-	rsp.Body.Close()
+	if closeErr := rsp.Body.Close(); closeErr != nil {
+		t.Logf("Failed to close response body: %v", closeErr)
+	}
 }
 
 func TestSendCLIRequest_ContentTypeNilHeaderValue(t *testing.T) {
@@ -407,7 +454,9 @@ func TestSendCLIRequest_ContentTypeNilHeaderValue(t *testing.T) {
 	}
 	rsp, err := SendCLIRequest(cliRequest, nil)
 	assert.Nil(t, err)
-	rsp.Body.Close()
+	if closeErr := rsp.Body.Close(); closeErr != nil {
+		t.Logf("Failed to close response body: %v", closeErr)
+	}
 }
 
 func TestSendCLIRequest_ReaderBodyMultiHost(t *testing.T) {
@@ -417,10 +466,13 @@ func TestSendCLIRequest_ReaderBodyMultiHost(t *testing.T) {
 	defer firstSrv.Close()
 
 	secondSrv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		body, _ := io.ReadAll(r.Body)
+		body, readErr := io.ReadAll(r.Body)
+		assert.Nil(t, readErr)
 		assert.Equal(t, `{"key":"value"}`, string(body))
 		w.WriteHeader(http.StatusOK)
-		w.Write([]byte(`{"result":"ok"}`))
+		if _, writeErr := w.Write([]byte(`{"result":"ok"}`)); writeErr != nil {
+			t.Logf("Failed to write response: %v", writeErr)
+		}
 	}))
 	defer secondSrv.Close()
 
@@ -437,18 +489,244 @@ func TestSendCLIRequest_ReaderBodyMultiHost(t *testing.T) {
 		t.Fatal("expected non-nil response")
 	}
 	assert.Equal(t, http.StatusOK, rsp.StatusCode)
-	rsp.Body.Close()
+	if closeErr := rsp.Body.Close(); closeErr != nil {
+		t.Logf("Failed to close response body: %v", closeErr)
+	}
 }
 
 func TestFormatRequestBody_ReaderPreRead(t *testing.T) {
 	src := bytes.NewReader([]byte("reader body"))
 	reader, err := FormatRequestBody(src)
 	assert.Nil(t, err)
-	data, _ := io.ReadAll(reader)
+	data, readErr := io.ReadAll(reader)
+	assert.Nil(t, readErr)
 	assert.Equal(t, "reader body", string(data))
 
 	reader2, err := FormatRequestBody(bytes.NewReader([]byte("second read")))
 	assert.Nil(t, err)
-	data2, _ := io.ReadAll(reader2)
+	data2, readErr := io.ReadAll(reader2)
+	assert.Nil(t, readErr)
 	assert.Equal(t, "second read", string(data2))
+}
+
+// TestSendCLIRequest_NoRetryOn4xx 验证 4xx 客户端错误不应触发多 Host 故障转移重试。
+// 4xx 错误（如 400 Bad Request、401 Unauthorized、403 Forbidden、404 Not Found）
+// 是客户端问题，相同的请求发送到其他 Host 也会得到相同的结果，不应浪费网络资源重试。
+// 当前实现（shouldRetryNextHost）对所有非 2xx/3xx 状态码均触发重试，这是一个已知缺陷。
+// 修复后，仅 5xx 服务端错误和连接错误应触发 Host 故障转移。
+func TestSendCLIRequest_NoRetryOn4xx(t *testing.T) {
+	clientErrorCodes := []int{
+		http.StatusBadRequest,          // 400
+		http.StatusUnauthorized,        // 401
+		http.StatusForbidden,           // 403
+		http.StatusNotFound,            // 404
+		http.StatusMethodNotAllowed,    // 405
+		http.StatusConflict,            // 409
+		http.StatusUnprocessableEntity, // 422
+	}
+
+	for _, code := range clientErrorCodes {
+		t.Run(http.StatusText(code), func(t *testing.T) {
+			var requestCount atomic.Int32
+			srv1 := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+				requestCount.Add(1)
+				w.WriteHeader(code)
+				if _, writeErr := w.Write([]byte(`{"error":"client error"}`)); writeErr != nil {
+					t.Logf("Failed to write response: %v", writeErr)
+				}
+			}))
+			defer srv1.Close()
+
+			srv2 := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+				requestCount.Add(1)
+				w.WriteHeader(http.StatusOK)
+				if _, writeErr := w.Write([]byte(`{"result":"ok"}`)); writeErr != nil {
+					t.Logf("Failed to write response: %v", writeErr)
+				}
+			}))
+			defer srv2.Close()
+
+			cliRequest := &CLIRequest{
+				Scheme:   "http",
+				Method:   "GET",
+				Path:     "/test",
+				HostList: []string{srv1.Listener.Addr().String(), srv2.Listener.Addr().String()},
+			}
+
+			rsp, err := SendCLIRequest(cliRequest, &RequestSendConfig{RetryCount: 0, IsTargetApi: false})
+			assert.Nil(t, err)
+			if rsp != nil && rsp.Body != nil {
+				if closeErr := rsp.Body.Close(); closeErr != nil {
+					t.Logf("Failed to close response body: %v", closeErr)
+				}
+			}
+
+			// 期望：4xx 错误不应触发重试，请求次数应为 1（仅发送到第一个 Host）
+			// 当前 bug：requestCount == 2（4xx 也触发了 Host 故障转移）
+			assert.Equal(t, int32(1), requestCount.Load(),
+				"4xx status %d should NOT trigger host failover retry, but got %d requests", code, requestCount.Load())
+		})
+	}
+}
+
+// TestSendCLIRequest_RetryOn5xx 验证 5xx 服务端错误应触发多 Host 故障转移重试。
+// 5xx 错误表示服务端问题，切换到其他 Host 可能成功，因此应触发重试。
+func TestSendCLIRequest_RetryOn5xx(t *testing.T) {
+	serverErrorCodes := []int{
+		http.StatusInternalServerError, // 500
+		http.StatusBadGateway,          // 502
+		http.StatusServiceUnavailable,  // 503
+		http.StatusGatewayTimeout,      // 504
+	}
+
+	for _, code := range serverErrorCodes {
+		t.Run(http.StatusText(code), func(t *testing.T) {
+			var requestCount atomic.Int32
+			srv1 := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+				requestCount.Add(1)
+				w.WriteHeader(code)
+				if _, writeErr := w.Write([]byte(`{"error":"server error"}`)); writeErr != nil {
+					t.Logf("Failed to write response: %v", writeErr)
+				}
+			}))
+			defer srv1.Close()
+
+			srv2 := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+				requestCount.Add(1)
+				w.WriteHeader(http.StatusOK)
+				if _, writeErr := w.Write([]byte(`{"result":"ok"}`)); writeErr != nil {
+					t.Logf("Failed to write response: %v", writeErr)
+				}
+			}))
+			defer srv2.Close()
+
+			cliRequest := &CLIRequest{
+				Scheme:   "http",
+				Method:   "GET",
+				Path:     "/test",
+				HostList: []string{srv1.Listener.Addr().String(), srv2.Listener.Addr().String()},
+			}
+
+			rsp, err := SendCLIRequest(cliRequest, &RequestSendConfig{RetryCount: 0, IsTargetApi: false})
+			assert.Nil(t, err)
+			if rsp != nil && rsp.Body != nil {
+				if closeErr := rsp.Body.Close(); closeErr != nil {
+					t.Logf("Failed to close response body: %v", closeErr)
+				}
+			}
+
+			// 期望：5xx 错误应触发重试，请求次数应为 2
+			assert.Equal(t, int32(2), requestCount.Load(),
+				"5xx status %d SHOULD trigger host failover retry, but got %d requests", code, requestCount.Load())
+		})
+	}
+}
+
+// TestSendCLIRequest_4xxReturnsFirstHostResponse 验证当 4xx 错误不触发重试时，
+// 返回的是第一个 Host 的响应（包含错误信息），而非最后一个 Host 的响应。
+func TestSendCLIRequest_4xxReturnsFirstHostResponse(t *testing.T) {
+	srv1 := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		w.WriteHeader(http.StatusUnauthorized)
+		if _, writeErr := w.Write([]byte(`{"error_code":"IAM.0001","error_msg":"Authentication failed"}`)); writeErr != nil {
+			t.Logf("Failed to write response: %v", writeErr)
+		}
+	}))
+	defer srv1.Close()
+
+	srv2 := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		w.WriteHeader(http.StatusOK)
+		if _, writeErr := w.Write([]byte(`{"result":"should not reach here"}`)); writeErr != nil {
+			t.Logf("Failed to write response: %v", writeErr)
+		}
+	}))
+	defer srv2.Close()
+
+	cliRequest := &CLIRequest{
+		Scheme:   "http",
+		Method:   "GET",
+		Path:     "/test",
+		HostList: []string{srv1.Listener.Addr().String(), srv2.Listener.Addr().String()},
+	}
+
+	rsp, err := SendCLIRequest(cliRequest, &RequestSendConfig{RetryCount: 0, IsTargetApi: false})
+	assert.Nil(t, err)
+	if rsp == nil {
+		t.Fatal("expected non-nil response")
+	}
+	defer func() {
+		if closeErr := rsp.Body.Close(); closeErr != nil {
+			t.Logf("Failed to close response body: %v", closeErr)
+		}
+	}()
+
+	// 期望：返回 401 状态码（第一个 Host 的响应）
+	assert.Equal(t, http.StatusUnauthorized, rsp.StatusCode)
+
+	body, readErr := io.ReadAll(rsp.Body)
+	assert.Nil(t, readErr)
+	assert.Contains(t, string(body), "Authentication failed")
+}
+
+// TestShouldRetryNextHost_4xxDoesNotRetry 直接测试 shouldRetryNextHost 函数，
+// 验证 4xx 状态码不应触发重试（当前实现存在缺陷，所有非成功状态码均触发重试）。
+func TestShouldRetryNextHost_4xxDoesNotRetry(t *testing.T) {
+	clientErrors := []int{400, 401, 403, 404, 405, 409, 422}
+
+	for _, code := range clientErrors {
+		t.Run(http.StatusText(code), func(t *testing.T) {
+			rsp := &http.Response{
+				StatusCode: code,
+				Body:       io.NopCloser(bytes.NewBufferString("")),
+			}
+
+			// index=0, hostCount=2：还有下一个 Host 可重试
+			shouldRetry := shouldRetryNextHost(rsp, 0, 2)
+
+			// 期望：4xx 不应触发重试
+			// 当前 bug：shouldRetry == true
+			assert.False(t, shouldRetry,
+				"4xx status %d should NOT trigger retry to next host", code)
+		})
+	}
+}
+
+// TestShouldRetryNextHost_5xxDoesRetry 直接测试 shouldRetryNextHost 函数，
+// 验证 5xx 状态码应触发重试。
+func TestShouldRetryNextHost_5xxDoesRetry(t *testing.T) {
+	serverErrors := []int{500, 502, 503, 504}
+
+	for _, code := range serverErrors {
+		t.Run(http.StatusText(code), func(t *testing.T) {
+			rsp := &http.Response{
+				StatusCode: code,
+				Body:       io.NopCloser(bytes.NewBufferString("")),
+			}
+
+			// index=0, hostCount=2：还有下一个 Host 可重试
+			shouldRetry := shouldRetryNextHost(rsp, 0, 2)
+
+			// 期望：5xx 应触发重试
+			assert.True(t, shouldRetry,
+				"5xx status %d SHOULD trigger retry to next host", code)
+		})
+	}
+}
+
+// TestShouldRetryNextHost_NilResponse 验证无响应时应触发重试。
+func TestShouldRetryNextHost_NilResponse(t *testing.T) {
+	// rsp=nil 表示连接失败，应尝试下一个 Host
+	shouldRetry := shouldRetryNextHost(nil, 0, 2)
+	assert.True(t, shouldRetry, "nil response should trigger retry to next host")
+}
+
+// TestShouldRetryNextHost_LastHost 验证最后一个 Host 不应再触发重试。
+func TestShouldRetryNextHost_LastHost(t *testing.T) {
+	rsp := &http.Response{
+		StatusCode: http.StatusInternalServerError,
+		Body:       io.NopCloser(bytes.NewBufferString("")),
+	}
+
+	// index=1, hostCount=2：已是最后一个 Host
+	shouldRetry := shouldRetryNextHost(rsp, 1, 2)
+	assert.False(t, shouldRetry, "last host should not trigger retry")
 }

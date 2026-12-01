@@ -150,10 +150,15 @@ func signRequest(req *http.Request, cliRequest *CLIRequest, cfg *RequestSendConf
 	return nil
 }
 
-// shouldRetryNextHost 判断当前Host响应是否失败且仍需尝试下一个Host
+// shouldRetryNextHost 判断当前Host响应是否失败且仍需尝试下一个Host。
+// 仅对连接失败（rsp==nil）和5xx服务端错误触发故障转移；
+// 4xx客户端错误（如认证失败、参数错误）在所有Host上结果相同，不应重试。
 func shouldRetryNextHost(rsp *http.Response, index, hostCount int) bool {
-	if rsp == nil || (!util.IsSuccess(rsp.StatusCode) && index < hostCount-1) {
-		if rsp != nil && rsp.Body != nil {
+	if rsp == nil {
+		return true
+	}
+	if rsp.StatusCode >= 500 && index < hostCount-1 {
+		if rsp.Body != nil {
 			if closeErr := rsp.Body.Close(); closeErr != nil {
 				util.DebugAndLog("Failed to close response body. Cause: " + closeErr.Error())
 			}
