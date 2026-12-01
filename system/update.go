@@ -230,7 +230,7 @@ func (z *updateZip) unZip() error {
 
 // 升级前校验
 func checkUpdateShaValue(body []byte, url string) error {
-	util.CLIDebug(fmt.Sprintf("Checking %s integrity…", util.CliName))
+	util.CLIDebug(fmt.Sprintf("Checking %s integrity…", util.CliFullName))
 	shaValue, err := GetShaValue(url, model.JsonContentType)
 	if err != nil {
 		return util.ResetErrorMessage(err, util.GetMessageWithOneParam(util.MSG_UPDATE_GET_SHA_VALUE_ERROR, err.Error()))
@@ -263,7 +263,7 @@ func getUpdateFileName() (string, string, string) {
 func upgrade() error {
 	fileName, fileType, contentType := getUpdateFileName()
 	url := CliToolUrl + model.LatestVersion + fileName
-	util.CLIDebug(fmt.Sprintf("Downloading new %s version…", util.CliName))
+	util.CLIDebug(fmt.Sprintf("Downloading new %s version…", util.CliFullName))
 	body, err := SendRequestToRemoteRepo(url, contentType)
 	if err != nil {
 		return util.ResetErrorMessage(err, util.GetMessageWithOneParam(util.MSG_UPDATE_DOWNLOAD_CLI_ERROR, err.Error()))
@@ -315,7 +315,7 @@ func moveFileToUserPath() {
 
 // 交互式判断是否需要升级
 func isNeedUpdate() bool {
-	util.ConfirmationWithOutLineWrap(util.GetMessageWithOneParam(util.MSG_UPDATE_STATEMENT, util.CliName))
+	util.ConfirmationWithOutLineWrap(util.GetMessageWithOneParam(util.MSG_UPDATE_STATEMENT, util.CliFullName))
 	inputStr, err := util.ReadUserConfirm()
 	if err != nil {
 		util.Errorln(util.CliTagError(util.GetMessageWithOneParam(util.MSG_UPDATE_FAILED_ERROR, err.Error())))
@@ -376,7 +376,7 @@ func GetLatestVersion() (string, error) {
 		contentType = "application/zip"
 	}
 
-	util.CLIDebug(fmt.Sprintf("Checking current %s version…", util.CliName))
+	util.CLIDebug(fmt.Sprintf("Checking current %s version…", util.CliFullName))
 	body, err := SendRequestToRemoteRepo(url, contentType)
 	if nil != err {
 		return version, util.ResetErrorMessage(err, util.GetMessageWithOneParam(util.MSG_UPDATE_GET_NEW_VERSION_ERROR, err.Error()))

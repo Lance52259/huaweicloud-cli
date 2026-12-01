@@ -134,9 +134,9 @@ func IsSpecialServiceApi(service, operation string) (regionConflictApi, customiz
 // IsInCustomizeBody 交互，让用户判断当前参数是系统参数/接口参数/同时为系统参数&接口参数
 func IsInCustomizeBody(paramValue *common.InputParam, paramKey string, isCustomize bool) error {
 	if isCustomize {
-		util.ConfirmationWithOutLineWrap(util.GetMessageWithFourParam(util.MSG_PARAMETER_POSITION_WITH_CUSTOMIZE_CONFIRM_TIPS, util.CliName, paramKey, util.ParamPrefix+paramKey, util.CliName))
+		util.ConfirmationWithOutLineWrap(util.GetMessageWithFourParam(util.MSG_PARAMETER_POSITION_WITH_CUSTOMIZE_CONFIRM_TIPS, util.CliFullName, paramKey, util.ParamPrefix+paramKey, util.CliFullName))
 	} else {
-		util.ConfirmationWithOutLineWrap(util.GetMessageWithFourParam(util.MSG_PARAMETER_POSITION_CONFIRM_TIPS, util.CliName, paramKey, util.ParamPrefix+paramKey, util.CliName))
+		util.ConfirmationWithOutLineWrap(util.GetMessageWithFourParam(util.MSG_PARAMETER_POSITION_CONFIRM_TIPS, util.CliFullName, paramKey, util.ParamPrefix+paramKey, util.CliFullName))
 	}
 
 	inputStr, err := util.ReadPlainTextInput()

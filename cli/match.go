@@ -134,7 +134,7 @@ func checkServiceAndOperation(ctx *model.Context) bool {
 	if err := isServiceValid(ctx.Command); err != nil {
 		util.Errorln(err)
 		fmt.Println()
-		util.Infoln(util.GetMessageWithThreeParam(util.MSG_CLI_HELP_TIPS, util.CliShortName, util.CliName, util.CliShortName))
+		util.Infoln(util.GetMessageWithThreeParam(util.MSG_CLI_HELP_TIPS, util.CliShortName, util.CliFullName, util.CliShortName))
 		return false
 	}
 	util.SetCliLoggerFormat(ctx.Command.Service, util.NullString)

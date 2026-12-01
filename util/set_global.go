@@ -40,6 +40,7 @@ func SetCliAbsPath() error {
 func SetLanguageVars(lang string) {
 	setSupportAndPrivacyStatementByLang(lang)
 	setRequestHeaderByLang(lang)
+	setCliFullNameByLang(lang)
 }
 
 // 赋值support正确的文档链接以及隐私声明的文档链接
@@ -59,6 +60,13 @@ func setRequestHeaderByLang(lang string) {
 	RequestHeaderLang = RequestHeaderCn
 	if lang == LangEn {
 		RequestHeaderLang = RequestHeaderEn
+	}
+}
+
+func setCliFullNameByLang(lang string) {
+	CliFullName = CliFullNameEn
+	if lang == LangCn {
+		CliFullName = CliFullNameCn
 	}
 }
 

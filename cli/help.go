@@ -105,7 +105,7 @@ func SystemHelp(ctx *model.Context) {
 		util.WritePrint(ctx.Write, "%s", util.NewlineSeparator)
 		util.InfoWrite(ctx.Write, util.GetMessageWithOneParam(util.MSG_CONFIGURE_INIT_FIRST_TIPS, util.CliShortName))
 		util.WritePrint(ctx.Write, "%s", util.NewlineSeparator)
-		util.InfoWrite(ctx.Write, util.GetMessageWithThreeParam(util.MSG_CLI_HELP_TIPS, util.CliShortName, util.CliName, util.CliShortName))
+		util.InfoWrite(ctx.Write, util.GetMessageWithThreeParam(util.MSG_CLI_HELP_TIPS, util.CliShortName, util.CliFullName, util.CliShortName))
 	}
 	util.InfoWrite(ctx.Write, fmt.Sprintf("\n%s\n", util.GetMessageWithOneParam(util.MSG_GET_MORE_INFORMATION_TIPS, util.GetSupportUrl(util.HomeSupport))))
 }

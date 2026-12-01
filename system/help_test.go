@@ -14,8 +14,8 @@ import (
 func TestUpdateOperationHelp(t *testing.T) {
 	updateOperationHelp(write)
 	result := write.String()
-	assert.Contains(t, result, "Copyright(C) 2020-"+strconv.Itoa(time.Now().Year()))
-	assert.Contains(t, result, util.GetMessageWithOneParam(util.MSG_UPDATE_USAGE_TIPS, util.CliName))
+	assert.Contains(t, result, "Copyright (c) "+strconv.Itoa(time.Now().Year())+" Huawei Technologies Co., Ltd.")
+	assert.Contains(t, result, util.GetMessageWithOneParam(util.MSG_UPDATE_USAGE_TIPS, util.CliFullName))
 	assert.Contains(t, result, util.CliShortName+" update [--"+config.CliProfile+"=profileName --"+config.CliSkipSecureVerify+"=false]")
 	assert.Contains(t, result, util.ParamPrefix+config.CliSkipSecureVerify)
 	assert.Contains(t, result, util.ParamPrefix+config.CliProfile)
@@ -47,7 +47,7 @@ func TestTemplateOperationHelp(t *testing.T) {
 
 func TestLogOperationHelp(t *testing.T) {
 	LogOperationHelp(write)
-	copyright := "\nhuaweicloud-cli Version 0.1 Copyright(C) 2020-" + strconv.Itoa(time.Now().Year())
+	copyright := "\n" + util.CliFullName + " (v" + util.CliVersion + ") - Copyright (c) " + strconv.Itoa(time.Now().Year()) + " Huawei Technologies Co., Ltd."
 	expect := "\n\nDescription:\n  " + util.GetMessage(util.MSG_LOG_HELP_TIPS) +
 		"\n\nUsage:\n  " + util.CliShortName + " log <operation>\n\nAvailable Operations:\n"
 	if util.IsWindows() {

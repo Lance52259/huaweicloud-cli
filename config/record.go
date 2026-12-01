@@ -121,7 +121,7 @@ func askForAgreePrivacy(conf *Conf) bool {
 	if err != nil {
 		util.Errorln(util.CliTagError(util.GetMessageWithOneParam(util.MSG_AGREE_PRIVACY_STATEMENT_SAVE_FAILED_TIPS, err.Error())))
 	}
-	util.CliLogWarning(util.GetMessageWithOneParam(util.MSG_CONNECT_NETWORK_TIPS, util.CliName))
+	util.CliLogWarning(util.GetMessageWithOneParam(util.MSG_CONNECT_NETWORK_TIPS, util.CliFullName))
 	return true
 }
 

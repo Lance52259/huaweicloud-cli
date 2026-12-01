@@ -103,7 +103,7 @@ const (
 	projectIdRegexp          = "^[a-zA-Z0-9]{32}$"
 	domainIdRegexp           = "^[a-zA-Z0-9]{16,32}$"
 	Method                   = "Method"
-	trademark                = "%s Version %s %s"
+	trademark                = "%s (v%s) - %s"
 	expiresAt                = "expires_at"
 	IndexInitValue           = -1
 	DefaultReadTimeout       = 10

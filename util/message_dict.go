@@ -155,6 +155,7 @@ const (
 	MSG_ASK_SURE_CLEAR_CONFIGURE                           = "ASK_SURE_CLEAR_CONFIGURE"
 	MSG_NO_CONFIGURE_TO_CLEAR_TIPS                         = "NO_CONFIGURE_TO_CLEAR_TIPS"
 	MSG_CLI_HELP_TIPS                                      = "CLI_HELP_TIPS"
+	MSG_WELCOME_TIPS                                       = "WELCOME_TIPS"
 	MSG_OPERATION_INVALID_NOTIP_ERROR                      = "OPERATION_INVALID_NOTIP_ERROR"
 	MSG_ASK_SURE_SET_CLOUDSHELL                            = "ASK_SURE_SET_CLOUDSHELL"
 	MSG_GET_BINARY_PATH_ERROR                              = "GET_BINARY_PATH_ERROR"

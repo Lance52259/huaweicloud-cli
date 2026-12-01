@@ -74,7 +74,13 @@ func TestGetPrivacyStatementMessage(t *testing.T) {
 
 func TestPrintCLILogo(t *testing.T) {
 	PrintCLILogo(write)
-	assert.Contains(t, write.String(), "Welcome to Huaweicloud-CLI!")
+	// 验证包含 "Huawei Cloud CLI" 的关键特征字符
+	assert.Contains(t, write.String(), " _   _                          _  ____ _                 _  ____ _     ___ ")
+	assert.Contains(t, write.String(), "| | | |_   _  __ ___      _____(_)/ ___| | ___  _   _  __| |/ ___| |   |_ _|")
+	assert.Contains(t, write.String(), "| |_| | | | |/ _` \\ \\ /\\ / / _ \\ | |   | |/ _ \\| | | |/ _` | |   | |    | | ")
+	assert.Contains(t, write.String(), "|  _  | |_| | (_| |\\ V  V /  __/ | |___| | (_) | |_| | (_| | |___| |___ | | ")
+	assert.Contains(t, write.String(), "|_| |_|\\__,_|\\__,_| \\_/\\_/ \\___|_|\\____|_|\\___/ \\__,_|\\__,_|\\____|_____|___|")
+	assert.Contains(t, write.String(), GetMessageWithOneParam(MSG_WELCOME_TIPS, CliFullName))
 	write.Reset()
 }
 

@@ -112,7 +112,7 @@ func TestSystemHelp(t *testing.T) {
 	assert.Contains(t, write.String(), "VPC")
 	if !util.IsWindows() {
 		assert.Contains(t, write.String(), "configure | update | version | auto-complete | log | template")
-		assert.Contains(t, write.String(), util.GetMessageWithThreeParam(util.MSG_CLI_HELP_TIPS, util.CliShortName, util.CliName, util.CliShortName))
+		assert.Contains(t, write.String(), util.GetMessageWithThreeParam(util.MSG_CLI_HELP_TIPS, util.CliShortName, util.CliFullName, util.CliShortName))
 		assert.Contains(t, write.String(), util.GetMessageWithOneParam(util.MSG_GET_MORE_INFORMATION_TIPS, util.GetSupportUrl(util.HomeSupport)))
 	}
 	ctx.Write.(*bytes.Buffer).Reset()
@@ -122,16 +122,6 @@ func TestSystemHelp(t *testing.T) {
 	assert.Contains(t, ctx.Write.(*bytes.Buffer).String(), "ECS")
 	assert.Contains(t, ctx.Write.(*bytes.Buffer).String(), "VPC")
 	ctx.Write.(*bytes.Buffer).Reset()
-}
-
-func TestPrintLogo(t *testing.T) {
-	printLogo(write)
-	assert.Contains(t, write.String(), "Welcome to Huaweicloud-CLI!")
-	write.Reset()
-
-	printLogo(write)
-	assert.Contains(t, write.String(), "Welcome to Huaweicloud-CLI!")
-	write.Reset()
 }
 
 func TestHasEndSymbol(t *testing.T) {
@@ -357,12 +347,12 @@ func TestCommandPrintHelpInfo(t *testing.T) {
 		return
 	}
 	printHelpInfo(ctx.Command, write)
-	assert.Contains(t, write.String(), "Copyright(C) 2020-"+year)
+	assert.Contains(t, write.String(), "Copyright (c) "+year+" Huawei Technologies Co., Ltd.")
 	write.Reset()
 
 	ctx.Command.Service = "testNotExistService"
 	printHelpInfo(ctx.Command, write)
-	assert.Contains(t, write.String(), "\nhuaweicloud-cli Version 0.1 Copyright(C) 2020-"+year)
+	assert.Contains(t, write.String(), "\n"+util.CliFullName+" (v"+util.CliVersion+") - Copyright (c) "+year+" Huawei Technologies Co., Ltd.")
 	assert.Contains(t, write.String(), "\n\nUsage:\n  hcloud testNotExistService <operation> "+
 		"--param1=value1 --param2=value2 ...\n\nService:\n  testNotExistService\n\n")
 	write.Reset()

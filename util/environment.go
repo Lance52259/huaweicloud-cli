@@ -15,7 +15,7 @@ const (
 )
 
 const (
-	OnLineYear       = 2020
+	OnLineYear       = 2026
 	userAgentValue   = "HCloud-CLI/%s"
 	packageNameValue = "huaweicloud"
 	cliNameValue     = "huaweicloud-cli"
@@ -94,10 +94,10 @@ func GetSupportUrl(usage supportDocUsage) string {
 
 // PrintCLILogo 打印CLI Logo
 func PrintCLILogo(write io.Writer) {
-	WritePrint(write, "%s\n", " _   __             ___ _    _____")
-	WritePrint(write, "%s\n", "| | / / ___   ___  / __| |  |_ _ _|")
-	WritePrint(write, "%s\n", "| |/ / / _ \\ / _ \\| /  | |    | |")
-	WritePrint(write, "%s\n", "| |\\ \\( (_) | (_) ) \\__| |__ _|_|_")
-	WritePrint(write, "%s\n\n", "|_| \\_\\\\___/ \\___/ \\___|____|_____|")
-	WritePrint(write, "%s\n\n", "Welcome to Huaweicloud-CLI!")
+	WritePrint(write, "%s\n", " _   _                          _  ____ _                 _  ____ _     ___ ")
+	WritePrint(write, "%s\n", "| | | |_   _  __ ___      _____(_)/ ___| | ___  _   _  __| |/ ___| |   |_ _|")
+	WritePrint(write, "%s\n", "| |_| | | | |/ _` \\ \\ /\\ / / _ \\ | |   | |/ _ \\| | | |/ _` | |   | |    | | ")
+	WritePrint(write, "%s\n", "|  _  | |_| | (_| |\\ V  V /  __/ | |___| | (_) | |_| | (_| | |___| |___ | | ")
+	WritePrint(write, "%s\n\n", "|_| |_|\\__,_|\\__,_| \\_/\\_/ \\___|_|\\____|_|\\___/ \\__,_|\\__,_|\\____|_____|___|")
+	WritePrint(write, "%s\n\n", GetMessageWithOneParam(MSG_WELCOME_TIPS, CliFullName))
 }

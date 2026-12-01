@@ -75,7 +75,7 @@ func buildLogOperateMap() []prompt.Suggest {
 func getSystemCommandMap() map[string]string {
 	return map[string]string{
 		model.ConfigureOperate:    util.GetMessage(util.MSG_CONFIG_HELP_TIPS),
-		model.UpdateOperate:       util.GetMessageWithOneParam(util.MSG_UPDATE_USAGE_TIPS, util.CliName),
+		model.UpdateOperate:       util.GetMessageWithOneParam(util.MSG_UPDATE_USAGE_TIPS, util.CliFullName),
 		model.VersionOperate:      util.GetMessage(util.MSG_VERSION_USAGE_TIPS),
 		model.AutoCompleteOperate: util.GetMessage(util.MSG_AUTO_COMPLETE_HELP_TIPS),
 		model.LogOperate:          util.GetMessage(util.MSG_LOG_HELP_TIPS),

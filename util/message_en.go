@@ -355,6 +355,7 @@ func otherDictEN() {
 	dictEN[MSG_GET_MORE_INFORMATION_TIPS] = "For details, visit '%s'."
 	dictEN[MSG_CONFIGURE_INIT_FIRST_TIPS] = "If this is your first time here, run `%s configure init` to initialize configurations."
 	dictEN[MSG_CLI_HELP_TIPS] = "Run `%s --help` for the %s operation guide. Run `%s --interactive` for the interactive prompt for building commands."
+	dictEN[MSG_WELCOME_TIPS] = "Welcome to %s!"
 	dictEN[MSG_SERVICE_HELP_TIPS] = "Run `%s %s --help` for details about the service."
 	dictEN[MSG_API_HELP_TIPS] = "Run `%s %s %s --help` for details about this API."
 	dictEN[MSG_SYSTEM_HELP_TIPS] = "Run `%s %s %s --help` for help."

@@ -13,7 +13,7 @@ import (
 )
 
 func TestShowVersion(t *testing.T) {
-	copyright := "\nhuaweicloud-cli Version 0.1 Copyright(C) 2020-" + strconv.Itoa(time.Now().Year())
+	copyright := "\n" + util.CliFullName + " (v" + util.CliVersion + ") - Copyright (c) " + strconv.Itoa(time.Now().Year()) + " Huawei Technologies Co., Ltd."
 	expect := "\n\nDescription:\n  " + util.GetMessage(util.MSG_VERSION_USAGE_TIPS) + "\n\nUsage:\n  " + util.CliShortName + " version\n"
 	params := []common.InputParams{{util.ParamPrefix + util.Help: &common.InputParam{Value: util.NullString, HasParsed: true}},
 		{"XXX": &common.InputParam{Value: util.NullString, HasParsed: true}}}
@@ -38,8 +38,8 @@ func TestShowVersion(t *testing.T) {
 	ctx.InputParams = common.InputParams{}
 	ShowVersion(ctx)
 	if !util.IsWindows() {
-		assert.Equal(t, util.GetMessageWithTwoParam(util.MSG_THE_CURRENT_VERSION_TIPS, util.CliName,
-			"0.1\n"), ctx.Write.(*bytes.Buffer).String())
+		assert.Equal(t, util.GetMessageWithTwoParam(util.MSG_THE_CURRENT_VERSION_TIPS, util.CliFullName,
+			util.CliVersion+"\n"), ctx.Write.(*bytes.Buffer).String())
 	}
 	ctx.Write.(*bytes.Buffer).Reset()
 
@@ -83,7 +83,7 @@ func TestVersionOperationHelp(t *testing.T) {
 	ctx.Command.Service = model.VersionOperate
 	ctx.Write = write
 	versionOperationHelp(ctx.Write)
-	copyright := "\nhuaweicloud-cli Version 0.1 Copyright(C) 2020-" + strconv.Itoa(time.Now().Year())
+	copyright := "\n" + util.CliFullName + " (v" + util.CliVersion + ") - Copyright (c) " + strconv.Itoa(time.Now().Year()) + " Huawei Technologies Co., Ltd."
 	expect := "\n\nDescription:\n  " + util.GetMessage(util.MSG_VERSION_USAGE_TIPS) + "\n\nUsage:\n  " +
 		util.CliShortName + " version\n"
 	assert.Contains(t, ctx.Write.(*bytes.Buffer).String(), expect)

@@ -343,7 +343,7 @@ func TestCheckDuplicateParam(t *testing.T) {
 		util.ParamPrefix + config.RegionOldParam + util.EqualSign + "test2"}
 	err = CheckDuplicateParam(inputs)
 	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithThreeParam(util.MSG_RESERVED_PARAM_DUPLICATE_ERROR,
-		config.RegionOldParam, config.ReservedParamLib[config.RegionOldParam], util.CliName)))
+		config.RegionOldParam, config.ReservedParamLib[config.RegionOldParam], util.CliFullName)))
 
 	inputs = []string{`--download-path="C:\Downloads\aa\ ` + util.ParamPrefix + config.CliRegion + util.EqualSign + `"br-iaas-odin1"`,
 		"--X-Access-Token=abcdefghj"}
@@ -367,7 +367,7 @@ func TestHandleDuplicateParamError(t *testing.T) {
 		config.CliRegion, util.GetSupportUrl(util.JsonInputSupport))))
 	err = handleDuplicateParamError(config.RegionOldParam)
 	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithThreeParam(util.MSG_RESERVED_PARAM_DUPLICATE_ERROR,
-		config.RegionOldParam, config.ReservedParamLib[config.RegionOldParam], util.CliName)))
+		config.RegionOldParam, config.ReservedParamLib[config.RegionOldParam], util.CliFullName)))
 	err = handleDuplicateParamError("test")
 	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithOneParam(util.MSG_PARAM_DUPLICATE_ERROR, "test")))
 }

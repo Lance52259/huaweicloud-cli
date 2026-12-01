@@ -54,7 +54,7 @@ func checkHasCliReservedParam(paramMap common.InputParams, paramKey string, para
 		return
 	}
 	if paramValue.ParamPosition != common.ApiPosParam {
-		util.Warnln(util.GetMessageWithFourParam(util.MSG_INPUT_RESERVED_PARAM_PRIORITY_TIPS, cliParamKey, paramKey, cliParamKey, util.CliName))
+		util.Warnln(util.GetMessageWithFourParam(util.MSG_INPUT_RESERVED_PARAM_PRIORITY_TIPS, cliParamKey, paramKey, cliParamKey, util.CliFullName))
 	}
 	// 同时存在新系统参数和旧系统参数时，旧系统参数默认为接口参数
 	paramValue.ParamPosition = common.ApiPosParam

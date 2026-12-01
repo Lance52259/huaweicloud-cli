@@ -228,7 +228,7 @@ func GetReservedParamValueAndWarning(paramMap common.InputParams, param string) 
 			}
 
 			if paramValue.ParamPosition != common.ApiPosParam {
-				util.Warnln(util.GetMessageWithFourParam(util.MSG_INPUT_RESERVED_PARAM_PRIORITY_TIPS, paramWithCli, param, paramWithCli, util.CliName))
+				util.Warnln(util.GetMessageWithFourParam(util.MSG_INPUT_RESERVED_PARAM_PRIORITY_TIPS, paramWithCli, param, paramWithCli, util.CliFullName))
 			}
 			paramValue.ParamPosition = common.ApiPosParam
 			return paramWithCli, cliUserParamValue
@@ -264,7 +264,7 @@ func GetReservedParamAndDeleteRedundant(paramMap common.InputParams, param strin
 		if hasCliParam {
 			if hasParam && paramValue.ParamPosition != common.ApiPosParam {
 				paramValue.ParamPosition = common.ApiPosParam
-				util.Warnln(util.GetMessageWithFourParam(util.MSG_INPUT_RESERVED_PARAM_PRIORITY_TIPS, paramWithCli, param, paramWithCli, util.CliName))
+				util.Warnln(util.GetMessageWithFourParam(util.MSG_INPUT_RESERVED_PARAM_PRIORITY_TIPS, paramWithCli, param, paramWithCli, util.CliFullName))
 				delete(paramMap, param)
 			}
 			return paramWithCli, cliUserParamValue

@@ -118,7 +118,7 @@ func setProfileForCommandByParam() (bool, error) {
 func promptProfilePriority() {
 	if ClientSkipSecureVerify.cliProfileParam != nil && ClientSkipSecureVerify.profileParam != nil &&
 		ClientSkipSecureVerify.profileParam.ParamPosition != common.ApiPosParam {
-		util.Warnln(util.GetMessageWithFourParam(util.MSG_INPUT_RESERVED_PARAM_PRIORITY_TIPS, config.CliProfile, config.ProfileOldParam, config.CliProfile, util.CliName))
+		util.Warnln(util.GetMessageWithFourParam(util.MSG_INPUT_RESERVED_PARAM_PRIORITY_TIPS, config.CliProfile, config.ProfileOldParam, config.CliProfile, util.CliFullName))
 		ClientSkipSecureVerify.profileParam.ParamPosition = common.ApiPosParam
 	}
 }

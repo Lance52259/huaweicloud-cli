@@ -15,7 +15,7 @@ func ShowVersion(ctx *model.Context) {
 	if !versionCmdParamValid(ctx) {
 		return
 	}
-	util.InfoWrite(ctx.Write, util.GetMessageWithTwoParam(util.MSG_THE_CURRENT_VERSION_TIPS, util.CliName, util.CliVersion))
+	util.InfoWrite(ctx.Write, util.GetMessageWithTwoParam(util.MSG_THE_CURRENT_VERSION_TIPS, util.CliFullName, util.CliVersion))
 }
 
 // 校验version命令的参数是否合法

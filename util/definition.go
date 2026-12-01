@@ -4,8 +4,9 @@ package util
 
 import (
 	"container/list"
-	"github.com/sirupsen/logrus"
 	"reflect"
+
+	"github.com/sirupsen/logrus"
 )
 
 // Column 表格一列显示数据的属性
@@ -57,6 +58,9 @@ var (
 	RequestHeaderLang   = RequestHeaderCn
 	CliShortName        = "hcloud"
 	CliName             = "huaweicloud-cli"
+	CliFullNameCn       = "华为云命令行工具"
+	CliFullNameEn       = "Huawei Cloud CLI"
+	CliFullName         = CliFullNameCn // CLI的官方全称，根据语言动态设置，初始值为中文全称
 	CliVersion          = "0.1"
 	CliLogFileSuffix    = ".log"
 	IsMutual            = false // 是否是无交互模式

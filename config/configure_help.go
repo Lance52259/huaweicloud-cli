@@ -6,7 +6,6 @@ import (
 	"fmt"
 	"io"
 	"strconv"
-	"time"
 
 	"hwcloudcli/common"
 	"hwcloudcli/util"
@@ -304,10 +303,9 @@ func GetConfigureCmd() []string {
 
 // ShowCliInfo 打印版权信息
 func ShowCliInfo(write io.Writer) {
-	util.WritePrint(write, "\n%s\n\n", fmt.Sprintf(trademark, util.CliName, util.CliVersion, getCopyright()))
+	util.WritePrint(write, "\n%s\n\n", fmt.Sprintf(trademark, util.CliFullName, util.CliVersion, getCopyright()))
 }
 
 func getCopyright() string {
-	year := time.Now().Year()
-	return fmt.Sprintf("Copyright(C) %d-%d %s", util.OnLineYear, year, stationEndpoint)
+	return fmt.Sprintf("Copyright (c) %d Huawei Technologies Co., Ltd.", util.OnLineYear)
 }
