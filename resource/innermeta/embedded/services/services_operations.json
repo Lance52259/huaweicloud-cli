@@ -559,6 +559,484 @@
       ]
     },
     {
+      "name": "AICS",
+      "product_short": "AICS",
+      "is_global": false,
+      "is_multi_version": false,
+      "versions": [
+        "v2"
+      ],
+      "operations": [
+        {
+          "key": "AcceptScheduledEvent",
+          "name": "AcceptScheduledEvent",
+          "info_version": "v2",
+          "cn_json": "AcceptScheduledEvent.json",
+          "en_json": ""
+        },
+        {
+          "key": "AttachNodeInterface",
+          "name": "AttachNodeInterface",
+          "info_version": "v2",
+          "cn_json": "AttachNodeInterface.json",
+          "en_json": ""
+        },
+        {
+          "key": "AttachNodeVolume",
+          "name": "AttachNodeVolume",
+          "info_version": "v2",
+          "cn_json": "AttachNodeVolume.json",
+          "en_json": ""
+        },
+        {
+          "key": "BatchCreateNodes",
+          "name": "BatchCreateNodes",
+          "info_version": "v2",
+          "cn_json": "BatchCreateNodes.json",
+          "en_json": ""
+        },
+        {
+          "key": "BatchDeleteNodes",
+          "name": "BatchDeleteNodes",
+          "info_version": "v2",
+          "cn_json": "BatchDeleteNodes.json",
+          "en_json": ""
+        },
+        {
+          "key": "BatchRebootNodes",
+          "name": "BatchRebootNodes",
+          "info_version": "v2",
+          "cn_json": "BatchRebootNodes.json",
+          "en_json": ""
+        },
+        {
+          "key": "BatchReimageNodes",
+          "name": "BatchReimageNodes",
+          "info_version": "v2",
+          "cn_json": "BatchReimageNodes.json",
+          "en_json": ""
+        },
+        {
+          "key": "BatchReinstallNodes",
+          "name": "BatchReinstallNodes",
+          "info_version": "v2",
+          "cn_json": "BatchReinstallNodes.json",
+          "en_json": ""
+        },
+        {
+          "key": "BatchStartNodes",
+          "name": "BatchStartNodes",
+          "info_version": "v2",
+          "cn_json": "BatchStartNodes.json",
+          "en_json": ""
+        },
+        {
+          "key": "BatchStopNodes",
+          "name": "BatchStopNodes",
+          "info_version": "v2",
+          "cn_json": "BatchStopNodes.json",
+          "en_json": ""
+        },
+        {
+          "key": "BindNodePublicip",
+          "name": "BindNodePublicip",
+          "info_version": "v2",
+          "cn_json": "BindNodePublicip.json",
+          "en_json": ""
+        },
+        {
+          "key": "CountHypernodesByTag",
+          "name": "CountHypernodesByTag",
+          "info_version": "v2",
+          "cn_json": "CountHypernodesByTag.json",
+          "en_json": ""
+        },
+        {
+          "key": "CountNodesByTag",
+          "name": "CountNodesByTag",
+          "info_version": "v2",
+          "cn_json": "CountNodesByTag.json",
+          "en_json": ""
+        },
+        {
+          "key": "CreateCluster",
+          "name": "CreateCluster",
+          "info_version": "v2",
+          "cn_json": "CreateCluster.json",
+          "en_json": ""
+        },
+        {
+          "key": "CreateHyperGroup",
+          "name": "CreateHyperGroup",
+          "info_version": "v2",
+          "cn_json": "CreateHyperGroup.json",
+          "en_json": ""
+        },
+        {
+          "key": "CreateHypernode",
+          "name": "CreateHypernode",
+          "info_version": "v2",
+          "cn_json": "CreateHypernode.json",
+          "en_json": ""
+        },
+        {
+          "key": "CreateHypernodeTags",
+          "name": "CreateHypernodeTags",
+          "info_version": "v2",
+          "cn_json": "CreateHypernodeTags.json",
+          "en_json": ""
+        },
+        {
+          "key": "CreateNodeTags",
+          "name": "CreateNodeTags",
+          "info_version": "v2",
+          "cn_json": "CreateNodeTags.json",
+          "en_json": ""
+        },
+        {
+          "key": "DeleteCluster",
+          "name": "DeleteCluster",
+          "info_version": "v2",
+          "cn_json": "DeleteCluster.json",
+          "en_json": ""
+        },
+        {
+          "key": "DeleteHyperGroup",
+          "name": "DeleteHyperGroup",
+          "info_version": "v2",
+          "cn_json": "DeleteHyperGroup.json",
+          "en_json": ""
+        },
+        {
+          "key": "DeleteHypernode",
+          "name": "DeleteHypernode",
+          "info_version": "v2",
+          "cn_json": "DeleteHypernode.json",
+          "en_json": ""
+        },
+        {
+          "key": "DeleteHypernodeMetadata",
+          "name": "DeleteHypernodeMetadata",
+          "info_version": "v2",
+          "cn_json": "DeleteHypernodeMetadata.json",
+          "en_json": ""
+        },
+        {
+          "key": "DeleteHypernodeTags",
+          "name": "DeleteHypernodeTags",
+          "info_version": "v2",
+          "cn_json": "DeleteHypernodeTags.json",
+          "en_json": ""
+        },
+        {
+          "key": "DeleteNodeMetadata",
+          "name": "DeleteNodeMetadata",
+          "info_version": "v2",
+          "cn_json": "DeleteNodeMetadata.json",
+          "en_json": ""
+        },
+        {
+          "key": "DeleteNodeTags",
+          "name": "DeleteNodeTags",
+          "info_version": "v2",
+          "cn_json": "DeleteNodeTags.json",
+          "en_json": ""
+        },
+        {
+          "key": "DetachNodeInterface",
+          "name": "DetachNodeInterface",
+          "info_version": "v2",
+          "cn_json": "DetachNodeInterface.json",
+          "en_json": ""
+        },
+        {
+          "key": "DetachNodeVolume",
+          "name": "DetachNodeVolume",
+          "info_version": "v2",
+          "cn_json": "DetachNodeVolume.json",
+          "en_json": ""
+        },
+        {
+          "key": "ListCapacityEvaluation",
+          "name": "ListCapacityEvaluation",
+          "info_version": "v2",
+          "cn_json": "ListCapacityEvaluation.json",
+          "en_json": ""
+        },
+        {
+          "key": "ListClusterCapacityEvaluation",
+          "name": "ListClusterCapacityEvaluation",
+          "info_version": "v2",
+          "cn_json": "ListClusterCapacityEvaluation.json",
+          "en_json": ""
+        },
+        {
+          "key": "ListClusterStatistics",
+          "name": "ListClusterStatistics",
+          "info_version": "v2",
+          "cn_json": "ListClusterStatistics.json",
+          "en_json": ""
+        },
+        {
+          "key": "ListClusters",
+          "name": "ListClusters",
+          "info_version": "v2",
+          "cn_json": "ListClusters.json",
+          "en_json": ""
+        },
+        {
+          "key": "ListFeatureConfigs",
+          "name": "ListFeatureConfigs",
+          "info_version": "v2",
+          "cn_json": "ListFeatureConfigs.json",
+          "en_json": ""
+        },
+        {
+          "key": "ListHyperGroupCapacityEvaluation",
+          "name": "ListHyperGroupCapacityEvaluation",
+          "info_version": "v2",
+          "cn_json": "ListHyperGroupCapacityEvaluation.json",
+          "en_json": ""
+        },
+        {
+          "key": "ListHyperGroups",
+          "name": "ListHyperGroups",
+          "info_version": "v2",
+          "cn_json": "ListHyperGroups.json",
+          "en_json": ""
+        },
+        {
+          "key": "ListHypernodeTags",
+          "name": "ListHypernodeTags",
+          "info_version": "v2",
+          "cn_json": "ListHypernodeTags.json",
+          "en_json": ""
+        },
+        {
+          "key": "ListHypernodeTypes",
+          "name": "ListHypernodeTypes",
+          "info_version": "v2",
+          "cn_json": "ListHypernodeTypes.json",
+          "en_json": ""
+        },
+        {
+          "key": "ListHypernodes",
+          "name": "ListHypernodes",
+          "info_version": "v2",
+          "cn_json": "ListHypernodes.json",
+          "en_json": ""
+        },
+        {
+          "key": "ListHypernodesByTag",
+          "name": "ListHypernodesByTag",
+          "info_version": "v2",
+          "cn_json": "ListHypernodesByTag.json",
+          "en_json": ""
+        },
+        {
+          "key": "ListImageHypernodeTypeFamilies",
+          "name": "ListImageHypernodeTypeFamilies",
+          "info_version": "v2",
+          "cn_json": "ListImageHypernodeTypeFamilies.json",
+          "en_json": ""
+        },
+        {
+          "key": "ListImageNodeTypes",
+          "name": "ListImageNodeTypes",
+          "info_version": "v2",
+          "cn_json": "ListImageNodeTypes.json",
+          "en_json": ""
+        },
+        {
+          "key": "ListImages",
+          "name": "ListImages",
+          "info_version": "v2",
+          "cn_json": "ListImages.json",
+          "en_json": ""
+        },
+        {
+          "key": "ListNodeHealth",
+          "name": "ListNodeHealth",
+          "info_version": "v2",
+          "cn_json": "ListNodeHealth.json",
+          "en_json": ""
+        },
+        {
+          "key": "ListNodeTags",
+          "name": "ListNodeTags",
+          "info_version": "v2",
+          "cn_json": "ListNodeTags.json",
+          "en_json": ""
+        },
+        {
+          "key": "ListNodeTypes",
+          "name": "ListNodeTypes",
+          "info_version": "v2",
+          "cn_json": "ListNodeTypes.json",
+          "en_json": ""
+        },
+        {
+          "key": "ListNodes",
+          "name": "ListNodes",
+          "info_version": "v2",
+          "cn_json": "ListNodes.json",
+          "en_json": ""
+        },
+        {
+          "key": "ListNodesByTag",
+          "name": "ListNodesByTag",
+          "info_version": "v2",
+          "cn_json": "ListNodesByTag.json",
+          "en_json": ""
+        },
+        {
+          "key": "ListOperations",
+          "name": "ListOperations",
+          "info_version": "v2",
+          "cn_json": "ListOperations.json",
+          "en_json": ""
+        },
+        {
+          "key": "ListProjectHypernodeTags",
+          "name": "ListProjectHypernodeTags",
+          "info_version": "v2",
+          "cn_json": "ListProjectHypernodeTags.json",
+          "en_json": ""
+        },
+        {
+          "key": "ListProjectNodeTags",
+          "name": "ListProjectNodeTags",
+          "info_version": "v2",
+          "cn_json": "ListProjectNodeTags.json",
+          "en_json": ""
+        },
+        {
+          "key": "ListScheduledEvents",
+          "name": "ListScheduledEvents",
+          "info_version": "v2",
+          "cn_json": "ListScheduledEvents.json",
+          "en_json": ""
+        },
+        {
+          "key": "ListSoftware",
+          "name": "ListSoftware",
+          "info_version": "v2",
+          "cn_json": "ListSoftware.json",
+          "en_json": ""
+        },
+        {
+          "key": "ShowCluster",
+          "name": "ShowCluster",
+          "info_version": "v2",
+          "cn_json": "ShowCluster.json",
+          "en_json": ""
+        },
+        {
+          "key": "ShowHyperGroup",
+          "name": "ShowHyperGroup",
+          "info_version": "v2",
+          "cn_json": "ShowHyperGroup.json",
+          "en_json": ""
+        },
+        {
+          "key": "ShowHypernode",
+          "name": "ShowHypernode",
+          "info_version": "v2",
+          "cn_json": "ShowHypernode.json",
+          "en_json": ""
+        },
+        {
+          "key": "ShowHypernodeType",
+          "name": "ShowHypernodeType",
+          "info_version": "v2",
+          "cn_json": "ShowHypernodeType.json",
+          "en_json": ""
+        },
+        {
+          "key": "ShowNode",
+          "name": "ShowNode",
+          "info_version": "v2",
+          "cn_json": "ShowNode.json",
+          "en_json": ""
+        },
+        {
+          "key": "ShowNodeHealthSummary",
+          "name": "ShowNodeHealthSummary",
+          "info_version": "v2",
+          "cn_json": "ShowNodeHealthSummary.json",
+          "en_json": ""
+        },
+        {
+          "key": "ShowNodeType",
+          "name": "ShowNodeType",
+          "info_version": "v2",
+          "cn_json": "ShowNodeType.json",
+          "en_json": ""
+        },
+        {
+          "key": "ShowOperation",
+          "name": "ShowOperation",
+          "info_version": "v2",
+          "cn_json": "ShowOperation.json",
+          "en_json": ""
+        },
+        {
+          "key": "UnbindNodePublicip",
+          "name": "UnbindNodePublicip",
+          "info_version": "v2",
+          "cn_json": "UnbindNodePublicip.json",
+          "en_json": ""
+        },
+        {
+          "key": "UpdateCluster",
+          "name": "UpdateCluster",
+          "info_version": "v2",
+          "cn_json": "UpdateCluster.json",
+          "en_json": ""
+        },
+        {
+          "key": "UpdateHypernodeMetadata",
+          "name": "UpdateHypernodeMetadata",
+          "info_version": "v2",
+          "cn_json": "UpdateHypernodeMetadata.json",
+          "en_json": ""
+        },
+        {
+          "key": "UpdateNodeMetadata",
+          "name": "UpdateNodeMetadata",
+          "info_version": "v2",
+          "cn_json": "UpdateNodeMetadata.json",
+          "en_json": ""
+        }
+      ],
+      "endpoints": [
+        {
+          "region_id": "cn-north-9",
+          "endpoints": [
+            "aics.cn-north-9.myhuaweicloud.com"
+          ]
+        },
+        {
+          "region_id": "cn-north-12",
+          "endpoints": [
+            "aics.cn-north-12.myhuaweicloud.com"
+          ]
+        },
+        {
+          "region_id": "cn-east-4",
+          "endpoints": [
+            "aics.cn-east-4.myhuaweicloud.com"
+          ]
+        },
+        {
+          "region_id": "cn-southwest-2",
+          "endpoints": [
+            "aics.cn-southwest-2.myhuaweicloud.com"
+          ]
+        }
+      ]
+    },
+    {
       "name": "AIDataLake",
       "product_short": "AIDataLake",
       "is_global": false,
@@ -8353,13 +8831,6 @@
           "name": "UpdateOpsSynthesisTask",
           "info_version": "v1",
           "cn_json": "UpdateOpsSynthesisTask.json",
-          "en_json": ""
-        },
-        {
-          "key": "UpdateOpsTraceFeedback",
-          "name": "UpdateOpsTraceFeedback",
-          "info_version": "v1",
-          "cn_json": "UpdateOpsTraceFeedback.json",
           "en_json": ""
         }
       ],
@@ -140473,6 +140944,13 @@
           "en_json": "BatchDeleteApps_en.json"
         },
         {
+          "key": "BatchDeleteAssistAuthConfigs",
+          "name": "BatchDeleteAssistAuthConfigs",
+          "info_version": "v2",
+          "cn_json": "BatchDeleteAssistAuthConfigs.json",
+          "en_json": "BatchDeleteAssistAuthConfigs_en.json"
+        },
+        {
           "key": "BatchDeleteDesktopNamePolicy",
           "name": "BatchDeleteDesktopNamePolicy",
           "info_version": "v2",
@@ -140627,6 +141105,13 @@
           "en_json": "BatchModifyQosVolumes_en.json"
         },
         {
+          "key": "BatchMoveDesktops",
+          "name": "BatchMoveDesktops",
+          "info_version": "v2",
+          "cn_json": "BatchMoveDesktops.json",
+          "en_json": "BatchMoveDesktops_en.json"
+        },
+        {
           "key": "BatchRebuildDesktopsSystemDisk",
           "name": "BatchRebuildDesktopsSystemDisk",
           "info_version": "v2",
@@ -140646,6 +141131,13 @@
           "info_version": "v2",
           "cn_json": "BatchRunDesktops.json",
           "en_json": "BatchRunDesktops_en.json"
+        },
+        {
+          "key": "BatchStopDesktopProcesses",
+          "name": "BatchStopDesktopProcesses",
+          "info_version": "v2",
+          "cn_json": "BatchStopDesktopProcesses.json",
+          "en_json": "BatchStopDesktopProcesses_en.json"
         },
         {
           "key": "BatchUpdateAppAuthorizations",
@@ -140739,6 +141231,13 @@
           "en_json": "CheckEnterpriseId_en.json"
         },
         {
+          "key": "CheckStatus",
+          "name": "CheckStatus",
+          "info_version": "v2",
+          "cn_json": "CheckStatus.json",
+          "en_json": "CheckStatus_en.json"
+        },
+        {
           "key": "CheckSysprepInfo",
           "name": "CheckSysprepInfo",
           "info_version": "v2",
@@ -140751,6 +141250,13 @@
           "info_version": "v2",
           "cn_json": "CloseDomainNew.json",
           "en_json": "CloseDomainNew_en.json"
+        },
+        {
+          "key": "CountImagesByAgentVersionAndOsType",
+          "name": "CountImagesByAgentVersionAndOsType",
+          "info_version": "v2",
+          "cn_json": "CountImagesByAgentVersionAndOsType.json",
+          "en_json": "CountImagesByAgentVersionAndOsType_en.json"
         },
         {
           "key": "CreateAccessPolicy",
@@ -140779,6 +141285,13 @@
           "info_version": "v2",
           "cn_json": "CreateAppRule.json",
           "en_json": "CreateAppRule_en.json"
+        },
+        {
+          "key": "CreateAssistAuthMethodConfig",
+          "name": "CreateAssistAuthMethodConfig",
+          "info_version": "v2",
+          "cn_json": "CreateAssistAuthMethodConfig.json",
+          "en_json": "CreateAssistAuthMethodConfig_en.json"
         },
         {
           "key": "CreateBucketCredential",
@@ -141187,6 +141700,13 @@
           "en_json": "DeleteTerminalsBindingDesktops_en.json"
         },
         {
+          "key": "DeleteUpgradeRecordDetails",
+          "name": "DeleteUpgradeRecordDetails",
+          "info_version": "v2",
+          "cn_json": "DeleteUpgradeRecordDetails.json",
+          "en_json": "DeleteUpgradeRecordDetails_en.json"
+        },
+        {
           "key": "DeleteUpgradeTask",
           "name": "DeleteUpgradeTask",
           "info_version": "v2",
@@ -141390,11 +141910,11 @@
           "en_json": "ExportCertPemFile_en.json"
         },
         {
-          "key": "ExportDesktopListNew",
-          "name": "ExportDesktopListNew",
+          "key": "ExportClientVersionUsers",
+          "name": "ExportClientVersionUsers",
           "info_version": "v2",
-          "cn_json": "ExportDesktopListNew.json",
-          "en_json": "ExportDesktopListNew_en.json"
+          "cn_json": "ExportClientVersionUsers.json",
+          "en_json": "ExportClientVersionUsers_en.json"
         },
         {
           "key": "ExportDesktopUsageMetricNew",
@@ -141416,6 +141936,13 @@
           "info_version": "v2",
           "cn_json": "ExportHostsDetail.json",
           "en_json": "ExportHostsDetail_en.json"
+        },
+        {
+          "key": "ExportImages",
+          "name": "ExportImages",
+          "info_version": "v2",
+          "cn_json": "ExportImages.json",
+          "en_json": "ExportImages_en.json"
         },
         {
           "key": "ExportIpTemplate",
@@ -141670,6 +142197,13 @@
           "en_json": "ListApps_en.json"
         },
         {
+          "key": "ListAssistAuthConfigs",
+          "name": "ListAssistAuthConfigs",
+          "info_version": "v2",
+          "cn_json": "ListAssistAuthConfigs.json",
+          "en_json": "ListAssistAuthConfigs_en.json"
+        },
+        {
           "key": "ListAvailabilityZones",
           "name": "ListAvailabilityZones",
           "info_version": "v2",
@@ -141689,6 +142223,20 @@
           "info_version": "v2",
           "cn_json": "ListCerts.json",
           "en_json": "ListCerts_en.json"
+        },
+        {
+          "key": "ListClientVersionStatistics",
+          "name": "ListClientVersionStatistics",
+          "info_version": "v2",
+          "cn_json": "ListClientVersionStatistics.json",
+          "en_json": "ListClientVersionStatistics_en.json"
+        },
+        {
+          "key": "ListClientVersionUsers",
+          "name": "ListClientVersionUsers",
+          "info_version": "v2",
+          "cn_json": "ListClientVersionUsers.json",
+          "en_json": "ListClientVersionUsers_en.json"
         },
         {
           "key": "ListCommonSkillPackages",
@@ -141766,6 +142314,13 @@
           "info_version": "v2",
           "cn_json": "ListDesktopPoolsByUsers.json",
           "en_json": "ListDesktopPoolsByUsers_en.json"
+        },
+        {
+          "key": "ListDesktopProcesses",
+          "name": "ListDesktopProcesses",
+          "info_version": "v2",
+          "cn_json": "ListDesktopProcesses.json",
+          "en_json": "ListDesktopProcesses_en.json"
         },
         {
           "key": "ListDesktopSnapshot",
@@ -142265,6 +142820,20 @@
           "en_json": "ListSiteConfigs_en.json"
         },
         {
+          "key": "ListSkillInstallationEvents",
+          "name": "ListSkillInstallationEvents",
+          "info_version": "v2",
+          "cn_json": "ListSkillInstallationEvents.json",
+          "en_json": "ListSkillInstallationEvents_en.json"
+        },
+        {
+          "key": "ListSkillInstallations",
+          "name": "ListSkillInstallations",
+          "info_version": "v2",
+          "cn_json": "ListSkillInstallations.json",
+          "en_json": "ListSkillInstallations_en.json"
+        },
+        {
           "key": "ListSkillPackages",
           "name": "ListSkillPackages",
           "info_version": "v2",
@@ -142536,6 +143105,13 @@
           "info_version": "v2",
           "cn_json": "RetryScriptExecution.json",
           "en_json": "RetryScriptExecution_en.json"
+        },
+        {
+          "key": "RetryUpgradeRecordDetail",
+          "name": "RetryUpgradeRecordDetail",
+          "info_version": "v2",
+          "cn_json": "RetryUpgradeRecordDetail.json",
+          "en_json": "RetryUpgradeRecordDetail_en.json"
         },
         {
           "key": "RunActionsOnGroup",
@@ -142846,6 +143422,13 @@
           "en_json": "ShowSkillPackage_en.json"
         },
         {
+          "key": "ShowSpeedLimitQuotas",
+          "name": "ShowSpeedLimitQuotas",
+          "info_version": "v2",
+          "cn_json": "ShowSpeedLimitQuotas.json",
+          "en_json": "ShowSpeedLimitQuotas_en.json"
+        },
+        {
           "key": "ShowSubnetBandwidthControlList",
           "name": "ShowSubnetBandwidthControlList",
           "info_version": "v2",
@@ -142998,6 +143581,13 @@
           "info_version": "v2",
           "cn_json": "UpdateAuthMethodConfig.json",
           "en_json": "UpdateAuthMethodConfig_en.json"
+        },
+        {
+          "key": "UpdateCustomVersionConfig",
+          "name": "UpdateCustomVersionConfig",
+          "info_version": "v2",
+          "cn_json": "UpdateCustomVersionConfig.json",
+          "en_json": "UpdateCustomVersionConfig_en.json"
         },
         {
           "key": "UpdateDcVnc",
@@ -143173,6 +143763,13 @@
           "info_version": "v2",
           "cn_json": "UpdateSkillPackage.json",
           "en_json": "UpdateSkillPackage_en.json"
+        },
+        {
+          "key": "UpdateSpeedLimitQuotas",
+          "name": "UpdateSpeedLimitQuotas",
+          "info_version": "v2",
+          "cn_json": "UpdateSpeedLimitQuotas.json",
+          "en_json": "UpdateSpeedLimitQuotas_en.json"
         },
         {
           "key": "UpdateStrategyApplyObjects",
@@ -143597,6 +144194,13 @@
           "en_json": "BatchStopServer_en.json"
         },
         {
+          "key": "BatchUpdateSid",
+          "name": "BatchUpdateSid",
+          "info_version": "v1",
+          "cn_json": "BatchUpdateSid.json",
+          "en_json": "BatchUpdateSid_en.json"
+        },
+        {
           "key": "BatchUpdateTsvi",
           "name": "BatchUpdateTsvi",
           "info_version": "v1",
@@ -143658,6 +144262,13 @@
           "info_version": "v1",
           "cn_json": "CountImageSubJobs.json",
           "en_json": "CountImageSubJobs_en.json"
+        },
+        {
+          "key": "CountServerByHdaVersion",
+          "name": "CountServerByHdaVersion",
+          "info_version": "v1",
+          "cn_json": "CountServerByHdaVersion.json",
+          "en_json": "CountServerByHdaVersion_en.json"
         },
         {
           "key": "CountSubJobs",
@@ -143910,6 +144521,13 @@
           "info_version": "v1",
           "cn_json": "ExportAppConnection.json",
           "en_json": "ExportAppConnection_en.json"
+        },
+        {
+          "key": "ExportServerHdaDetails",
+          "name": "ExportServerHdaDetails",
+          "info_version": "v1",
+          "cn_json": "ExportServerHdaDetails.json",
+          "en_json": "ExportServerHdaDetails_en.json"
         },
         {
           "key": "ExportSessions",
