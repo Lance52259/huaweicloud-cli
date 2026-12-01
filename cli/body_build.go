@@ -4,11 +4,13 @@ package cli
 
 import (
 	"encoding/json"
+	"fmt"
+	"strconv"
+	"strings"
+
 	"hwcloudcli/common"
 	"hwcloudcli/model"
 	"hwcloudcli/util"
-	"strconv"
-	"strings"
 )
 
 // 使用原始的body体，通过cli层级关系填充json，然后删除空白的参数
@@ -138,7 +140,10 @@ func assignReqBodyValue(p *common.InputParam) (interface{}, error) {
 
 func parseObjectParamValue(paramValue *common.InputParam) interface{} {
 	var paramMap interface{}
-	if json.Unmarshal([]byte(paramValue.Value), &paramMap) != nil {
+	if err := json.Unmarshal([]byte(paramValue.Value), &paramMap); err != nil {
+		// JSON解析失败时回退为字符串模式；仅记录长度信息，避免泄露敏感数据（如Token、密码等），同时提供足够的调试信息
+		util.CLIDebug(fmt.Sprintf("Failed to parse value as JSON (length: %d), using as string, error: %v",
+			len(paramValue.Value), err))
 		// 如果不是json字符串，转换失败，直接作为字符串赋给对应paramKey
 		return bodyValueForDryRun(paramValue.Value, paramValue.IsEncrypt)
 	}

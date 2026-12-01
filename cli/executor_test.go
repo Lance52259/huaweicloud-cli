@@ -462,3 +462,32 @@ func TestBuildCommand(t *testing.T) {
 	assert.Equal(t, "ecs", command.Service)
 	assert.Equal(t, "test", command.Operation)
 }
+
+// failingCloseReader wraps an io.Reader and returns a fixed error on Close
+type failingCloseReader struct {
+	io.Reader
+	closeErr error
+}
+
+func (f *failingCloseReader) Close() error { return f.closeErr }
+
+func TestGetResponseBodyStr_CloseError(t *testing.T) {
+	body := &failingCloseReader{
+		Reader:   bytes.NewReader([]byte(`{"test":"data"}`)),
+		closeErr: fmt.Errorf("mock close error"),
+	}
+
+	rsp := &http.Response{
+		StatusCode: 200,
+		Body:       body,
+	}
+
+	result, err := getResponseBodyStr(rsp)
+
+	// Verify read succeeded despite close error
+	assert.NoError(t, err)
+	assert.Equal(t, `{"test":"data"}`, result)
+
+	// Verify body was replaced with NopCloser
+	assert.NotNil(t, rsp.Body)
+}

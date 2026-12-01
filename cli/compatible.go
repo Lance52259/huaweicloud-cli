@@ -3,11 +3,13 @@
 package cli
 
 import (
-	"hwcloudcli/common"
-	"hwcloudcli/util"
+	"fmt"
 	"os"
 	"path/filepath"
 	"strings"
+
+	"hwcloudcli/common"
+	"hwcloudcli/util"
 )
 
 func Compatible() {
@@ -26,7 +28,11 @@ func Compatible() {
 		nameList := strings.Split(fi.Name(), util.Separator)
 		if len(nameList) == 3 {
 			newLogName := util.CliShortName + util.Separator + nameList[2] + util.CliLogFileSuffix
-			_ = util.RenamePath(filepath.Join(common.GetLogPath(), fi.Name()), filepath.Join(common.GetLogPath(), newLogName))
+			oldPath := filepath.Join(common.GetLogPath(), fi.Name())
+			newPath := filepath.Join(common.GetLogPath(), newLogName)
+			if err := util.RenamePath(oldPath, newPath); err != nil {
+				util.CLIDebug(fmt.Sprintf("Failed to rename log file %s -> %s: %v", oldPath, newPath, err))
+			}
 		}
 	}
 }

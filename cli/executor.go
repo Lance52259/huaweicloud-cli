@@ -190,11 +190,16 @@ func getResponseBodyStr(rsp *http.Response) (string, error) {
 		return util.NullString, util.OpenApiTagError(util.GetMessageWithOneParam(util.MSG_READ_RESPONSE_FAILED,
 			util.GetMessage(util.MSG_RESPONSE_EMPTY_ERROR)))
 	}
-	bodyByte, err := io.ReadAll(rsp.Body)
+	originalBody := rsp.Body
+	defer func() {
+		if err := originalBody.Close(); err != nil {
+			util.CLIDebug("Failed to close response body: " + err.Error())
+		}
+	}()
+	bodyByte, err := io.ReadAll(originalBody)
 	if err != nil {
 		return util.NullString, util.CliTagError(util.GetMessageWithOneParam(util.MSG_READ_RESPONSE_FAILED, err.Error()))
 	}
-	defer rsp.Body.Close()
 	// 把response的body内容重新写入，供后续读取
 	rsp.Body = io.NopCloser(bytes.NewBuffer(bodyByte))
 	return string(bodyByte), nil

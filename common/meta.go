@@ -31,7 +31,9 @@ func setDefaultPath() error {
 	}
 	RootPath = filepath.Join(homePath, util.Separator+util.CliShortName)
 	LogPath = filepath.Join(RootPath, logPathName)
-	_ = util.MakeDirIfNotExist(RootPath, LogPath)
+	if err := util.MakeDirIfNotExist(RootPath, LogPath); err != nil {
+		util.CLIDebug("Failed to create log directory: " + err.Error())
+	}
 	ConfigPath = filepath.Join(RootPath, configFile)
 	MetadataPath = filepath.Join(RootPath, MetaOrigin)
 	return nil

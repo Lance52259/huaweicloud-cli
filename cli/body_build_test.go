@@ -3,13 +3,14 @@ package cli
 
 import (
 	"fmt"
-	"hwcloudcli/common"
-	"hwcloudcli/model"
-	"hwcloudcli/util"
 	"strings"
 	"testing"
 
 	"github.com/stretchr/testify/assert"
+
+	"hwcloudcli/common"
+	"hwcloudcli/model"
+	"hwcloudcli/util"
 )
 
 func TestBuildBodyInner_Map_BaseType(t *testing.T) {
@@ -553,4 +554,43 @@ func TestBodyValueForDryRun(t *testing.T) {
 	util.DryRunMode = true
 	assert.Equal(t, util.AnonymousString, bodyValueForDryRun(map[string]interface{}{}, true))
 	util.DryRunMode = false
+}
+
+func TestParseObjectParamValue_JSONParseFailure(t *testing.T) {
+	apiParam := common.InnerParam{Name: []string{"rr", util.ParamArray, util.ParamObject}, ParamType: string(model.ObjectType)}
+
+	tests := []struct {
+		name       string
+		inputValue string
+	}{
+		{
+			name:       "invalid JSON short value",
+			inputValue: "not-json",
+		},
+		{
+			name:       "invalid JSON long value",
+			inputValue: strings.Repeat("a", 150),
+		},
+		{
+			name:       "invalid JSON with special characters",
+			inputValue: `{key:"value\nwith\ttabs}`,
+		},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			param := &common.InputParam{
+				Value:           tt.inputValue,
+				IsEncrypt:       false,
+				HasParsed:       true,
+				MatchedApiType:  common.TotalMatched,
+				MatchedApiParam: apiParam,
+			}
+
+			result := parseObjectParamValue(param)
+
+			// Verify returns the original string value on parse failure
+			assert.Equal(t, tt.inputValue, result)
+		})
+	}
 }
