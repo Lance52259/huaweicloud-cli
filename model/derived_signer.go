@@ -8,15 +8,17 @@ import (
 	"crypto/sha256"
 	"encoding/hex"
 	"fmt"
-	"golang.org/x/crypto/hkdf"
-	"hwcloudcli/common"
-	"hwcloudcli/config"
-	"hwcloudcli/util"
 	"io"
 	"net/http"
 	"sort"
 	"strings"
 	"time"
+
+	"golang.org/x/crypto/hkdf"
+
+	"hwcloudcli/common"
+	"hwcloudcli/config"
+	"hwcloudcli/util"
 )
 
 type derivedAKSKAuth struct {
@@ -144,11 +146,22 @@ func RequestPayload(req *http.Request) ([]byte, error) {
 	if err != nil {
 		return []byte(""), err
 	}
-	defer req.Body.Close()
-
-	// 把request的body内容重新写入，供后续读取
-	req.Body = io.NopCloser(bytes.NewBuffer(bodyBytes))
-	return bodyBytes, err
+	// body 已读取完成，关闭失败通常意味着底层请求体流异常；继续签名并发送可能得到
+	// 不一致的请求结果，因此这里显式关闭并返回错误。
+	if closeErr := req.Body.Close(); closeErr != nil {
+		return nil, util.CliTagError(util.GetMessageWithOneParam(util.MSG_CLOSE_REQUEST_BODY_FAILED, closeErr.Error()))
+	}
+	// 空 body 必须设为 http.NoBody 并显式设置 ContentLength=0，
+	// 否则 Go 会因 req.Body != nil 且 ContentLength=0 改用 Transfer-Encoding: chunked，
+	// 导致部分服务端等待 body 结束而超时；非空 body 重新包装并显式设置 ContentLength。
+	if len(bodyBytes) == 0 {
+		req.Body = http.NoBody
+		req.ContentLength = 0
+	} else {
+		req.Body = io.NopCloser(bytes.NewBuffer(bodyBytes))
+		req.ContentLength = int64(len(bodyBytes))
+	}
+	return bodyBytes, nil
 }
 
 // request标准信息hash转换编码

@@ -6,6 +6,7 @@ import (
 	"bytes"
 	"fmt"
 	"io"
+	"math"
 	"sort"
 	"strconv"
 	"strings"
@@ -67,7 +68,7 @@ func displayAvailableServices(ctx *model.Context) {
 	}
 	services := removeDupService(serviceDefinitionList)
 	sort.Strings(services)
-	if err = sliceColumnPrint(services); err != nil {
+	if err = sliceColumnPrint(ctx.Write, services); err != nil {
 		for _, serviceStr := range services {
 			util.WritePrint(ctx.Write, "%s%s\n", util.SpaceStr, serviceStr)
 		}
@@ -153,24 +154,8 @@ func getUsage(param common.InnerParam, serviceCategory, symbol string) string {
 	return paramUsage
 }
 
-// 给参数的描述信息添加附加信息:以 [ax|bx|cx] 格式列举参数的枚举取值;当参数名称中有数组占位符或自定义参数的占位符时,提示参数的输入格式
+// 给参数的描述信息添加附加信息:当参数名称中有数组占位符或自定义参数的占位符时,提示参数的输入格式。
 func additionalInfoForUsage(param common.InnerParam) string {
-	message := util.NullString
-	name := param.GetParamName()
-	if len(param.EnumValue) > 0 {
-		message += util.LeftBracket
-		for index, enum := range param.EnumValue {
-			enum, err := util.InterfaceToString(name, enum)
-			if err != nil {
-				continue
-			}
-			message += enum
-			if index < len(param.EnumValue)-1 {
-				message += util.VerticalLine
-			}
-		}
-		message += util.RightBracket
-	}
 	if util.IsElemInSlice(util.ParamObject, param.Name) || util.IsElemInSlice(util.ParamArray, param.Name) {
 		formatStr := util.NullString
 		objectIndex := 1
@@ -187,14 +172,132 @@ func additionalInfoForUsage(param common.InnerParam) string {
 				formatStr += util.Separator
 			}
 		}
-		if message != util.NullString {
-			return message + util.OneSpaceStr + util.GetMessageWithOneParam(util.MSG_PARAM_OBJECT_FORMAT_TIPS, formatStr)
-		}
 		return util.GetMessageWithOneParam(util.MSG_PARAM_OBJECT_FORMAT_TIPS, formatStr)
 	}
-	return message
+	return util.NullString
 }
 
+// 获取参数的约束信息:按 ParamType 分发输出对应约束,与 model/check.go 的类型校验一致, 保证按输出约束取值必过本地校验。
+//   - string/file: MinLength/MaxLength/Pattern/EnumValue(check 在 IsStringValueValid 校验长度/枚举);
+//   - integer/number/float: Minimum/Maximum/EnumValue(check 在 IsIntegerValueValid/IsFloatValueValid 校验范围/枚举),
+//     转换工具按类型填充未定义哨兵: integer 为 int32/int64 极值, number/float 为 ±math.MaxFloat64;
+//   - array: MinItems/MaxItems(check 不校验,属元数据定义的合规约束);
+//   - 其他类型(boolean/object 等): 无附加约束。
+//
+// 枚举由本函数以 EnumValue:[a|b|c] 形式统一输出。无约束时返回空串;
+// 有约束时返回以"取值约束:"/"Value constraints:"开头的字符串,标签随语言切换。
+func getConstraints(param common.InnerParam) string {
+	var subMessages []string
+	switch param.ParamType {
+	case string(model.StringType), string(model.FileType):
+		subMessages = addStringConstraints(param)
+	case string(model.IntegerType), string(model.NumberType), string(model.FloatType):
+		subMessages = addNumericConstraints(param)
+	default:
+		if strings.HasPrefix(param.ParamType, string(model.ArrayType)) {
+			subMessages = addItemsConstraints(param)
+			rowType := model.GetRowParamType(param.ParamType)
+			switch rowType {
+			case string(model.StringType), string(model.FileType):
+				subMessages = append(subMessages, addStringConstraints(param)...)
+			case string(model.IntegerType), string(model.NumberType), string(model.FloatType):
+				subMessages = append(subMessages, addNumericConstraints(param)...)
+			}
+		}
+	}
+	if len(subMessages) == 0 {
+		return util.NullString
+	}
+	return util.OneSpaceStr + util.GetMessage(util.MSG_CONSTRAINT_PREFIX) + util.OneSpaceStr +
+		strings.Join(subMessages, util.OneSpaceStr)
+}
+
+// appendConstraint 将非空的 "key:value" 约束追加到约束列表。
+func appendConstraint(subMessages []string, key, val string) []string {
+	if val == "" {
+		return subMessages
+	}
+	return append(subMessages, fmt.Sprintf("%s:%s", key, val))
+}
+
+// addItemsConstraints 返回 array 类型的元素个数约束(MinItems/MaxItems)。
+func addItemsConstraints(param common.InnerParam) []string {
+	var subMessages []string
+	if param.MinItems != 0 {
+		subMessages = appendConstraint(subMessages, util.GetMessage(util.MSG_CONSTRAINT_MIN_ITEMS), strconv.FormatFloat(param.MinItems, 'f', -1, 64))
+	}
+	if param.MaxItems != 0 {
+		subMessages = appendConstraint(subMessages, util.GetMessage(util.MSG_CONSTRAINT_MAX_ITEMS), strconv.FormatFloat(param.MaxItems, 'f', -1, 64))
+	}
+	return subMessages
+}
+
+// addStringConstraints 返回 string/file 类型的约束(MinLength/MaxLength/Pattern/EnumValue)。
+func addStringConstraints(param common.InnerParam) []string {
+	var subMessages []string
+	if len(param.EnumValue) == 0 {
+		if param.MinLength != 0 {
+			subMessages = appendConstraint(subMessages, util.GetMessage(util.MSG_CONSTRAINT_MIN_LENGTH), strconv.FormatFloat(param.MinLength, 'f', -1, 64))
+		}
+		if param.MaxLength != 0 {
+			subMessages = appendConstraint(subMessages, util.GetMessage(util.MSG_CONSTRAINT_MAX_LENGTH), strconv.FormatFloat(param.MaxLength, 'f', -1, 64))
+		}
+		if param.Pattern != util.NullString {
+			subMessages = appendConstraint(subMessages, util.GetMessage(util.MSG_CONSTRAINT_PATTERN), param.Pattern)
+		}
+	}
+	if enum := formatEnum(param); enum != util.NullString {
+		subMessages = append(subMessages, enum)
+	}
+	return subMessages
+}
+
+// addNumericConstraints 返回 integer/number/float 类型的约束(Minimum/Maximum/EnumValue)。
+func addNumericConstraints(param common.InnerParam) []string {
+	var subMessages []string
+	if len(param.EnumValue) == 0 {
+		if !isUnsetNumericMinimum(param.Minimum) {
+			subMessages = appendConstraint(subMessages, util.GetMessage(util.MSG_CONSTRAINT_MINIMUM), strconv.FormatFloat(param.Minimum, 'f', -1, 64))
+		}
+		if !isUnsetNumericMaximum(param.Maximum) {
+			subMessages = appendConstraint(subMessages, util.GetMessage(util.MSG_CONSTRAINT_MAXIMUM), strconv.FormatFloat(param.Maximum, 'f', -1, 64))
+		}
+	}
+	if enum := formatEnum(param); enum != util.NullString {
+		subMessages = append(subMessages, enum)
+	}
+	return subMessages
+}
+
+// isUnsetNumericMinimum 判断下限是否为转换工具填充的未定义哨兵:
+// integer 使用 int32/int64 最小值, number/float 使用 -math.MaxFloat64。
+func isUnsetNumericMinimum(value float64) bool {
+	return value == float64(math.MinInt32) || value == float64(math.MinInt64) || value == -math.MaxFloat64
+}
+
+// isUnsetNumericMaximum 判断上限是否为转换工具填充的未定义哨兵:
+// integer 使用 int32/int64 最大值, number/float 使用 math.MaxFloat64。
+func isUnsetNumericMaximum(value float64) bool {
+	return value == float64(math.MaxInt32) || value == float64(math.MaxInt64) || value == math.MaxFloat64
+}
+
+// formatEnum 将枚举值格式化为 "EnumValue:[a|b|c]",无枚举时返回空串。
+func formatEnum(param common.InnerParam) string {
+	if len(param.EnumValue) == 0 {
+		return util.NullString
+	}
+	name := param.GetParamName()
+	var enums []string
+	for _, enum := range param.EnumValue {
+		if enumStr, err := util.InterfaceToString(name, enum); err == nil {
+			enums = append(enums, enumStr)
+		}
+	}
+	if len(enums) == 0 {
+		return util.NullString
+	}
+	return fmt.Sprintf("%s:[%s]", util.GetMessage(util.MSG_CONSTRAINT_ENUM_VALUE), strings.Join(enums, util.VerticalLine))
+}
 func getRequired(param common.InnerParam) string {
 	if param.Required {
 		return "required"
@@ -225,7 +328,7 @@ func AssociationService(write io.Writer, cmd *model.Command, operations *model.O
 	if len(serviceParamSlice) > 0 {
 		fmt.Printf("%s\n\n", util.GetMessage(util.MSG_ASSOCIATION_OPERATIONS_TIPS))
 		sort.Strings(serviceParamSlice)
-		err := sliceColumnPrint(serviceParamSlice)
+		err := sliceColumnPrint(write, serviceParamSlice)
 		if err != nil {
 			for _, serviceParam := range serviceParamSlice {
 				util.NoteWrite(write, util.SpaceStr+serviceParam)

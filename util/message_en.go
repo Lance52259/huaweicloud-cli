@@ -369,6 +369,7 @@ func otherDictEN() {
 	dictEN[MSG_COMMON_OPTIONS_TIPS] = "Common options:"
 	dictEN[MSG_SYSTEM_COMMAND_TIPS] = "System commands:"
 	dictEN[MSG_AVAILABLE_SERVICES_TIPS] = "Available services:"
+	dictEN[MSG_AVAILABLE_REGIONS_TIPS] = "Available Regions:"
 	dictEN[MSG_PARAMETER_POSITION_CONFIRM_TIPS] = "The target API contains a parameter with the same name as the %s system parameter %s (unknown location %s). Confirm whether this parameter is a %s system parameter (a), a target API parameter (b), or both (c):"
 	dictEN[MSG_PARAMETER_POSITION_WITH_CUSTOMIZE_CONFIRM_TIPS] = "You can define a parameter for the target API using the same name as the %s system parameter %s (unknown location %s). Confirm whether this parameter is a %s system parameter (a), a target API parameter (b), or both (c):"
 	dictEN[MSG_AVOID_INTERACTION_CHANGE_PARAM_TIPS] = "To avoid interaction, use `%s` to replace `%s` in the current command."
@@ -503,4 +504,21 @@ func skeletonDictEN() {
 	dictEN[MSG_JSON_SKELETON_PARAM_LEVEL_ERROR] = "An exception occurred when parsing the %s parameter's % level. Clear the cache and try again."
 	dictEN[MSG_JSON_SKELETON_IN_FILE_TIPS] = "---------------------------------Delete this line and the following parameter description after completing the skeleton---------------------------------"
 	dictEN[MSG_JSON_SKELETON_SAVE_CANCELED_TIPS] = "Generate skeleton in JSON format canceled."
+}
+
+func requestDictEN() {
+	dictEN[MSG_GET_SERVICE_ENDPOINTS_FAILED] = "Failed to get service endpoints: %s"
+	dictEN[MSG_CLOSE_REQUEST_BODY_FAILED] = "Failed to close request body: %s"
+}
+
+func constraintDictEN() {
+	dictEN[MSG_CONSTRAINT_PREFIX] = "Value constraints:"
+	dictEN[MSG_CONSTRAINT_MIN_ITEMS] = "MinItems"
+	dictEN[MSG_CONSTRAINT_MAX_ITEMS] = "MaxItems"
+	dictEN[MSG_CONSTRAINT_MIN_LENGTH] = "MinLength"
+	dictEN[MSG_CONSTRAINT_MAX_LENGTH] = "MaxLength"
+	dictEN[MSG_CONSTRAINT_PATTERN] = "Pattern"
+	dictEN[MSG_CONSTRAINT_MINIMUM] = "Minimum"
+	dictEN[MSG_CONSTRAINT_MAXIMUM] = "Maximum"
+	dictEN[MSG_CONSTRAINT_ENUM_VALUE] = "EnumValue"
 }

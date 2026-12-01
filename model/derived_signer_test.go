@@ -3,13 +3,16 @@ package model
 
 import (
 	"bytes"
-	"github.com/stretchr/testify/assert"
-	"hwcloudcli/util"
+	"errors"
 	"io"
 	"net/http"
 	"net/url"
 	"testing"
 	"time"
+
+	"github.com/stretchr/testify/assert"
+
+	"hwcloudcli/util"
 )
 
 func TestSignDerivedAKSK(t *testing.T) {
@@ -82,13 +85,28 @@ func TestCanonicalBody(t *testing.T) {
 	canonicalBodyStr, err := canonicalBody(request)
 	assert.Nil(t, err)
 	assert.Contains(t, canonicalBodyStr, "e3b0c4")
-	assert.Equal(t, io.NopCloser(bytes.NewBuffer([]byte{})), request.Body)
+	assert.Equal(t, http.NoBody, request.Body)
+	assert.Equal(t, int64(0), request.ContentLength)
 
 	request.Body = io.NopCloser(bytes.NewBuffer([]byte("test")))
 	canonicalBodyStr, err = canonicalBody(request)
 	assert.Nil(t, err)
 	assert.Contains(t, canonicalBodyStr, "9f86d0")
 	assert.Equal(t, io.NopCloser(bytes.NewBuffer([]byte("test"))), request.Body)
+	assert.Equal(t, int64(4), request.ContentLength)
+}
+
+type closeErrorBody struct{}
+
+func (closeErrorBody) Read([]byte) (int, error) { return 0, io.EOF }
+
+func (closeErrorBody) Close() error { return errors.New("close error") }
+
+func TestCanonicalBodyCloseError(t *testing.T) {
+	request := &http.Request{Body: closeErrorBody{}}
+	_, err := canonicalBody(request)
+	assert.NotNil(t, err)
+	assert.Contains(t, err.Error(), util.GetMessageWithOneParam(util.MSG_CLOSE_REQUEST_BODY_FAILED, "close error"))
 }
 
 func TestStringToSignDerived(t *testing.T) {

@@ -370,6 +370,7 @@ func otherDictCN() {
 	dictCN[MSG_COMMON_OPTIONS_TIPS] = "常用参数选项:"
 	dictCN[MSG_SYSTEM_COMMAND_TIPS] = "系统命令:"
 	dictCN[MSG_AVAILABLE_SERVICES_TIPS] = "可用服务:"
+	dictCN[MSG_AVAILABLE_REGIONS_TIPS] = "可用区域:"
 	dictCN[MSG_PARAMETER_POSITION_CONFIRM_TIPS] = "目标API中存在与%s系统参数%s同名的参数,无法识别%s的位置.请确认该参数为:%s系统参数(a);目标API参数(b);兼为两者(c): "
 	dictCN[MSG_PARAMETER_POSITION_WITH_CUSTOMIZE_CONFIRM_TIPS] = "目标API中可自定义与%s系统参数%s同名的参数,无法识别%s的位置.请确认该参数为:%s系统参数(a);目标API参数(b);兼为两者(c): "
 	dictCN[MSG_AVOID_INTERACTION_CHANGE_PARAM_TIPS] = "为避免交互,可使用`%s`代替当前命令中的`%s`"
@@ -504,4 +505,21 @@ func skeletonDictCN() {
 	dictCN[MSG_JSON_SKELETON_PARAM_LEVEL_ERROR] = "解析%s参数的%s层级时异常,请清除缓存文件后重试"
 	dictCN[MSG_JSON_SKELETON_IN_FILE_TIPS] = "--------------------------------- 骨架填写完成后,请删除此行及下列参数描述信息: ---------------------------------"
 	dictCN[MSG_JSON_SKELETON_SAVE_CANCELED_TIPS] = "已取消生成JSON格式API入参骨架"
+}
+
+func requestDictCN() {
+	dictCN[MSG_GET_SERVICE_ENDPOINTS_FAILED] = "获取服务可用区域失败:%s"
+	dictCN[MSG_CLOSE_REQUEST_BODY_FAILED] = "关闭请求体失败:%s"
+}
+
+func constraintDictCN() {
+	dictCN[MSG_CONSTRAINT_PREFIX] = "取值约束:"
+	dictCN[MSG_CONSTRAINT_MIN_ITEMS] = "最小项数"
+	dictCN[MSG_CONSTRAINT_MAX_ITEMS] = "最大项数"
+	dictCN[MSG_CONSTRAINT_MIN_LENGTH] = "最小长度"
+	dictCN[MSG_CONSTRAINT_MAX_LENGTH] = "最大长度"
+	dictCN[MSG_CONSTRAINT_PATTERN] = "正则"
+	dictCN[MSG_CONSTRAINT_MINIMUM] = "最小值"
+	dictCN[MSG_CONSTRAINT_MAXIMUM] = "最大值"
+	dictCN[MSG_CONSTRAINT_ENUM_VALUE] = "枚举值"
 }

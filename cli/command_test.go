@@ -3,6 +3,7 @@ package cli
 
 import (
 	"bytes"
+	"math"
 	"strings"
 	"testing"
 
@@ -106,6 +107,33 @@ func TestPrintServiceOperations(t *testing.T) {
 		assert.Contains(t, write.String(), "CreateServers")
 		assert.Contains(t, write.String(), "ListServersDetails")
 	}
+	write.Reset()
+}
+
+func TestPrintServiceRegions(t *testing.T) {
+	testCommand, err := buildCommandForTest()
+	assert.Nil(t, err)
+	if err != nil {
+		return
+	}
+	testCommand.Service = "ecs"
+	printServiceRegions(testCommand, write)
+	assert.Contains(t, write.String(), util.GetMessage(util.MSG_AVAILABLE_REGIONS_TIPS))
+	if !util.IsWindows() {
+		assert.Contains(t, write.String(), "cn-north-4")
+	}
+	write.Reset()
+}
+
+func TestPrintServiceRegions_Error(t *testing.T) {
+	testCommand, err := buildCommandForTest()
+	assert.Nil(t, err)
+	if err != nil {
+		return
+	}
+	testCommand.Service = "NotExistService"
+	printServiceRegions(testCommand, write)
+	assert.NotContains(t, write.String(), util.GetMessage(util.MSG_AVAILABLE_REGIONS_TIPS))
 	write.Reset()
 }
 
@@ -219,8 +247,10 @@ func TestPrintOperationParams(t *testing.T) {
 	ctx.Command.Service = "HWCloudCliTest"
 	ctx.Command.ServiceCategory = "Test"
 	ctx.Command.Params = []common.InnerParam{
-		{Name: []string{"limit"}, Position: model.ParamPositionBody, ParamType: string(model.BooleanType), Usage: "这是limit参数"},
-		{Name: []string{"availability_zone"}, Position: model.ParamPositionQuery, ParamType: string(model.StringType), Usage: "这是availability_zone参数"}}
+		{Name: []string{"limit"}, Position: model.ParamPositionBody, ParamType: string(model.BooleanType), Usage: "这是limit参数",
+			Minimum: math.MinInt64, Maximum: math.MaxInt64},
+		{Name: []string{"availability_zone"}, Position: model.ParamPositionQuery, ParamType: string(model.StringType), Usage: "这是availability_zone参数",
+			Minimum: math.MinInt64, Maximum: math.MaxInt64}}
 
 	printOperationParams(ctx.Command, write)
 	except := `Params:
