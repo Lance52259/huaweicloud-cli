@@ -1,4 +1,4 @@
-// Copyright (c) Huawei Technologies Co., Ltd. 2024-2026. All rights reserved.
+// Copyright (c) 2026 Huawei Technologies Co., Ltd.
 package util
 
 import (
@@ -8,9 +8,10 @@ import (
 
 // CompareVersion compares two semantic version strings.
 // Returns:
-//   -1 if v1 < v2
-//    0 if v1 == v2
-//    1 if v1 > v2
+//
+//	-1 if v1 < v2
+//	 0 if v1 == v2
+//	 1 if v1 > v2
 //
 // Supports formats like "1.2.3", "1.2", "1". Non-numeric parts are treated as 0.
 func CompareVersion(v1, v2 string) int {
