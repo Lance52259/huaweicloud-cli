@@ -1,0 +1,68 @@
+// Package sso
+// Copyright (c) 2026 Huawei Technologies Co., Ltd.
+package sso
+
+import (
+	"net/http"
+
+	"hwcloudcli/common"
+	"hwcloudcli/model"
+	"hwcloudcli/util"
+)
+
+// 为获取permissionSetName列表构造cliRequest
+func prepareForPermissionSetName(ai string) *model.CLIRequest {
+	return &model.CLIRequest{
+		Scheme:           model.HttpsScheme,
+		Path:             "/v1/assigned-agencies",
+		Method:           "GET",
+		XApiExplorerAuth: false,
+		HostList:         []string{identityCenterPortalUrl},
+		Query:            "?account_id=" + ai,
+	}
+}
+
+// 远程获取permissionSetName列表
+func sendRequestForPermissionSetName(at []byte, ai string) (map[string]string, error) {
+	cliRequest := prepareForPermissionSetName(ai)
+	cliRequest.Headers = common.InputParams{
+		"access-token": &common.InputParam{Value: string(at)},
+	}
+	rsp, err := model.SendCLIRequest(cliRequest, &model.RequestSendConfig{
+		RetryCount:  0,
+		IsTargetApi: false,
+	})
+	if err != nil {
+		return nil, util.OpenApiTagError(util.GetMessageWithOneParam(util.MSG_CONFIG_SSO_LOGIN_ERROR, err.Error()))
+	}
+	return obtainPermissionSetNameFromRsp(rsp)
+}
+
+// 从Response中解析permissionSetName列表
+func obtainPermissionSetNameFromRsp(rsp *http.Response) (map[string]string, error) {
+	permissionSetNames := make(map[string]string)
+	bodyMap, err := model.GetResponseBodyMap(rsp)
+	if err != nil {
+		return nil, util.OpenApiTagError(util.GetMessageWithOneParam(util.MSG_CONFIG_SSO_LOGIN_ERROR, err.Error()))
+	}
+	permissionSetNameList, ok := bodyMap["agency_list"].([]interface{})
+	if !ok || len(permissionSetNameList) == 0 {
+		return nil, util.OpenApiTagError(util.GetMessageWithOneParam(util.MSG_CONFIG_SSO_LOGIN_ERROR, "Response body has no permission set message."))
+	}
+	for _, permissionSetNameInf := range permissionSetNameList {
+		permissionSetNameMap, ok := permissionSetNameInf.(map[string]interface{})
+		if !ok {
+			return nil, util.OpenApiTagError(util.GetMessageWithOneParam(util.MSG_CONFIG_SSO_LOGIN_ERROR, "Permission set message not map type."))
+		}
+		if permissionSetName, ok := permissionSetNameMap["permission_set_name"].(string); ok && permissionSetName != util.NullString {
+			if agencyUrn, ok := permissionSetNameMap["agency_urn"].(string); ok && agencyUrn != util.NullString {
+				permissionSetNames[permissionSetName] = agencyUrn
+			}
+		}
+	}
+	if len(permissionSetNames) == 0 {
+		return nil, util.OpenApiTagError(util.GetMessageWithOneParam(util.MSG_CONFIG_SSO_LOGIN_ERROR,
+			"After parsing the response body has no permission set message."))
+	}
+	return permissionSetNames, nil
+}

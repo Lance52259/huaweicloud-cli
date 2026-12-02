@@ -1,0 +1,45 @@
+// Package cli
+// Copyright (c) 2026 Huawei Technologies Co., Ltd.
+package cli
+
+import (
+	"hwcloudcli/common"
+	"hwcloudcli/config"
+	"hwcloudcli/model"
+	"hwcloudcli/util"
+	"strings"
+)
+
+// 当检测到jsonInput文件中有custom参数时，由用户确认是否继续解析和执行当前命令
+func executionWhenCustomInJsonInput(ctx *model.Context, val string, isBodyParam bool) error {
+	if ctx.ConfirmCustomJsonInput {
+		return nil
+	}
+	if isBodyParam {
+		if !strings.Contains(val, config.CustomPrefix) {
+			return nil
+		}
+	} else {
+		if !config.IsCustom(val) {
+			return nil
+		}
+	}
+	util.ConfirmationWithOutLineWrap(util.GetMessageWithOneParam(util.MSG_CAN_NOT_USE_CUSTOM_IN_JSONINPUT_TIPS, ctx.Command.JsonInputInfo.JsonKey))
+	flag, err := util.ReadUserConfirm()
+	if err != nil {
+		return err
+	}
+	if !flag {
+		return util.UseTagError(util.GetMessageWithOneParam(util.MSG_CUSTOM_PARAM_KEY_NOT_ALLOW_ERROR, ctx.Command.JsonInputInfo.JsonKey))
+	}
+	ctx.ConfirmCustomJsonInput = true
+	return nil
+}
+
+// dryRun模式下构造请求体时，对敏感/加密custom参数匿名处理
+func valueForDryRun(param *common.InputParam) string {
+	if isDryRun() && param.IsEncrypt {
+		return util.AnonymizeAll()
+	}
+	return param.Value
+}

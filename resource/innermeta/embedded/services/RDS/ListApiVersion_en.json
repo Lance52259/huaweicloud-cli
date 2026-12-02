@@ -1,0 +1,1 @@
+{"Params":null,"Description":"This API is used to query API versions.","Request":{"Scheme":"https","Path":"/rds","Method":"GET","Query":"","Body":null,"HasBodyParams":false,"XApiExplorerAuth":true,"ContentType":"application/json"},"GroupId":"0f41d6f36f8eaee87ea08d9f4b1159e2","UpdateTime":0,"CLIVersion":""}

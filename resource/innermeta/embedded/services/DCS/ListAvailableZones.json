@@ -1,0 +1,1 @@
+{"Params":null,"Description":"查询所在局点的可用区信息","Request":{"Scheme":"https","Path":"/v2/available-zones","Method":"GET","Query":"","Body":null,"HasBodyParams":false,"XApiExplorerAuth":true,"ContentType":""},"GroupId":"10d873bd2cef5458a1af8e7b92a97f1d","UpdateTime":0,"CLIVersion":""}

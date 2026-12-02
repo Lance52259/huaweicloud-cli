@@ -1,0 +1,269 @@
+// Copyright (c) 2026 Huawei Technologies Co., Ltd.
+package system
+
+import (
+	"fmt"
+	"github.com/stretchr/testify/assert"
+	"hwcloudcli/common"
+	"hwcloudcli/config"
+	"hwcloudcli/model"
+	"hwcloudcli/util"
+	"testing"
+)
+
+func TestCheckSystemParamValue_set(t *testing.T) {
+	ctx := model.NewMiddleContext(&config.Conf{
+		GetErr: util.UseTagError(util.GetMessageWithOneParam(util.MSG_CONFIG_NOT_EXIST_ERROR, util.CliShortName))}, &config.Profile{})
+	ctx.Command.Operation = config.SetOperation
+	err := checkSystemParamValue(ctx, config.GetConfigureSetParams())
+	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessage(util.MSG_PARAM_NO_ERROR)))
+
+	ctx.InputParams[config.CliMode] = &common.InputParam{Value: "test", HasParsed: true}
+	err = checkSystemParamValue(ctx, config.GetConfigureSetParams())
+	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithTwoParam(util.MSG_CONFIG_ENUM_UNSUPPORT_ERROR,
+		config.CliMode, util.BracketJoined(config.GetShowModeList()))))
+
+	ctx.InputParams[config.CliMode] = &common.InputParam{Value: string(common.AkSk), HasParsed: true}
+	ctx.InputParams[config.CliAccessKey] = &common.InputParam{Value: "TESTACCESSKEYIDVALUE", HasParsed: true}
+	err = checkSystemParamValue(ctx, config.GetConfigureSetParams())
+	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithOneParam(util.MSG_CONFIG_PARAM_MUST_COMBINE_ERROR,
+		config.CliAccessKey+util.Comma+config.CliSecretKey)))
+
+	ctx.InputParams[config.CliSecretKey] = &common.InputParam{Value: "Test", HasParsed: true}
+	err = checkSystemParamValue(ctx, config.GetConfigureSetParams())
+	assert.Nil(t, err)
+
+	ctx.InputParams[config.CliSecurityToken] = &common.InputParam{Value: "testSecretTokenValue", HasParsed: true}
+	err = checkSystemParamValue(ctx, config.GetConfigureSetParams())
+	assert.Nil(t, err)
+
+	ctx.InputParams[config.CliMode] = &common.InputParam{Value: "token", HasParsed: true}
+	err = checkSystemParamValue(ctx, config.GetConfigureSetParams())
+	assert.Nil(t, err)
+
+	ctx.InputParams[config.CliXAuthToken] = &common.InputParam{Value: "testToken", HasParsed: true}
+	err = checkSystemParamValue(ctx, config.GetConfigureSetParams())
+	assert.Nil(t, err)
+
+	ctx.InputParams[config.CliLang] = &common.InputParam{Value: "test", HasParsed: true}
+	err = checkSystemParamValue(ctx, config.GetConfigureSetParams())
+	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithTwoParam(util.MSG_CONFIG_ENUM_UNSUPPORT_ERROR,
+		config.CliLang, util.BracketJoined(config.GetLangList()))))
+
+	ctx.InputParams[config.CliLang].Value = util.LangCn
+	ctx.InputParams[config.CustomOldParam] = &common.InputParam{Value: util.TrueStr, HasParsed: true}
+	err = checkSystemParamValue(ctx, config.GetConfigureSetParams())
+	util.EqualError(t, err, fmt.Sprint(util.UseError,
+		util.GetMessageWithTwoParam(util.MSG_CONFIG_CUSTOM_FLICT_WITH_OTHER_PARAMS_ERROR, config.CustomOldParam, config.CliProfile)))
+
+	ctx.InputParams[config.ProfileOldParam] = &common.InputParam{Value: "test", HasParsed: true}
+	err = checkSystemParamValue(ctx, config.GetConfigureSetParams())
+	util.EqualError(t, err, fmt.Sprint(util.UseError,
+		util.GetMessageWithTwoParam(util.MSG_CONFIG_CUSTOM_FLICT_WITH_OTHER_PARAMS_ERROR, config.CustomOldParam, config.ProfileOldParam)))
+
+	ctx.InputParams[config.CustomOldParam] = &common.InputParam{Value: util.FalseStr, HasParsed: true}
+	ctx.InputParams[config.CustomKeyOldParam] = &common.InputParam{Value: util.FalseStr, HasParsed: true}
+	err = checkSystemParamValue(ctx, config.GetConfigureSetParams())
+	util.EqualError(t, err, fmt.Sprint(util.UseError,
+		util.GetMessageWithTwoParam(util.MSG_CUSTOM_MUST_BE_TRUE_WHEN_CUSTOM_KEY_INPUTED_ERROR, config.CustomKeyOldParam, config.CustomOldParam)))
+}
+
+func TestCheckSystemParamValue_ag(t *testing.T) {
+	ctx := model.NewMiddleContext(&config.Conf{
+		GetErr: util.UseTagError(util.GetMessageWithOneParam(util.MSG_CONFIG_NOT_EXIST_ERROR, util.CliShortName))}, &config.Profile{})
+	ctx.Command.Operation = config.SetOperation
+	ctx.InputParams = common.InputParams{config.CliAccessKey: &common.InputParam{Value: "test", HasParsed: true}}
+	err := checkSystemParamValue(ctx, config.GetConfigureSetParams())
+	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithOneParam(util.MSG_CONFIG_PARAM_MUST_COMBINE_ERROR,
+		config.CliAccessKey+util.Comma+config.CliSecretKey)))
+
+	ctx.InputParams = common.InputParams{config.CliAgName: &common.InputParam{Value: "test", HasParsed: true}}
+	err = checkSystemParamValue(ctx, config.GetConfigureSetParams())
+	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithOneParam(util.MSG_CONFIG_PARAM_MUST_COMBINE_ERROR,
+		config.CliAgDomainId+util.RefSeparator+config.CliAgDomainName+util.Comma+config.CliAgName)))
+
+	ctx.InputParams[config.CliAgDomainName] = &common.InputParam{Value: "test", HasParsed: true}
+	ctx.InputParams[config.CliSourceProfile] = &common.InputParam{Value: "test", HasParsed: true}
+	err = checkSystemParamValue(ctx, config.GetConfigureSetParams())
+	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithOneParam(util.MSG_CONFIG_PROFILE_NOT_EXIST_ERROR, "test")))
+}
+
+func TestCheckSystemParamValue_list(t *testing.T) {
+	ctx := model.NewMiddleContext(&config.Conf{
+		GetErr: util.UseTagError(util.GetMessageWithOneParam(util.MSG_CONFIG_NOT_EXIST_ERROR, util.CliShortName))}, &config.Profile{})
+	ctx.InputParams = common.InputParams{
+		config.CliProfile:     &common.InputParam{Value: "test", HasParsed: true},
+		config.CustomOldParam: &common.InputParam{Value: util.TrueStr, HasParsed: true}}
+	ctx.Command.Operation = config.ListOperation
+	err := checkSystemParamValue(ctx, config.GetConfigureListParams())
+	assert.Nil(t, err)
+	ctx.InputParams[util.CliQuery] = &common.InputParam{Value: "custom.test", HasParsed: true, IsCustom: true}
+	err = checkSystemParamValue(ctx, config.GetConfigureListParams())
+	util.EqualError(t, err, fmt.Sprint(util.UseError,
+		util.GetMessageWithTwoParam(util.MSG_CUSTOM_PARAM_PARSE_ERROR, util.CliQuery, util.GetMessageWithOneParam(util.MSG_CONFIG_NOT_EXIST_ERROR, util.CliShortName))))
+}
+
+func TestCheckGroupedAuthParams(t *testing.T) {
+	inputParams := common.InputParams{}
+	err := checkGroupedAuthParams(inputParams)
+	assert.Nil(t, err)
+
+	inputParams[config.CliAccessKey] = &common.InputParam{Value: "test", HasParsed: true}
+	err = checkGroupedAuthParams(inputParams)
+	util.EqualError(t, err, fmt.Sprint(util.UseError, util.UseTagError(util.GetMessageWithOneParam(util.MSG_CONFIG_PARAM_MUST_COMBINE_ERROR,
+		config.CliAccessKey+util.Comma+config.CliSecretKey))))
+
+	inputParams[config.CliSecretKey] = &common.InputParam{Value: "test", HasParsed: true}
+	err = checkGroupedAuthParams(inputParams)
+	assert.Nil(t, err)
+
+	inputParams[config.CliAgName] = &common.InputParam{Value: "test", HasParsed: true}
+	err = checkGroupedAuthParams(inputParams)
+	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithOneParam(util.MSG_CONFIG_PARAM_MUST_COMBINE_ERROR,
+		config.CliAgDomainId+util.RefSeparator+config.CliAgDomainName+util.Comma+config.CliAgName)))
+	delete(inputParams, config.CliAgName)
+	inputParams[config.CliSsoStartUrl] = &common.InputParam{Value: "test", HasParsed: true}
+	err = checkGroupedAuthParams(inputParams)
+	util.EqualError(t, err, fmt.Sprint(util.UseError, util.UseTagError(
+		util.GetMessageWithOneParam(util.MSG_CONFIG_PARAM_MUST_COMBINE_ERROR, config.CliSsoStartUrl+util.Comma+config.CliSsoRegion))))
+
+	inputParams[config.CliSsoRegion] = &common.InputParam{Value: "test", HasParsed: true}
+	err = checkGroupedAuthParams(inputParams)
+	assert.Nil(t, err)
+}
+
+func TestCheckTimeout(t *testing.T) {
+	result := checkTimeout(config.ReadTimeoutOldParam, config.ReadTimeoutOldParam, &common.InputParam{Value: "5", HasParsed: true})
+	assert.Nil(t, result)
+	result = checkTimeout(config.ReadTimeoutOldParam, config.ReadTimeoutOldParam, &common.InputParam{Value: "-80", HasParsed: true})
+	assert.NotNil(t, result)
+	result = checkTimeout(config.ReadTimeoutOldParam, config.ReadTimeoutOldParam, &common.InputParam{Value: "0", HasParsed: true})
+	assert.NotNil(t, result)
+	result = checkTimeout(config.ReadTimeoutOldParam, config.ReadTimeoutOldParam, &common.InputParam{Value: "abc", HasParsed: true})
+	assert.NotNil(t, result)
+	result = checkTimeout(config.ConnectTimeoutOldParam, config.ConnectTimeoutOldParam, &common.InputParam{Value: "5", HasParsed: true})
+	assert.Nil(t, result)
+	result = checkTimeout(config.ConnectTimeoutOldParam, config.ConnectTimeoutOldParam, &common.InputParam{Value: "-50", HasParsed: true})
+	assert.NotNil(t, result)
+	result = checkTimeout(config.ConnectTimeoutOldParam, config.ConnectTimeoutOldParam, &common.InputParam{Value: "0", HasParsed: true})
+	assert.NotNil(t, result)
+	result = checkTimeout(config.ConnectTimeoutOldParam, config.ConnectTimeoutOldParam, &common.InputParam{Value: "abc", HasParsed: true})
+	assert.NotNil(t, result)
+}
+
+func setCustomCustomProfileTest(paramMap common.InputParams, profileName string) (*model.Command, error) {
+	conf := &config.Conf{}
+	conf.CreateConfiguration()
+	if conf.GetErr != nil {
+		return nil, conf.GetErr
+	}
+
+	if err := config.ModifyProfile(conf.Configuration, profileName, paramMap); err != nil {
+		return nil, err
+	}
+	profile, exist := conf.Configuration.GetProfile(profileName)
+	if !exist {
+		return nil, util.UseTagError(util.GetMessageWithOneParam(util.MSG_CONFIG_PROFILE_NOT_EXIST_ERROR, profileName))
+
+	}
+	if profile.CliCustom == nil {
+		profile.CliCustom = config.Customs{}
+	}
+	paramValue, err := profile.SetCustomValue([]byte("test"))
+	if err != nil {
+		return nil, err
+	}
+	profile.CliCustom["aa"] = &config.CustomValue{Value: paramValue, IsEncrypted: true}
+	profile.CliCustom["bb"] = &config.CustomValue{Value: "test", IsEncrypted: false}
+	conf.Configuration.Profiles[0] = profile
+	return model.NewMiddleCommand(conf, nil), nil
+}
+
+func TestCheckParams(t *testing.T) {
+	param := common.InputParams{config.ModeOldParam: &common.InputParam{Value: "test"}}
+	command := model.NewMiddleCommand(&config.Conf{}, nil)
+	command.Conf.GetErr = util.UseTagError(util.GetMessageWithOneParam(util.MSG_CONFIG_NOT_EXIST_ERROR, util.CliShortName))
+	err := checkParams(command, param, config.GetConfigureSetParams())
+	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithTwoParam(util.MSG_CONFIG_ENUM_UNSUPPORT_ERROR,
+		config.ModeOldParam, util.BracketJoined(config.GetShowModeList()))))
+
+	param[config.ModeOldParam].Value = string(common.AkSk)
+	param[config.AccessKeyOldParam] = &common.InputParam{Value: "custom.ak", IsCustom: true}
+	err = checkParams(command, param, config.GetConfigureSetParams())
+	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithTwoParam(util.MSG_CUSTOM_PARAM_PARSE_ERROR,
+		config.AccessKeyOldParam, util.GetMessageWithOneParam(util.MSG_CONFIG_NOT_EXIST_ERROR, util.CliShortName))))
+
+	paramMap := common.InputParams{
+		config.ProfileOldParam:   &common.InputParam{Value: "testCustom", HasParsed: true},
+		config.AccessKeyOldParam: &common.InputParam{Value: "TESTACCESSKEYVALUE01", HasParsed: true},
+		config.SecretKeyOldParam: &common.InputParam{Value: "testSecretAccessKeyValueOfNormalLength01", HasParsed: true}}
+	command, err = setCustomCustomProfileTest(paramMap, "testCustom")
+	assert.Nil(t, err)
+	if err != nil {
+		return
+	}
+	err = checkParams(command, param, config.GetConfigureSetParams())
+	util.EqualError(t, err, fmt.Sprint(util.UseError,
+		util.GetMessageWithFourParam(util.MSG_CUSTOM_PARAM_CAN_NOT_FIND_IN_PROFILE_ERROR, "testCustom",
+			config.AccessKeyOldParam, util.CliShortName, "testCustom")))
+
+	param[config.AccessKeyOldParam].Value = "custom.aa"
+	err = checkParams(command, param, config.GetConfigureSetParams())
+	assert.Nil(t, err)
+
+	delete(param, config.AccessKeyOldParam)
+	param[config.RetryCountOldParam] = &common.InputParam{Value: "custom.bb", IsCustom: true}
+	err = checkParams(command, param, config.GetConfigureSetParams())
+	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithTwoParam(util.MSG_PARAM_OUT_OF_RANGE_ERROR,
+		config.RetryCountOldParam, "Min.: 0; max.: 5")))
+}
+
+func TestCheckSysParamValueValid(t *testing.T) {
+	param := &common.InputParam{Value: "test"}
+	err := checkSysParamValueValid(config.LangOldParam, config.CliLang, param)
+	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithTwoParam(util.MSG_CONFIG_ENUM_UNSUPPORT_ERROR,
+		config.CliLang, util.BracketJoined(config.GetLangList()))))
+
+	err = checkSysParamValueValid(config.ConnectTimeoutOldParam, config.CliConnectTimeout, param)
+	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithTwoParam(util.MSG_PARAM_OUT_OF_RANGE_ERROR,
+		config.CliConnectTimeout, fmt.Sprintf("Min.: %d", config.MinTimeout))))
+
+	err = checkSysParamValueValid(config.MaxFileSize, config.MaxFileSize, param)
+	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithOneParam(util.MSG_PARAM_SHOULD_BE_INT_ERROR, config.MaxFileSize)))
+
+	err = checkSysParamValueValid(config.ProjectIdOldParam, config.CliProjectId, param)
+	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithTwoParam(util.MSG_PARAM_REQUIRED_UNVALID_ERROR,
+		config.CliProjectId, util.GetSupportUrl(util.AuthSupport))))
+
+	param = &common.InputParam{Value: "TESTACCESSKEYIDVALUE1"}
+	err = checkSysParamValueValid(config.AccessKeyOldParam, config.CliAccessKey, param)
+	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithTwoParam(util.MSG_CONFIGURE_PARAM_ERROR,
+		config.CliAccessKey, "20")))
+
+	param = &common.InputParam{Value: "12"}
+	err = checkSysParamValueValid(config.RetryCountOldParam, config.CliRetryCount, param)
+	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithTwoParam(util.MSG_PARAM_OUT_OF_RANGE_ERROR,
+		config.CliRetryCount, "Min.: 0; max.: 5")))
+
+	err = checkSysParamValueValid(config.ReadTimeoutOldParam, config.CliReadTimeout, param)
+	assert.Nil(t, err)
+
+	param = &common.InputParam{Value: util.TrueStr}
+	err = checkSysParamValueValid(config.CliSkipSecureVerify, config.CliSecretKey, param)
+	assert.Nil(t, err)
+
+	param = &common.InputParam{Value: "testSecretAccessKeyIdValueOfNormalLength"}
+	err = checkSysParamValueValid(config.SecretKeyOldParam, config.CliSecretKey, param)
+	assert.Nil(t, err)
+
+	param = &common.InputParam{Value: "3"}
+	err = checkSysParamValueValid(config.RetryCountOldParam, config.CliRetryCount, param)
+	assert.Nil(t, err)
+
+	err = checkSysParamValueValid(config.MaxFileNum, config.MaxFileNum, param)
+	assert.Nil(t, err)
+
+	param = &common.InputParam{Value: "testDomainIdValueForNormalLength"}
+	err = checkSysParamValueValid(config.DomainIdOldParam, config.CliDomainId, param)
+	assert.Nil(t, err)
+}

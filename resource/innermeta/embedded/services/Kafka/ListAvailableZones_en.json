@@ -1,0 +1,1 @@
+{"Params":null,"Description":"This API is used to query the AZ ID for creating an instance.","Request":{"Scheme":"https","Path":"/v2/available-zones","Method":"GET","Query":"","Body":null,"HasBodyParams":false,"XApiExplorerAuth":true,"ContentType":""},"GroupId":"51be25b0145a0beca811de24a62b5cb4","UpdateTime":0,"CLIVersion":""}

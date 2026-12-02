@@ -1,0 +1,130 @@
+name: CI
+
+on:
+  pull_request:
+    branches: [master]
+
+env:
+  GO_VERSION: "1.26"
+
+jobs:
+  lint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Go
+        uses: actions/setup-go@v5
+        with:
+          go-version: ${{ env.GO_VERSION }}
+          cache: true
+
+      - name: golangci-lint
+        uses: golangci/golangci-lint-action@v6
+        with:
+          version: latest
+          args: --timeout=10m
+
+  security-source:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Go
+        uses: actions/setup-go@v5
+        with:
+          go-version: ${{ env.GO_VERSION }}
+          cache: true
+
+      - name: Run gosec
+        uses: securego/gosec@master
+        with:
+          args: -exclude-generated ./...
+
+      - name: Run govulncheck
+        run: |
+          go install golang.org/x/vuln/cmd/govulncheck@latest
+          govulncheck ./...
+
+  security-binary:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Go
+        uses: actions/setup-go@v5
+        with:
+          go-version: ${{ env.GO_VERSION }}
+          cache: true
+
+      - name: Build Linux binary for scanning
+        env:
+          CGO_ENABLED: 0
+          GOOS: linux
+          GOARCH: amd64
+        run: |
+          go build -trimpath -buildmode=pie -ldflags "-s -w" -o hcloud ./cmd/hcloud
+
+      - name: Check binary security properties
+        run: |
+          # Verify PIE (Position Independent Executable)
+          file_type=$(file hcloud)
+          if ! echo "$file_type" | grep -q "pie"; then
+            echo "ERROR: Binary is not compiled as PIE"
+            exit 1
+          fi
+          echo "PIE check passed: $file_type"
+
+          # Verify static linking (no shared library dependencies)
+          ldd_output=$(ldd hcloud 2>&1 || true)
+          if echo "$ldd_output" | grep -q "=>"; then
+            echo "ERROR: Binary has shared library dependencies (not fully static)"
+            echo "$ldd_output"
+            exit 1
+          fi
+          echo "Static linking check passed"
+
+          # Check for stripped binary
+          if readelf -S hcloud | grep -q "\.debug"; then
+            echo "WARNING: Binary contains debug sections"
+          else
+            echo "Debug sections stripped: OK"
+          fi
+
+      - name: Check binary hardening
+        run: |
+          # Verify GOT/RELRO protections
+          if readelf -l hcloud 2>/dev/null | grep -q "GNU_RELRO"; then
+            echo "RELRO protection: OK"
+          else
+            echo "WARNING: No RELRO protection found"
+          fi
+
+          # Check binary has no PLT (fully static, position-independent)
+          if readelf -r hcloud 2>/dev/null | grep -q "R_X86_64_JMP_SLOT"; then
+            echo "WARNING: Binary has PLT entries (may have dynamic relocations)"
+          else
+            echo "No PLT relocations: OK"
+          fi
+
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Go
+        uses: actions/setup-go@v5
+        with:
+          go-version: ${{ env.GO_VERSION }}
+          cache: true
+
+      - name: Run tests
+        run: go test -v -race -coverprofile=coverage.out ./...
+
+      - name: Upload coverage to Codecov
+        uses: codecov/codecov-action@v4
+        with:
+          files: coverage.out
+          fail_ci_if_error: false
+        env:
+          CODECOV_TOKEN: ${{ secrets.CODECOV_TOKEN }}

@@ -1,0 +1,1 @@
+{"Params":null,"Description":"获取特性开关列表。","Request":{"Scheme":"https","Path":"/v2/config/features","Method":"GET","Query":"","Body":null,"HasBodyParams":false,"XApiExplorerAuth":true,"ContentType":""},"GroupId":"0d7ba4c7ae33fd5e17170bbd23ab26fa","UpdateTime":0,"CLIVersion":""}

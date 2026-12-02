@@ -1,0 +1,119 @@
+// Copyright (c) 2026 Huawei Technologies Co., Ltd.
+package util
+
+import (
+	"errors"
+	"fmt"
+	"testing"
+
+	"github.com/stretchr/testify/assert"
+)
+
+func TestAddOpenApiErrorTag(t *testing.T) {
+	err := errors.New("new error")
+	result := OpenApiTagError(err)
+	assert.Equal(t, OpenApiError, result.(CliErrorType).errTag)
+	assert.Equal(t, "new error", err.Error())
+
+	err = CliErrorType{errTag: UseError, errMessage: "new error"}
+	result = OpenApiTagError(err)
+	assert.Equal(t, UseError, result.(CliErrorType).errTag)
+	assert.Equal(t, "new error", err.Error())
+}
+
+func TestAddCliErrorTag(t *testing.T) {
+	err := errors.New("new error")
+	result := CliTagError(err)
+	assert.Equal(t, CliError, result.(CliErrorType).errTag)
+	assert.Equal(t, "new error", err.Error())
+
+	err = CliErrorType{errTag: UseError, errMessage: "new error"}
+	result = CliTagError(err)
+	assert.Equal(t, UseError, result.(CliErrorType).errTag)
+	assert.Equal(t, "new error", err.Error())
+}
+
+func TestAddUseErrorTag(t *testing.T) {
+	err := errors.New("new error")
+	result := UseTagError(err)
+	assert.Equal(t, UseError, result.(CliErrorType).errTag)
+	assert.Equal(t, "new error", err.Error())
+
+	err = CliErrorType{errTag: CliError, errMessage: "new error"}
+	result = UseTagError(err)
+	assert.Equal(t, CliError, result.(CliErrorType).errTag)
+	assert.Equal(t, "new error", err.Error())
+}
+
+func TestAddMetaErrorTag(t *testing.T) {
+	err := errors.New("new error")
+	result := MetaTagError(err)
+	assert.Equal(t, MetaError, result.(CliErrorType).errTag)
+	assert.Equal(t, "new error", err.Error())
+
+	err = CliErrorType{errTag: UseError, errMessage: "new error"}
+	result = MetaTagError(err)
+	assert.Equal(t, UseError, result.(CliErrorType).errTag)
+	assert.Equal(t, "new error", err.Error())
+}
+
+func TestAddNetWorkErrorTag(t *testing.T) {
+	err := errors.New("new error")
+	result := NetWorkTagError(err)
+	assert.Equal(t, NetWorkError, result.(CliErrorType).errTag)
+	assert.Equal(t, "new error", err.Error())
+
+	err = CliErrorType{errTag: UseError, errMessage: "new error"}
+	result = NetWorkTagError(err)
+	assert.Equal(t, UseError, result.(CliErrorType).errTag)
+	assert.Equal(t, "new error", err.Error())
+}
+
+func TestAddErrorTag(t *testing.T) {
+	err := errors.New("new error")
+	result := AddErrorTag(err, CliError)
+	assert.Equal(t, "[CLI_ERROR]new error", result.(CliErrorType).GetErrorMessage())
+
+	result = AddErrorTag("new error", CliError)
+	assert.Equal(t, "[CLI_ERROR]new error", result.(CliErrorType).GetErrorMessage())
+
+	err = CliErrorType{errMessage: "new error"}
+	result = AddErrorTag(err, CliError)
+	assert.Equal(t, "[CLI_ERROR]new error", result.(CliErrorType).GetErrorMessage())
+
+	err = CliErrorType{errTag: UseError, errMessage: "new error"}
+	result = AddErrorTag(err, CliError)
+	assert.Equal(t, "[USE_ERROR]new error", result.(CliErrorType).GetErrorMessage())
+}
+
+func TestResetErrorMessage(t *testing.T) {
+	err := errors.New("old error")
+	err = ResetErrorMessage(err, "new error")
+	EqualError(t, err, "new error")
+
+	err = ResetErrorMessage("old error", "new error")
+	EqualError(t, err, "new error")
+
+	err = CliErrorType{errTag: UseError, errMessage: "old error"}
+	err = ResetErrorMessage(err, "new error")
+	EqualError(t, err, fmt.Sprint(UseError, "new error"))
+}
+
+func TestCliErrorTypeError(t *testing.T) {
+	err := errors.New("new error")
+	assert.Equal(t, "new error", err.Error())
+
+	err = CliErrorType{errMessage: "new error"}
+	assert.Equal(t, "new error", err.Error())
+
+	err = CliErrorType{errMessage: "new error", errTag: UseError}
+	EqualError(t, err, fmt.Sprint(UseError, "new error"))
+}
+
+func TestGetErrorMessage(t *testing.T) {
+	err := CliErrorType{errMessage: "new error"}
+	assert.Equal(t, "new error", err.GetErrorMessage())
+
+	err = CliErrorType{errMessage: "new error", errTag: UseError}
+	assert.Equal(t, "[USE_ERROR]new error", err.GetErrorMessage())
+}

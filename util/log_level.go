@@ -1,0 +1,221 @@
+// Package util
+// Copyright (c) 2026 Huawei Technologies Co., Ltd.
+package util
+
+import (
+	"fmt"
+	"github.com/sirupsen/logrus"
+	"io"
+	"log"
+	"os"
+	"path/filepath"
+	"strings"
+	"time"
+)
+
+var (
+	DryRunMode      = false
+	InteractiveMode = false
+	debugLog        *log.Logger
+	CliLog          *logrus.Logger
+	CliFileAbsPath  = ""
+	CliHome         = ""
+)
+
+// NewDefaultLogger 初始化logger相关参数
+func NewDefaultLogger(logPath string) *CliLogger {
+	return &CliLogger{
+		Path:               logPath,
+		MaxFileSize:        DefaultFileSizeValue,
+		LogRetentionPeriod: 0,
+		MaxFileNum:         DefaultFileNumValue,
+		LogLevel:           logrus.ErrorLevel,
+	}
+}
+
+type cliLogFormat struct {
+	serviceName string
+	apiName     string
+}
+
+func (cf *cliLogFormat) Format(entry *logrus.Entry) ([]byte, error) {
+	s := fmt.Sprintf("%s %s [%s][%s] - %s\n",
+		entry.Time.Format("2006-01-02 15:04:05.000"),
+		strings.ToUpper(entry.Level.String()),
+		cf.serviceName,
+		cf.apiName,
+		entry.Message,
+	)
+	return []byte(s), nil
+}
+
+// NewCliLogger 设置日志格式、级别、输出方式
+func NewCliLogger(outPut *CliLogger) {
+	if outPut == nil {
+		return
+	}
+	mf := &cliLogFormat{}
+	CliLog = logrus.New()
+	CliLog.SetOutput(outPut)
+	CliLog.SetFormatter(mf)
+	CliLog.SetLevel(outPut.LogLevel)
+	CliLog.SetReportCaller(true)
+}
+
+func SetCliLoggerFormat(serviceName, apiName string) {
+	cliFormat := &cliLogFormat{}
+	cliFormat.serviceName = serviceName
+	cliFormat.apiName = apiName
+	if CliLog != nil {
+		CliLog.SetFormatter(cliFormat)
+	}
+}
+
+func (cl *CliLogger) Write(bytes []byte) (int, error) {
+	// 创建log目录
+	if err := MakeDirIfNotExist(cl.Path); err != nil {
+		Warnln(GetMessageWithOneParam(MSG_WRITE_LOG_TO_FILE_ERROR, err.Error()))
+		return len(bytes), nil
+	}
+	filename := filepath.Join(cl.Path, CliShortName+CliLogFileSuffix)
+
+	// 检查 log.file的大小是否超过限制
+	if info, err := os.Stat(filename); err == nil {
+		if cl.MaxFileSize != 0 && info.Size() > cl.MaxFileSize*1024*1024 {
+			t := time.Now().Format(BasicDateFormat)
+			_ = RenamePath(filename, filepath.Join(cl.Path, CliShortName+Separator+t+CliLogFileSuffix))
+		}
+	}
+
+	// 检查是否超过日志文件保存个数
+	cl.removeUnnecessaryFile()
+
+	// 追加日志内容
+	logfile, err := os.OpenFile(filename, os.O_WRONLY|os.O_CREATE|os.O_APPEND, 0600)
+	if err != nil {
+		Warnln(GetMessageWithOneParam(MSG_WRITE_LOG_TO_FILE_ERROR, HandleOpenFileOrWriteFileByNoStatError(err)))
+		return 0, nil
+	}
+	defer logfile.Close()
+
+	_, err = logfile.Write(bytes)
+	if err != nil {
+		Warnln(GetMessageWithOneParam(MSG_WRITE_LOG_TO_FILE_ERROR, HandleWriteOrCopyToOpenFileByNoStatError(err)))
+		return 0, nil
+	}
+
+	return len(bytes), nil
+}
+
+// 删除不必再保留的日志文件
+func (cl *CliLogger) removeUnnecessaryFile() {
+	if cl.MaxFileNum <= 0 && cl.LogRetentionPeriod <= 0 {
+		return
+	}
+	// 读取的目录按递增顺序返回
+	logFile, err := os.ReadDir(cl.Path)
+	if err != nil {
+		if !os.IsNotExist(err) {
+			Warnln(GetMessageWithOneParam(MSG_REMOVE_LOG_TO_FILE_ERROR, err.Error()))
+		}
+		return
+	}
+
+	var fileList []string
+	for _, fi := range logFile {
+		if fi.IsDir() || !strings.HasPrefix(fi.Name(), CliShortName+Separator) || !strings.HasSuffix(fi.Name(), CliLogFileSuffix) {
+			continue
+		}
+		nameList := strings.Split(fi.Name(), Separator)
+		if len(nameList) == 3 {
+			oldTime := time.Now().AddDate(0, 0, -cl.LogRetentionPeriod)
+			info, err := fi.Info()
+			if err != nil {
+				continue
+			}
+			if cl.LogRetentionPeriod > 0 && info.ModTime().Before(oldTime) {
+				RemovePath(filepath.Join(cl.Path, fi.Name()))
+			} else {
+				fileList = append(fileList, filepath.Join(cl.Path, fi.Name()))
+			}
+		}
+	}
+	if cl.MaxFileNum > 0 && len(fileList) > cl.MaxFileNum {
+		RemovePath(fileList[:len(fileList)-cl.MaxFileNum]...)
+	}
+}
+
+// SetLevel 设置日志级别
+func (cl *CliLogger) SetLevel(level int) {
+	cl.LogLevel = levelMap[level]
+}
+
+// CliLogInfo 记录INFO级别日志
+func CliLogInfo(msg ...interface{}) {
+	if CliLog == nil {
+		return
+	}
+	CliLog.Info(msg...)
+}
+
+// CliLogInfoAndDebug 记录INFO级别日志并且debug打印
+func CliLogInfoAndDebug(msg ...interface{}) {
+	CLIDebug(fmt.Sprintf("%s", msg...))
+	CliLogInfo(msg...)
+}
+
+// CliLogInfoAndInfoln 记录INFO级别日志并且INFO打印
+func CliLogInfoAndInfoln(msg ...interface{}) {
+	Infoln(msg...)
+	CliLogInfo(msg...)
+}
+
+// CliLogWarning 记录WARNING级别日志
+func CliLogWarning(msg ...interface{}) {
+	if CliLog == nil {
+		return
+	}
+	CliLog.Warn(msg...)
+}
+
+// CliLogError 记录ERROR级别日志
+func CliLogError(msg interface{}) {
+	if CliLog == nil {
+		return
+	}
+	switch msg.(type) {
+	case CliErrorType:
+		// USE_ERROR不记录错误日志
+		if msg.(CliErrorType).errTag != UseError {
+			CliLog.Error(msg.(CliErrorType).GetErrorMessage())
+		}
+	default:
+		CliLog.Error(msg)
+	}
+}
+
+// CliLogErrorAndPrintln 记录ERROR级别日志、普通打印
+func CliLogErrorAndPrintln(write io.Writer, msg interface{}) {
+	WritePrint(write, "%s\n", msg)
+	CliLogError(msg)
+}
+
+// SetCLIWorkMode 设置debug, dry-run, -y模式
+func SetCLIWorkMode(paramArr []string) {
+	DebugMode = false
+	DryRunMode = false
+	IsMutual = false
+	for _, param := range paramArr {
+		if strings.EqualFold(param, ParamPrefix+Debug) {
+			DebugMode = true
+		} else if strings.EqualFold(param, ParamPrefix+DryRun) {
+			DryRunMode = true
+		} else if strings.EqualFold(param, ParamYes) {
+			IsMutual = true
+		}
+		if DebugMode && DryRunMode && IsMutual {
+			break
+		}
+	}
+	debugLog = log.New(os.Stdout, "[debug info] ", log.LstdFlags)
+}

@@ -1,0 +1,1 @@
+{"Params":null,"Description":"This API is used to query the supported API versions.","Request":{"Scheme":"https","Path":"/","Method":"GET","Query":"","Body":null,"HasBodyParams":false,"XApiExplorerAuth":true,"ContentType":""},"GroupId":"3f409c3d4750a3cc1a9b653d819cab8e","UpdateTime":0,"CLIVersion":""}

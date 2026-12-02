@@ -1,0 +1,1 @@
+{"Params":null,"Description":"服务健康检查","Request":{"Scheme":"https","Path":"/healthcheck","Method":"GET","Query":"","Body":null,"HasBodyParams":false,"XApiExplorerAuth":true,"ContentType":""},"GroupId":"09db671fe35cdf220b546a3af1ed7cad","UpdateTime":0,"CLIVersion":""}

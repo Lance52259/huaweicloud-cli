@@ -1,0 +1,1 @@
+{"Params":null,"Description":"查询预置模板列表。","Request":{"Scheme":"https","Path":"/v1/rgc/predefined-templates","Method":"GET","Query":"","Body":null,"HasBodyParams":false,"XApiExplorerAuth":true,"ContentType":""},"GroupId":"b7706c4bf596100efd05d43d09cde12b","UpdateTime":0,"CLIVersion":""}

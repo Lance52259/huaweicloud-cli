@@ -1,0 +1,1 @@
+{"Params":null,"Description":"This API is used to check the governance maturity in eight domains.","Request":{"Scheme":"https","Path":"/v1/best-practice/detect","Method":"POST","Query":"","Body":null,"HasBodyParams":false,"XApiExplorerAuth":true,"ContentType":""},"GroupId":"b7706c4bf596100efd05d43d09cde12b","UpdateTime":0,"CLIVersion":""}

@@ -1,0 +1,1 @@
+{"Params":null,"Description":"获取当前认证账号的有效配额信息，包括配额类型、配额值和已使用数量。","Request":{"Scheme":"https","Path":"/v1/ops/evolution-quotas","Method":"GET","Query":"","Body":null,"HasBodyParams":false,"XApiExplorerAuth":true,"ContentType":""},"GroupId":"d0e104239636d44a8393352527265b74","UpdateTime":0,"CLIVersion":""}
