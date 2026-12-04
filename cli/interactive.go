@@ -4,15 +4,18 @@ package cli
 
 import (
 	"fmt"
-	"github.com/c-bata/go-prompt"
-	"hwcloudcli/config"
-	"hwcloudcli/model"
-	"hwcloudcli/util"
 	"io"
 	"os"
 	"strconv"
 	"strings"
 	"time"
+
+	"github.com/c-bata/go-prompt"
+	"golang.org/x/term"
+
+	"hwcloudcli/config"
+	"hwcloudcli/model"
+	"hwcloudcli/util"
 )
 
 var (
@@ -23,6 +26,37 @@ var (
 	previousText           = util.NullString
 	promptProjectIDs       map[string]string
 )
+
+var (
+	termGetState = term.GetState
+	termRestore  = term.Restore
+)
+
+// runWithTerminalRestored 在运行交互输入前后恢复终端的行规则
+// go-prompt 的 SetRaw 会直接改写它保存的 Termios 指针，在进入交互模式前需要提取当前的终端状态以便后续退出模式后恢复初始的终端状态，避免因
+// Termios 指针被改写导致 Ctrl+D 退出时 Restore 写回的仍是原始模式，终端不再回显
+func runWithTerminalRestored(run func()) {
+	fd := int(os.Stdin.Fd())
+	state, err := termGetState(fd)
+
+	if err == nil {
+		defer func() {
+			if restoreErr := termRestore(fd, state); restoreErr != nil {
+				util.CLIDebug("failed to restore terminal state: " + restoreErr.Error())
+			}
+		}()
+	}
+	run()
+}
+
+// resetAutocompleteState 重置自动补全的跟踪状态
+// Ctrl+C 会清空 go-prompt 的内部缓冲区，但不会重置 HWCloudCLI 侧的自动补全状态变量，
+// 导致后续输入被误判为“删除”操作而不触发补全
+func resetAutocompleteState(_ *prompt.Buffer) {
+	previousTextLen = 0
+	previousBeforeCursor = util.NullString
+	previousText = util.NullString
+}
 
 // 进入交互式模式
 func execPrompt(write io.Writer) {
@@ -35,6 +69,10 @@ func execPrompt(write io.Writer) {
 		prompt.OptionTitle(util.CliShortName),
 		prompt.OptionCompletionOnDown(),
 		prompt.OptionMaxSuggestion(promptDefaultMaxNum),
+		prompt.OptionAddKeyBind(prompt.KeyBind{
+			Key: prompt.ControlC,
+			Fn:  resetAutocompleteState,
+		}),
 	)
 	defer func() {
 		if err := recover(); err != nil {
@@ -42,7 +80,7 @@ func execPrompt(write io.Writer) {
 			util.Errorln(util.CliTagError(util.GetMessage(util.MSG_INTERACTIVE_UNKNOWN_ERROR)))
 		}
 	}()
-	p.Run()
+	runWithTerminalRestored(p.Run)
 }
 
 func Executor(s string) {
@@ -100,32 +138,12 @@ func resetTimeoutMap() {
 }
 
 func PromptComplete(d prompt.Document) []prompt.Suggest {
-	if prompt.IsNeedPrint {
-		util.Infoln(util.GetMessage(util.MSG_INTERACTIVE_QUIT_TIPS))
-		prompt.IsNeedPrint = false
-	}
-	if prompt.IsControlC {
-		prompt.IsControlC = false
-		previousTextLen = 0
-		previousBeforeCursor = util.NullString
-		previousText = util.NullString
-	}
-
 	var result []prompt.Suggest
 	text := util.CliShortName + util.OneSpaceStr + d.Text
 	currentTextLen = len(d.Text)
 	currentBeforeCursorLen = len(d.TextBeforeCursor())
 
-	// 删除时不补全
-	if currentTextLen < previousTextLen {
-		if currentTextLen != 0 || (previousTextLen == 1 && currentTextLen == 0) {
-			previousTextLen = currentTextLen
-			previousText = d.Text
-			previousBeforeCursor = d.TextBeforeCursor()
-		}
-		return result
-	}
-	// 光标左右移动时不补全
+	// 光标左右移动时不补全（仅检测光标位置变化而文本不变的情况，其他文本改变的场景正常触发补全）
 	if currentTextLen > 0 && previousText == d.Text && d.TextBeforeCursor() != previousBeforeCursor {
 		if currentBeforeCursorLen > 0 || (len(previousBeforeCursor) == 1 && currentBeforeCursorLen == 0) {
 			previousBeforeCursor = d.TextBeforeCursor()

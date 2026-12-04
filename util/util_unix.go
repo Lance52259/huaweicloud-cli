@@ -6,11 +6,12 @@
 package util
 
 import (
-	"github.com/fatih/color"
 	"io"
 	"os"
 	"strings"
 	"syscall"
+
+	"github.com/fatih/color"
 )
 
 var (
@@ -70,17 +71,17 @@ func infoWithOutLineWrap(a ...interface{}) {
 
 // 以Warn style在非Windows系统打印信息
 func warnln(a ...interface{}) {
-	Warn.Println(a...)
+	writeWarnWithFormat("%s\n", Warn.Sprint(a...))
 }
 
 // 以特定格式在非Windows系统输出Warn信息
 func warnPrintf(format string, a ...interface{}) {
-	Warn.Printf(format, a...)
+	writeWarnWithFormat("%s", Warn.Sprintf(format, a...))
 }
 
 // 以Warn style在非Windows系统打印信息,不换行
 func warnWithOutLineWrap(a ...interface{}) {
-	Warn.Print(a...)
+	writeWarnWithFormat("%s", Warn.Sprint(a...))
 }
 
 // 以Question style在非Windows系统打印信息,不换行

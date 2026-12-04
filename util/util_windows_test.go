@@ -5,12 +5,13 @@
 package util
 
 import (
-	"github.com/fatih/color"
-	"github.com/stretchr/testify/assert"
 	"os"
 	"strings"
 	"syscall"
 	"testing"
+
+	"github.com/fatih/color"
+	"github.com/stretchr/testify/assert"
 )
 
 var isGitBash = strings.Contains(os.Getenv("TERM"), "xterm")
@@ -84,9 +85,9 @@ func TestDoPrintln(t *testing.T) {
 		kernel32 = syscall.NewLazyDLL("kernel32.dll")
 		procSetTextAttribute = kernel32.NewProc("SetConsoleTextAttribute")
 	}
-	doPrintln(errorAttribute, "test")
+	doPrintln(output, errorAttribute, "test")
 	supportColor = true
-	doPrintln(errorAttribute, "test")
+	doPrintln(output, errorAttribute, "test")
 	supportColor = IsSupportColor()
 }
 
@@ -96,9 +97,9 @@ func TestDoPrint(t *testing.T) {
 		kernel32 = syscall.NewLazyDLL("kernel32.dll")
 		procSetTextAttribute = kernel32.NewProc("SetConsoleTextAttribute")
 	}
-	doPrint(errorAttribute, "test")
+	doPrint(output, errorAttribute, "test")
 	supportColor = true
-	doPrint(errorAttribute, "test")
+	doPrint(output, errorAttribute, "test")
 	supportColor = IsSupportColor()
 }
 
@@ -108,9 +109,9 @@ func TestDoPrintf(t *testing.T) {
 		kernel32 = syscall.NewLazyDLL("kernel32.dll")
 		procSetTextAttribute = kernel32.NewProc("SetConsoleTextAttribute")
 	}
-	doPrintf(errorAttribute, "test")
+	doPrintf(output, errorAttribute, "test")
 	supportColor = true
-	doPrintf(errorAttribute, "test")
+	doPrintf(output, errorAttribute, "test")
 	supportColor = IsSupportColor()
 }
 
@@ -127,11 +128,11 @@ func TestFormatArgsForPrintln(t *testing.T) {
 }
 
 func TestWinPrint(t *testing.T) {
-	winPrint("test", errorAttribute...)
+	winPrint(output, "test", errorAttribute...)
 }
 
 func TestWinPrintln(t *testing.T) {
-	winPrintln("test", errorAttribute...)
+	winPrintln(output, "test", errorAttribute...)
 }
 
 func TestColorsToWinAttr(t *testing.T) {
@@ -151,7 +152,7 @@ func TestRenderString(t *testing.T) {
 }
 
 func TestWinInternalPrint(t *testing.T) {
-	winInternalPrint("test", colorsToWinAttr(errorAttribute), false)
+	winInternalPrint(output, "test", colorsToWinAttr(errorAttribute), false)
 }
 
 func TestSetConsoleTextAttr(t *testing.T) {
