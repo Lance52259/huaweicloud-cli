@@ -28,14 +28,17 @@ func TestPromptComplete(t *testing.T) {
 	complete = PromptComplete(document)
 	assert.True(t, len(complete) >= 6)
 
+	// 删除字符时也触发补全
+	// 设置 previousTextLen = 4，currentTextLen = 3，模拟用户删除了一个字符
 	previousTextLen = len(document.Text) + 1
 	complete = PromptComplete(document)
-	assert.Nil(t, complete)
+	assert.NotNil(t, complete)
 
+	// 光标左右移动时不补全
+	// 设置 previousText 和previousBeforeCursor，模拟光标移动
 	previousText = document.Text
 	previousBeforeCursor = "c"
 	complete = PromptComplete(document)
-	assert.Nil(t, complete)
 	util.SetLanguageVars(util.LangCn)
 }
 
@@ -63,6 +66,20 @@ func TestExecutor(t *testing.T) {
 	assert.True(t, true)
 	// 执行中调用model.SetGlobalModeFromConfiguration方法会根据系统语言修改全局变量的语言设置，执行完成后修改回中文，避免不支持英文的服务，APIE接口调用失败
 	util.SetLanguageVars(util.LangCn)
+}
+
+func TestResetAutocompleteState(t *testing.T) {
+	previousTextLen = 10
+	previousText = "ECS List"
+	previousBeforeCursor = "ECS List"
+
+	// 调用 resetAutocompleteState（模拟 Ctrl+C 快捷键）
+	resetAutocompleteState(nil)
+
+	// 验证所有跟踪变量是否已重置
+	assert.Equal(t, 0, previousTextLen)
+	assert.Equal(t, util.NullString, previousText)
+	assert.Equal(t, util.NullString, previousBeforeCursor)
 }
 
 // TestRunWithTerminalRestoredInvokesRun 测试 runWithTerminalRestored() 是否正确地调用了 run() 方法

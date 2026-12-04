@@ -49,6 +49,15 @@ func runWithTerminalRestored(run func()) {
 	run()
 }
 
+// resetAutocompleteState 重置自动补全的跟踪状态
+// Ctrl+C 会清空 go-prompt 的内部缓冲区，但不会重置 HWCloudCLI 侧的自动补全状态变量，
+// 导致后续输入被误判为“删除”操作而不触发补全
+func resetAutocompleteState(_ *prompt.Buffer) {
+	previousTextLen = 0
+	previousBeforeCursor = util.NullString
+	previousText = util.NullString
+}
+
 // 进入交互式模式
 func execPrompt(write io.Writer) {
 	util.InfoWrite(write, util.GetMessage(util.MSG_INTERACTIVE_QUIT_TIPS))
@@ -60,6 +69,10 @@ func execPrompt(write io.Writer) {
 		prompt.OptionTitle(util.CliShortName),
 		prompt.OptionCompletionOnDown(),
 		prompt.OptionMaxSuggestion(promptDefaultMaxNum),
+		prompt.OptionAddKeyBind(prompt.KeyBind{
+			Key: prompt.ControlC,
+			Fn:  resetAutocompleteState,
+		}),
 	)
 	defer func() {
 		if err := recover(); err != nil {
@@ -130,16 +143,7 @@ func PromptComplete(d prompt.Document) []prompt.Suggest {
 	currentTextLen = len(d.Text)
 	currentBeforeCursorLen = len(d.TextBeforeCursor())
 
-	// 删除时不补全
-	if currentTextLen < previousTextLen {
-		if currentTextLen != 0 || (previousTextLen == 1 && currentTextLen == 0) {
-			previousTextLen = currentTextLen
-			previousText = d.Text
-			previousBeforeCursor = d.TextBeforeCursor()
-		}
-		return result
-	}
-	// 光标左右移动时不补全
+	// 光标左右移动时不补全（仅检测光标位置变化而文本不变的情况，其他文本改变的场景正常触发补全）
 	if currentTextLen > 0 && previousText == d.Text && d.TextBeforeCursor() != previousBeforeCursor {
 		if currentBeforeCursorLen > 0 || (len(previousBeforeCursor) == 1 && currentBeforeCursorLen == 0) {
 			previousBeforeCursor = d.TextBeforeCursor()
