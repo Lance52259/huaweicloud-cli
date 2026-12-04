@@ -1048,6 +1048,24 @@ func TestGetLocalConfigurationV1LegacyEncrypted(t *testing.T) {
 	}
 	assert.True(t, conf.LegacyEncrypted)
 	assert.True(t, conf.Configuration.IsLegacyEncrypted())
+
+	originalWarned := legacyEncryptedLoadWarned
+	originalWarnMode := util.WarnMode
+	buf := &bytes.Buffer{}
+	restoreWarnOutput := util.SetWarnOutput(buf)
+	defer func() {
+		legacyEncryptedLoadWarned = originalWarned
+		util.WarnMode = originalWarnMode
+		restoreWarnOutput()
+	}()
+	// 把已提示标记置回 false 并打开警告，连续两次加载应只打印一次；defer 恢复修改前的值。
+	legacyEncryptedLoadWarned = false
+	util.WarnMode = true
+	conf.GetLocalConfiguration()
+	conf.GetLocalConfiguration()
+	warnMsg := util.GetMessageWithTwoParam(util.MSG_CONFIG_LEGACY_ENCRYPTED_LOAD_TIPS, util.CliShortName, util.CliShortName)
+	assert.Equal(t, 1, bytes.Count(buf.Bytes(), []byte(warnMsg)))
+
 	util.RemovePath(common.ConfigPath)
 }
 
