@@ -29,6 +29,8 @@ curl -fsSL https://raw.githubusercontent.com/huaweicloud/huaweicloud-cli/master/
 
 **Windows：**
 
+支持 Windows 10、Windows 11，以及 Windows Server 2016 及更新版本（含 Windows Server 2022）的 64 位 x86 系统。Windows 7、Windows 8 和 Windows Server 2012 无法运行。
+
 ```powershell
 # PowerShell 管理员模式下执行
 irm https://raw.githubusercontent.com/huaweicloud/huaweicloud-cli/master/install.ps1 | iex
