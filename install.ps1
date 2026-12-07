@@ -2,7 +2,7 @@
 # Release 标签格式为 vA.B.C。
 # 资产名格式为 huaweicloud-cli-windows-amd64.zip，文件名不含版本号。
 # 用法：irm <url>/install.ps1 | iex
-# 不接受参数。安装目录可用环境变量 HCLOUD_INSTALL_DIR 覆盖。
+# 不接受参数。默认安装到 %LOCALAPPDATA%\hcloud，可用环境变量 HCLOUD_INSTALL_DIR 覆盖。
 # 脚本在独立作用域中执行，避免 iex 改掉当前会话的错误处理和函数。
 & {
 param([Parameter(ValueFromRemainingArguments = $true)][object[]]$Rest)
@@ -241,7 +241,7 @@ function Assert-WritableInstallDir([string]$Directory) {
     } catch {
         Abort @(
             "cannot write to $trimmed.",
-            'Run PowerShell as Administrator, or set HCLOUD_INSTALL_DIR to a writable directory.',
+            'Set HCLOUD_INSTALL_DIR to a directory the current user can write.',
             (Get-WebExceptionText $_)
         )
     }
@@ -466,7 +466,14 @@ if ($arch -ne 'AMD64') {
 
 $installDir = $env:HCLOUD_INSTALL_DIR
 if (-not $installDir) {
-    $installDir = Join-Path $env:ProgramFiles 'hcloud'
+    $localAppData = $env:LOCALAPPDATA
+    if (-not $localAppData) {
+        $localAppData = [Environment]::GetFolderPath('LocalApplicationData')
+    }
+    if (-not $localAppData) {
+        Abort @('LOCALAPPDATA is not set. Set HCLOUD_INSTALL_DIR to the install directory.')
+    }
+    $installDir = Join-Path $localAppData 'hcloud'
 }
 $installDir = Assert-WritableInstallDir $installDir
 
