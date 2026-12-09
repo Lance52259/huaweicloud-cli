@@ -486,7 +486,7 @@ try {
 try {
     Say 'Resolving latest release'
     $version = Resolve-LatestTag
-    $archive = 'huaweicloud-cli-$($version.Substring(1))-windows-amd64.zip'
+    $archive = "huaweicloud-cli-$($version.Substring(1))-windows-amd64.zip"
     $releaseRoot = "https://github.com/$GitHubOwner/$GitHubRepo/releases/download/$version"
     Say "Installing Huawei Cloud CLI $version (windows/amd64)"
 
