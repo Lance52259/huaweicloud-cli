@@ -3,11 +3,12 @@
 package cli
 
 import (
-	"github.com/c-bata/go-prompt"
 	"hwcloudcli/config"
 	"hwcloudcli/model"
 	"hwcloudcli/system"
 	"hwcloudcli/util"
+
+	"github.com/chnsz/go-prompt"
 )
 
 const (
