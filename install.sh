@@ -356,7 +356,7 @@ trap cleanup_install EXIT
 say "Resolving latest release"
 VERSION=$(resolve_latest_tag) || exit 1
 
-archive="huaweicloud-cli-${VERSION}-${OS}-${ARCH}.tar.gz"
+archive="huaweicloud-cli-${VERSION#v}-${OS}-${ARCH}.tar.gz"
 release_root="https://github.com/${GITHUB_OWNER}/${GITHUB_REPO}/releases/download/${VERSION}"
 
 say "Installing Huawei Cloud CLI ${VERSION} (${OS}/${ARCH})"
