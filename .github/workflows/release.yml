@@ -72,7 +72,7 @@ jobs:
           GOARCH: ${{ matrix.platform.arch }}
         run: |
           # tag 为 vX.XX.XXX 格式，注入版本号时移除前缀 v
-          VERSION="${{ GITHUB_REF_NAME#v }}"
+          VERSION="${GITHUB_REF_NAME#v}"
           LDFLAGS="-s -bindnow -w \
             -X hwcloudcli/util.CliVersion=${VERSION} \
             -X hwcloudcli/system.DepositoryUrl=${{ env.DEPOSITORY }} \
